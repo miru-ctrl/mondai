@@ -60,6 +60,8 @@ button:disabled { opacity: .4; cursor: default; }
 #install .remove { flex: none; align-self: flex-start; }
 #install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
 .books { margin-top: 14px; }
+.online { margin-bottom: 20px; padding: 12px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--yellow); color: var(--yellow); font-weight: 700; line-height: 1.6; }
+.online span { display: block; color: var(--chalk); font-size: .875rem; font-weight: 400; }
 .books button { min-width: 0; padding: 0; }
 .books [aria-disabled="true"] { opacity: .4; }
 .books button:last-child { flex: 1.7; }
@@ -195,6 +197,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 
 <main id="home" class="screen" hidden>
   <header>
+    <p class="online" id="online" role="status" hidden>機内モードがオフのようです。<span>ネットにつながっています。機内モードをオンに、Wi-Fiをオフにすると消えます。</span></p>
     <h1 id="title"></h1>
     <div class="choices books" id="books" role="group" aria-label="どの号を解くか"></div>
     <div class="squares" id="squares"></div>
@@ -991,6 +994,12 @@ addEventListener("keydown", (e) => {
   if (!$("judge").hidden && e.key === "ArrowRight") judge(true);
   if (!$("judge").hidden && e.key === "ArrowLeft") judge(false);
 });
+
+// ---- 機内モードのお知らせ。機内モードかどうかは分からないので、ネットにつながっているかで見る ----
+const online = () => { $("online").hidden = !navigator.onLine; };
+for (const event of ["online", "offline", "pageshow", "focus"]) addEventListener(event, online);
+document.addEventListener("visibilitychange", online); // コントロールセンターやほかのアプリから戻ったとき
+online();
 
 // ---- アイコンを選ぶ画面。ブラウザで開いたときだけ出す ----
 const installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
