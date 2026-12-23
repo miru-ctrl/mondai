@@ -43,6 +43,14 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 button:disabled { opacity: .4; cursor: default; }
 [hidden] { display: none !important; }
 
+/* 押したボタン。少しへこみ、色が変わり、白くふちどられる */
+button { transition: transform .12s ease-out; }
+.pressed, .pressed:focus-visible {
+  transform: scale(.94); outline: 3px solid #fff; outline-offset: 2px;
+  background-image: linear-gradient(rgb(255 255 255 / .45), rgb(255 255 255 / .45)) !important;
+}
+.pressed[aria-pressed="true"] { background-image: linear-gradient(rgb(29 58 49 / .25), rgb(29 58 49 / .25)) !important; }
+
 .screen {
   height: 100dvh; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);
@@ -994,6 +1002,25 @@ addEventListener("keydown", (e) => {
   if (!$("judge").hidden && e.key === "ArrowRight") judge(true);
   if (!$("judge").hidden && e.key === "ArrowLeft") judge(false);
 });
+
+// ---- 押したボタンを目立たせる。指が触れたときに変えるので、画面が切りかわる前に見える ----
+let pressed = null, pressedAt = 0;
+function lift(wait = 0) {
+  const button = pressed;
+  pressed = null;
+  if (button) setTimeout(() => { if (button !== pressed) button.classList.remove("pressed"); }, wait);
+}
+addEventListener("pointerdown", (e) => {
+  lift();
+  const button = e.target.closest?.("button");
+  if (!button || button.disabled) return;
+  pressed = button;
+  pressedAt = performance.now();
+  button.classList.add("pressed");
+}, true);
+// 軽く押しただけでも見えるように、少しの間は残す
+addEventListener("pointerup", () => lift(Math.max(0, 220 - (performance.now() - pressedAt))), true);
+addEventListener("pointercancel", () => lift(), true); // 画面を動かしただけのとき
 
 // ---- 機内モードのお知らせ。機内モードかどうかは分からないので、ネットにつながっているかで見る ----
 const online = () => { $("online").hidden = !navigator.onLine; };
