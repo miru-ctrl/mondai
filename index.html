@@ -777,8 +777,13 @@ function home() {
 }
 // 何問解くか。自分で足した数も、小さい順に並べる
 function limits() {
-  const numbers = [...LIMITS.filter(Boolean), ...saved.limits].sort((a, b) => a - b);
+  // 1つの号のときは、「全部」と同じ意味になる数（50問の号の50など）を出さない
+  const always = saved.book === ALL ? [...LIMITS, 50] : LIMITS;
+  const numbers = [...new Set([...always, ...saved.limits])]
+    .filter((n) => n && (saved.book === ALL || n < problems.length)).sort((a, b) => a - b);
   choices("limits", [...numbers, 0], "limit", (v) => v || "全部", limits);
+  const shown = numbers.includes(saved.limit); // 出していない数を選んであれば、「全部」を選んだ形にする
+  if (!shown) $("limits").lastChild.setAttribute("aria-pressed", true);
   const plus = document.createElement("button");
   plus.textContent = "＋";
   plus.setAttribute("aria-label", "好きな数を足す");
@@ -789,13 +794,19 @@ function limits() {
   $("limits").append(plus);
   $("add").hidden = true;
   $("add-number").value = "";
-  $("remove").hidden = !saved.limits.includes(saved.limit);
+  $("remove").hidden = !shown || always.includes(saved.limit);
   $("remove").textContent = `${saved.limit}問を一覧から消す`;
 }
 $("add").onsubmit = (e) => {
   e.preventDefault();
   const n = Number($("add-number").value.normalize("NFKC").trim());
   if (!Number.isInteger(n) || n < 1) { $("add-number").value = ""; $("add-number").focus(); return; }
+  if (saved.book !== ALL && n >= problems.length) {
+    saved.limit = 0;
+    save();
+    limits();
+    return notice(`この号は${problems.length}問なので、「全部」を選びました。`);
+  }
   if (!LIMITS.includes(n) && !saved.limits.includes(n)) saved.limits.push(n);
   saved.limit = n;
   save();
