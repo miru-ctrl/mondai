@@ -116,6 +116,9 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .paper { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .paper > div { margin: auto 0; padding: 16px 0; }
 #question { font: 400 clamp(1.5rem, 6.4vw, 2.125rem)/1.75 var(--hand); white-space: pre-line; transition: font-size .25s, color .25s; }
+/* 聞き流すとき、答えが出るまでの残り時間。右から左へ縮む */
+#wait { height: 3px; margin-top: 28px; border-radius: 1.5px; overflow: hidden; background: var(--line); }
+#wait i { display: block; height: 100%; border-radius: 1.5px; background: var(--chalk); }
 .answered #question { font-size: 1.0625rem; color: var(--dust); }
 #answer { font: 400 clamp(1.375rem, 5.8vw, 1.875rem)/1.85 var(--hand); white-space: pre-line; margin-top: 20px; padding-top: 20px; border-top: 1.5px solid var(--line); }
 #answer mark { background: none; color: var(--yellow); }
@@ -247,6 +250,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   </div>
   <div class="paper"><div>
     <p id="question"></p>
+    <div id="wait" aria-hidden="true" hidden><i></i></div>
     <div id="check" hidden>
       <p class="count" id="heard-title">あなたの答え</p>
       <p id="heard"></p>
@@ -632,6 +636,7 @@ function build(list, found) {
     const time = () => sizes.length * FRAME / first.rate;
     marks.push({ i, part: 0, time: time() });
     add(q);
+    marks.at(-1).wait = time(); // ここから答えまでが、考える時間
     quiet(saved.gap);
     marks.push({ i, part: 1, time: time() });
     add(a);
@@ -639,10 +644,11 @@ function build(list, found) {
   });
   return [join(first.rate, first.stsd, sizes, parts), marks];
 }
+const EARLY = 0.05; // 画面のほうを、ほんの少し先に変える
 // いま流れている所に、画面を合わせる。画面を消していた間の分も、ここで追いつく
 function sync() {
   if (!listening || $("study").hidden) return;
-  const cue = cues.findLast((c) => c.time <= audio.currentTime + 0.05) ?? cues[0];
+  const cue = cues.findLast((c) => c.time <= audio.currentTime + EARLY) ?? cues[0];
   if (cue === now) return;
   if (cue.i !== now?.i) { at = cue.i; question(); }
   now = cue;
@@ -651,7 +657,23 @@ function sync() {
     navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[at])} ${cue.part ? "答え" : "問題"}`, artist: bookName() });
   }
 }
-audio.ontimeupdate = audio.onseeked = sync;
+// 答えまでの残りを、音声の進み具合に合わせて縮める。止めている間は、バーも止まる
+let drawing = 0;
+function countdown() {
+  drawing = 0;
+  if (!listening || $("study").hidden) return;
+  sync();
+  if (!now.part) {
+    const end = cues[cues.indexOf(now) + 1].time - EARLY;
+    const left = Math.min(1, Math.max(0, (end - audio.currentTime) / (end - now.wait)));
+    $("wait").style.visibility = audio.currentTime < now.wait ? "hidden" : ""; // 読み上げている間は、場所だけ空けておく
+    $("wait").firstChild.style.transform = `translateX(${(left - 1) * 100}%)`;
+  }
+  if (!audio.paused) drawing = requestAnimationFrame(countdown);
+}
+for (const event of ["timeupdate", "seeked", "playing"]) {
+  audio.addEventListener(event, () => { sync(); drawing ||= requestAnimationFrame(countdown); });
+}
 function move(by) {
   sync();
   if (at + by >= queue.length) return result();
@@ -896,6 +918,8 @@ function question() {
   $("answer").hidden = $("judge").hidden = $("check").hidden = true;
   $("speak").value = "";
   $("speak").hidden = $("show").hidden = listening;
+  $("wait").hidden = !listening;
+  $("wait").style.visibility = "hidden";
   $("show").textContent = "答えを見る";
   document.querySelector(".paper").scrollTop = 0;
   if (!listening) play("q");
@@ -911,7 +935,7 @@ function reveal() {
     if (heard && !ways.some((way) => says(said, clean(way)))) missed.add(text);
   }
   $("speak").blur();
-  $("speak").hidden = true;
+  $("speak").hidden = $("wait").hidden = true;
   $("check").hidden = !heard;
   $("heard").textContent = heard;
   $("missed").textContent = !all.size ? "" : missed.size
