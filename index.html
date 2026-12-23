@@ -59,6 +59,10 @@ button:disabled { opacity: .4; cursor: default; }
 #install .count { margin: 0; line-height: 1.7; }
 #install .remove { flex: none; align-self: flex-start; }
 #install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
+.name { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.name h1 { min-width: 0; overflow-wrap: anywhere; }
+.name .remove { flex: none; }
+#name-form { margin: 0; }
 .squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 16px; }
 .squares button {
   aspect-ratio: 1; padding: 0; border-radius: 6px; font-size: .8125rem; white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -190,7 +194,14 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 
 <main id="home" class="screen" hidden>
   <header>
-    <h1>問題集</h1>
+    <div class="name" id="name">
+      <h1 id="title"></h1>
+      <button class="remove" id="rename">変える</button>
+    </div>
+    <form class="add" id="name-form" hidden>
+      <input id="name-input" autocomplete="off" maxlength="20" aria-label="上に出す文字" placeholder="問題集">
+      <button>決める</button>
+    </form>
     <div class="squares" id="squares"></div>
     <p class="count" id="count"></p>
   </header>
@@ -278,7 +289,7 @@ const NEXT_GAP = 2; // 答えから次の問題まで
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, last: null, lastHeard: null, listen: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, title: "", last: null, lastHeard: null, listen: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -550,7 +561,7 @@ function sync() {
   now = cue;
   if (cue.part) reveal();
   if (navigator.mediaSession) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[at])} ${cue.part ? "答え" : "問題"}`, artist: "問題集" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[at])} ${cue.part ? "答え" : "問題"}`, artist: title() });
   }
 }
 audio.ontimeupdate = audio.onseeked = sync;
@@ -626,6 +637,7 @@ $("paste").onclick = async () => {
   if ([...LIMITS, ...saved.limits].includes(from.limit)) saved.limit = from.limit;
   if (SPEEDS.includes(from.speed)) saved.speed = from.speed;
   if (GAPS.includes(from.gap)) saved.gap = from.gap;
+  if (typeof from.title === "string") saved.title = from.title.slice(0, 20);
   if (from.voice in voices || from.voice === "音なし") saved.voice = from.voice;
   saved.listen = from.listen === true;
   save();
@@ -636,7 +648,27 @@ $("paste").onclick = async () => {
 // ---- はじめの画面 ----
 // 続きの場所は、解くときと聞き流すときで別に覚える
 const place = () => (saved.listen ? "lastHeard" : "last");
+$("rename").onclick = () => {
+  $("name").hidden = true;
+  $("name-form").hidden = false;
+  $("name-input").value = saved.title;
+  $("name-input").focus();
+};
+$("name-form").onsubmit = (e) => {
+  e.preventDefault();
+  saved.title = $("name-input").value.trim(); // 空にすると「問題集」に戻る
+  save();
+  $("name-input").blur();
+  heading();
+};
+const title = () => saved.title || "問題集";
+function heading() {
+  $("title").textContent = title();
+  $("name").hidden = false;
+  $("name-form").hidden = true;
+}
 function home() {
+  heading();
   setListening(false);
   stop();
   screen("home");
@@ -733,7 +765,7 @@ function start(list, keep = true) {
     now = cues[0];
     setListening(true);
     sound(track, saved.speed);
-    navigator.mediaSession && (navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[0])} 問題`, artist: "問題集" }));
+    navigator.mediaSession && (navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[0])} 問題`, artist: title() }));
   }
   screen("study");
   question();
