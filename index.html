@@ -128,7 +128,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .stack { display: grid; gap: 12px; }
 .quiet { min-height: 56px; border-radius: 12px; font-size: 1.0625rem; box-shadow: inset 0 0 0 2px var(--dust); }
 
-#home .load { flex: none; align-self: flex-start; }
+.tools { display: grid; justify-items: start; }
 #notice {
   position: fixed; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 100px); max-width: 632px; margin: 0 auto;
   padding: 14px 18px; border-radius: 12px; background: var(--chalk); color: var(--board-deep); line-height: 1.6;
@@ -178,7 +178,11 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   </section>
   <fieldset><legend>音声</legend><div class="choices" id="voices"></div></fieldset>
   <fieldset><legend>速さ</legend><div class="choices" id="speeds"></div></fieldset>
-  <button class="remove load">問題集を入れ替える</button>
+  <div class="tools">
+    <button class="remove load">問題集を入れ替える</button>
+    <button class="remove" id="copy">記録をコピーする</button>
+    <button class="remove" id="paste">コピーした記録を入れる</button>
+  </div>
 </main>
 
 <main id="study" class="screen" hidden>
@@ -536,6 +540,37 @@ function setListening(on) {
   }
   keepAwake();
 }
+
+// ---- 記録の引きつぎ。アイコンを入れ直すときに、文字としてコピーして移す ----
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(JSON.stringify({ ...saved, app: KEY }));
+    notice(`記録をコピーしました（解いた問題 ${Object.keys(saved.results).length}問）。`);
+  } catch { notice("コピーできませんでした。もう一度押してください。"); }
+};
+$("paste").onclick = async () => {
+  let text;
+  try { text = await navigator.clipboard.readText(); } catch { return notice("貼り付けが許可されませんでした。もう一度押して「ペースト」を選んでください。"); }
+  let from = null;
+  try { from = JSON.parse(text); } catch {}
+  if (from?.app !== KEY || typeof from.results !== "object" || !from.results) {
+    return notice("コピーした記録が見つかりません。先に「記録をコピーする」を押してください。");
+  }
+  const results = Object.fromEntries(Object.entries(from.results).filter(([, v]) => v === "ok" || v === "ng"));
+  const has = (n) => problems.some((p) => p.number === n);
+  const numbers = (v) => Number.isInteger(v) && v > 0 && v < 1000;
+  saved.results = results;
+  for (const key of ["last", "lastHeard"]) saved[key] = has(from[key]) ? from[key] : null;
+  if (Array.isArray(from.limits)) saved.limits = [...new Set(from.limits.filter(numbers))].filter((n) => !LIMITS.includes(n));
+  if ([...LIMITS, ...saved.limits].includes(from.limit)) saved.limit = from.limit;
+  if (SPEEDS.includes(from.speed)) saved.speed = from.speed;
+  if (GAPS.includes(from.gap)) saved.gap = from.gap;
+  if (from.voice in voices || from.voice === "音なし") saved.voice = from.voice;
+  saved.listen = from.listen === true;
+  save();
+  home();
+  notice(`記録を入れました（解いた問題 ${Object.keys(results).length}問）。`);
+};
 
 // ---- はじめの画面 ----
 // 続きの場所は、解くときと聞き流すときで別に覚える
