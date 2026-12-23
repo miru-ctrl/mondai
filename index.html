@@ -234,7 +234,7 @@ let saved = { results: {}, last: null, lastHeard: null, listen: false, gap: 5, v
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
-let problems = [], voices = {};
+let problems = [], voices = {}, raw = {};
 const label = (p) => p.number.split("-").map(Number).join("-");
 let queue = [], at = 0, session = [], keepPlace = true, busy = false;
 
@@ -288,19 +288,23 @@ function read(buffer) {
   const text = (name) => new TextDecoder().decode(files.get(top + name));
   const list = JSON.parse(text("app.json"));
   if (!Array.isArray(list) || !list.length) throw new Error("問題がありません");
-  const sounds = {};
+  const sounds = {}, bodies = {};
   for (const voice of text("voices.txt").split("\n").filter(Boolean)) {
     sounds[voice] = {};
+    bodies[voice] = {};
     for (const p of list) for (const part of "qa") {
       const bytes = files.get(`${top}${voice}/${p.number}_${part}.m4a`);
-      if (bytes) sounds[voice][p.number + "_" + part] = new Blob([bytes], { type: "audio/mp4" });
+      if (!bytes) continue;
+      bodies[voice][p.number + "_" + part] = bytes;
+      sounds[voice][p.number + "_" + part] = new Blob([bytes], { type: "audio/mp4" });
     }
   }
-  return [list, sounds];
+  return [list, sounds, bodies];
 }
-function use([list, sounds]) {
+function use([list, sounds, bodies]) {
   for (const voice of Object.values(voices)) Object.values(voice).forEach((url) => URL.revokeObjectURL(url));
   problems = list;
+  raw = bodies;
   voices = {};
   for (const [voice, files] of Object.entries(sounds)) {
     voices[voice] = {};
@@ -363,7 +367,7 @@ const playing = (on) => {
 audio.onplaying = () => playing(true);
 audio.onpause = () => { if (!audio.ended) playing(false); };
 audio.onended = audio.onerror = () => {
-  if (listening && !$("study").hidden) return step(part + 1);
+  if (listening && audio.ended) return result();
   playing(false);
 };
 
@@ -380,39 +384,133 @@ function sound(source, speed) {
   audio.play().catch((e) => { if (e.name !== "AbortError") playing(false); });
 }
 
-// ---- 聞き流す。問題 → 間 → 答え → 間 を、自動でくり返す ----
-let listening = false, part = 0, lock = null;
-const quiet = {};
-// 間も無音の音声を流す。音が途切れると、画面を消したときにiPhoneがアプリを止めてしまうため
-function silence(seconds) {
-  const rate = 8000, size = seconds * rate;
-  const bytes = new Uint8Array(44 + size).fill(128), view = new DataView(bytes.buffer);
-  const put = (at, text) => [...text].forEach((c, i) => { bytes[at + i] = c.charCodeAt(0); });
-  put(0, "RIFF"); view.setUint32(4, 36 + size, true); put(8, "WAVEfmt "); view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
-  view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
-  put(36, "data"); view.setUint32(40, size, true);
-  return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
-}
-function step(n) {
-  part = n;
-  if (part > 3) return move(1);
-  const p = queue[at];
-  if (part === 2) reveal();
-  if (part % 2) {
-    const seconds = part === 1 ? saved.gap : NEXT_GAP;
-    return sound(quiet[seconds] ??= silence(seconds), 1);
+// ---- 聞き流す。問題 → 間 → 答え → 間 を、1本の長い音声につないで流す ----
+// 音声を切りかえると、画面を消したときにiPhoneがそこで止めてしまうため
+let listening = false, cues = [], now = null, lock = null, track = null;
+const FRAME = 1024; // AACの1コマに入っている音の数
+const SILENT = [0x00, 0xc8, 0x00, 0x80, 0x23, 0x80]; // 無音の1コマ（モノラル）
+
+// m4aの中から、音のコマだけを順に取り出す
+function frames(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const u32 = (at) => view.getUint32(at);
+  const find = (path, from = 0, to = bytes.length) => {
+    for (let at = from; at + 8 <= to;) {
+      const size = u32(at), name = String.fromCharCode(...bytes.subarray(at + 4, at + 8));
+      if (size < 8) break;
+      if (name === path[0]) return path.length > 1 ? find(path.slice(1), at + 8, at + size) : [at, size];
+      at += size;
+    }
+    throw new Error("音声の形が違います");
+  };
+  const inside = (name) => find(["moov", "trak", "mdia", "minf", "stbl", name]);
+  const rate = u32(find(["moov", "trak", "mdia", "mdhd"])[0] + 20);
+  const [d, dSize] = inside("stsd");
+  const stsd = bytes.subarray(d, d + dSize);
+  const [z] = inside("stsz"), [c] = inside("stsc"), [o] = inside("stco");
+  const fixed = u32(z + 12), total = u32(z + 16);
+  const sizes = Array.from({ length: total }, (_, i) => fixed || u32(z + 20 + 4 * i));
+  const chunks = u32(o + 12), rules = u32(c + 12), parts = [];
+  for (let chunk = 1, rule = 0, n = 0; chunk <= chunks && n < total; chunk++) {
+    while (rule + 1 < rules && u32(c + 16 + 12 * (rule + 1)) <= chunk) rule++;
+    let length = 0;
+    for (let i = u32(c + 20 + 12 * rule); i > 0 && n < total; i--) length += sizes[n++];
+    const start = u32(o + 16 + 4 * (chunk - 1));
+    parts.push(bytes.subarray(start, start + length));
   }
+  return { rate, stsd, sizes, parts };
+}
+
+// コマを並べて、1本のm4aにする
+function join(rate, stsd, sizes, parts) {
+  const text = (t) => [...t].map((ch) => ch.charCodeAt(0));
+  const n32 = (...values) => values.flatMap((v) => [v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]);
+  const n16 = (...values) => values.flatMap((v) => [v >> 8, v & 255]);
+  const box = (name, ...bodies) => {
+    const size = bodies.reduce((sum, b) => sum + b.length, 8), out = new Uint8Array(size);
+    out.set([...n32(size), ...text(name)]);
+    let at = 8;
+    for (const b of bodies) { out.set(b, at); at += b.length; }
+    return out;
+  };
+  const length = sizes.length * FRAME;
+  const matrix = n32(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000);
+  const table = new Uint8Array(sizes.length * 4), view = new DataView(table.buffer);
+  sizes.forEach((size, i) => view.setUint32(i * 4, size));
+  const ftyp = box("ftyp", text("M4A "), n32(512), text("M4A isomiso2"));
+  const moov = (start) => box("moov",
+    box("mvhd", n32(0, 0, 0, rate, length, 0x10000), n16(0x100, 0), n32(0, 0), matrix, n32(0, 0, 0, 0, 0, 0, 2)),
+    box("trak",
+      box("tkhd", n32(3, 0, 0, 1, 0, length, 0, 0), n16(0, 0, 0x100, 0), matrix, n32(0, 0)),
+      box("mdia",
+        box("mdhd", n32(0, 0, 0, rate, length), n16(0x55c4, 0)),
+        box("hdlr", n32(0, 0), text("soun"), n32(0, 0, 0), [0]),
+        box("minf",
+          box("smhd", n32(0, 0)),
+          box("dinf", box("dref", n32(0, 1), box("url ", n32(1)))),
+          box("stbl", stsd,
+            box("stts", n32(0, 1, sizes.length, FRAME)),
+            box("stsc", n32(0, 1, 1, sizes.length, 1)),
+            box("stsz", n32(0, 0, sizes.length), table),
+            box("stco", n32(0, 1, start)))))));
+  const head = moov(0);
+  const total = sizes.reduce((sum, size) => sum + size, 8);
+  return new Blob([ftyp, moov(ftyp.length + head.length + 8), new Uint8Array([...n32(total), ...text("mdat")]), ...parts],
+    { type: "audio/mp4" });
+}
+
+// 選んだ問題を1本につなぎ、どこで何が始まるか（cues）を覚える。cuesのpartは、0が問題、1が答え
+function build(list) {
+  const sizes = [], parts = [], marks = [];
+  let first = null;
+  const files = list.map((p) => ["_q", "_a"].map((part) => {
+    const bytes = raw[saved.voice][p.number + part];
+    const sound = bytes && frames(bytes);
+    if (sound && !first) first = sound;
+    if (sound && sound.rate !== first.rate) {
+      throw new Error("PCの「iPhoneへ渡す」で渡し直したZIPを、「問題集を入れ替える」から入れてください");
+    }
+    return sound;
+  }));
+  if (!first) throw new Error("音声がありません");
+  const add = (sound) => {
+    if (sound) { for (const size of sound.sizes) sizes.push(size); parts.push(...sound.parts); }
+  };
+  const quiet = (seconds) => { // 速さを変えても、間の秒数は変わらないように
+    const n = Math.round(seconds * saved.speed * first.rate / FRAME);
+    const body = new Uint8Array(n * SILENT.length);
+    for (let i = 0; i < n; i++) { body.set(SILENT, i * SILENT.length); sizes.push(SILENT.length); }
+    parts.push(body);
+  };
+  files.forEach(([q, a], i) => {
+    const time = () => sizes.length * FRAME / first.rate;
+    marks.push({ i, part: 0, time: time() });
+    add(q);
+    quiet(saved.gap);
+    marks.push({ i, part: 1, time: time() });
+    add(a);
+    quiet(NEXT_GAP);
+  });
+  return [join(first.rate, first.stsd, sizes, parts), marks];
+}
+// いま流れている所に、画面を合わせる。画面を消していた間の分も、ここで追いつく
+function sync() {
+  if (!listening || $("study").hidden) return;
+  const cue = cues.findLast((c) => c.time <= audio.currentTime + 0.05) ?? cues[0];
+  if (cue === now) return;
+  if (cue.i !== now?.i) { at = cue.i; question(); }
+  now = cue;
+  if (cue.part) reveal();
   if (navigator.mediaSession) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(p)} ${part ? "答え" : "問題"}`, artist: "問題集" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[at])} ${cue.part ? "答え" : "問題"}`, artist: "問題集" });
   }
-  const source = voices[saved.voice][p.number + (part ? "_a" : "_q")];
-  if (source) sound(source, saved.speed); else step(part + 1);
 }
+audio.ontimeupdate = audio.onseeked = sync;
 function move(by) {
+  sync();
   if (at + by >= queue.length) return result();
-  at = Math.max(0, at + by);
-  question();
+  audio.currentTime = cues.find((c) => c.i === Math.max(0, at + by)).time;
+  if (audio.paused) pause();
 }
 function pause() { if (audio.paused) audio.play().catch(() => playing(false)); else audio.pause(); }
 $("pause").onclick = pause;
@@ -422,7 +520,7 @@ async function keepAwake() {
   try { if (listening && !document.hidden) lock = await navigator.wakeLock?.request("screen"); } catch {}
   if (!listening) lock?.release();
 }
-document.addEventListener("visibilitychange", keepAwake);
+document.addEventListener("visibilitychange", () => { keepAwake(); sync(); });
 function setListening(on) {
   listening = on;
   $("listen").hidden = !on;
@@ -530,8 +628,17 @@ $("shuffle").onclick = () => {
 function start(list, keep = true) {
   if (!list.length) return;
   if (saved.listen && !voices[saved.voice]) return notice("聞き流すときは、下の「音声」で声を選んでください。");
-  setListening(saved.listen);
   queue = saved.limit ? list.slice(0, saved.limit) : list; at = 0; session = []; keepPlace = keep;
+  if (saved.listen) {
+    let blob;
+    try { [blob, cues] = build(queue); } catch (e) { return notice(`聞き流せませんでした。${e.message}。`); }
+    URL.revokeObjectURL(track);
+    track = URL.createObjectURL(blob);
+    now = cues[0];
+    setListening(true);
+    sound(track, saved.speed);
+    navigator.mediaSession && (navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[0])} 問題`, artist: "問題集" }));
+  }
   screen("study");
   question();
 }
@@ -550,7 +657,7 @@ function question() {
   $("speak").hidden = $("show").hidden = listening;
   $("show").textContent = "答えを見る";
   document.querySelector(".paper").scrollTop = 0;
-  if (listening) step(0); else play("q");
+  if (!listening) play("q");
 }
 function reveal() {
   const p = queue[at];
