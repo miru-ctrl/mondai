@@ -111,6 +111,8 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .judge button { min-height: 64px; border-radius: 12px; font-size: 1.125rem; font-weight: 700; box-shadow: inset 0 0 0 2px var(--dust); }
 .judge .good { background: var(--red); color: #35110c; box-shadow: none; }
+.listen { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
+.listen button:not(.main-button) { border-radius: 12px; font-size: 1.0625rem; box-shadow: inset 0 0 0 2px var(--dust); }
 
 /* 赤チョークの丸 */
 #circle { position: absolute; inset: 0; margin: auto; width: min(78vw, 420px); pointer-events: none; }
@@ -157,7 +159,9 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
     <div class="squares" id="squares"></div>
     <p class="count" id="count"></p>
   </header>
-  <fieldset><legend>何問解く</legend><div class="choices" id="limits"></div>
+  <fieldset><legend>使い方</legend><div class="choices" id="modes"></div></fieldset>
+  <fieldset id="gap-field"><legend>答えまでの秒数</legend><div class="choices" id="gaps"></div></fieldset>
+  <fieldset><legend>何問</legend><div class="choices" id="limits"></div>
     <form class="add" id="add" hidden>
       <input id="add-number" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="足したい問題の数" placeholder="例: 25">
       <button>追加</button>
@@ -192,6 +196,11 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
     <p id="answer" hidden></p>
   </div></div>
   <button class="sound" id="sound"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label"></span></button>
+  <div class="listen" id="listen" hidden>
+    <button id="back">前へ</button>
+    <button id="pause" class="main-button">止める</button>
+    <button id="skip">次へ</button>
+  </div>
   <textarea id="speak" rows="2" aria-label="あなたの答え" placeholder="ここを押して、キーボードのマイクで答える"></textarea>
   <button class="main-button" id="show">答えを見る</button>
   <div class="judge" id="judge" hidden>
@@ -216,10 +225,12 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 const $ = (id) => document.getElementById(id);
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 const LIMITS = [1, 2, 3, 5, 10, 20, 0]; // 0は全部
+const GAPS = [1, 3, 5, 10, 15, 20, 30]; // 聞き流すとき、問題から答えまでの秒数
+const NEXT_GAP = 2; // 答えから次の問題まで
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, last: null, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, last: null, lastHeard: null, listen: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -297,7 +308,7 @@ function use([list, sounds]) {
   }
   const names = Object.keys(voices);
   if (saved.voice !== "音なし" && !names.includes(saved.voice)) saved.voice = names[0] ?? "音なし";
-  if (!problems.some((p) => p.number === saved.last)) saved.last = null;
+  for (const key of ["last", "lastHeard"]) if (!problems.some((p) => p.number === saved[key])) saved[key] = null;
 }
 let noticeTimer;
 function notice(text) {
@@ -347,23 +358,92 @@ audio.preservesPitch = true;
 const playing = (on) => {
   $("sound").classList.toggle("playing", on);
   $("sound-label").textContent = on ? "音声を止める" : "もう一度聞く";
+  $("pause").textContent = on ? "止める" : "再生";
 };
 audio.onplaying = () => playing(true);
-audio.onpause = audio.onended = audio.onerror = () => playing(false);
+audio.onpause = () => { if (!audio.ended) playing(false); };
+audio.onended = audio.onerror = () => {
+  if (listening && !$("study").hidden) return step(part + 1);
+  playing(false);
+};
 
 function stop() { audio.pause(); audio.removeAttribute("src"); playing(false); }
 function play(part) {
   stop();
   const source = voices[saved.voice]?.[queue[at].number + "_" + part];
   $("sound").style.visibility = source ? "" : "hidden";
-  if (!source) return;
+  if (source) sound(source, saved.speed);
+}
+function sound(source, speed) {
   audio.src = source;
-  audio.playbackRate = audio.defaultPlaybackRate = saved.speed;
-  audio.play().catch(() => playing(false));
+  audio.playbackRate = audio.defaultPlaybackRate = speed;
+  audio.play().catch((e) => { if (e.name !== "AbortError") playing(false); });
+}
+
+// ---- 聞き流す。問題 → 間 → 答え → 間 を、自動でくり返す ----
+let listening = false, part = 0, lock = null;
+const quiet = {};
+// 間も無音の音声を流す。音が途切れると、画面を消したときにiPhoneがアプリを止めてしまうため
+function silence(seconds) {
+  const rate = 8000, size = seconds * rate;
+  const bytes = new Uint8Array(44 + size).fill(128), view = new DataView(bytes.buffer);
+  const put = (at, text) => [...text].forEach((c, i) => { bytes[at + i] = c.charCodeAt(0); });
+  put(0, "RIFF"); view.setUint32(4, 36 + size, true); put(8, "WAVEfmt "); view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+  view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+  put(36, "data"); view.setUint32(40, size, true);
+  return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+}
+function step(n) {
+  part = n;
+  if (part > 3) return move(1);
+  const p = queue[at];
+  if (part === 2) reveal();
+  if (part % 2) {
+    const seconds = part === 1 ? saved.gap : NEXT_GAP;
+    return sound(quiet[seconds] ??= silence(seconds), 1);
+  }
+  if (navigator.mediaSession) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(p)} ${part ? "答え" : "問題"}`, artist: "問題集" });
+  }
+  const source = voices[saved.voice][p.number + (part ? "_a" : "_q")];
+  if (source) sound(source, saved.speed); else step(part + 1);
+}
+function move(by) {
+  if (at + by >= queue.length) return result();
+  at = Math.max(0, at + by);
+  question();
+}
+function pause() { if (audio.paused) audio.play().catch(() => playing(false)); else audio.pause(); }
+$("pause").onclick = pause;
+$("back").onclick = () => move(-1);
+$("skip").onclick = () => move(1);
+async function keepAwake() {
+  try { if (listening && !document.hidden) lock = await navigator.wakeLock?.request("screen"); } catch {}
+  if (!listening) lock?.release();
+}
+document.addEventListener("visibilitychange", keepAwake);
+function setListening(on) {
+  listening = on;
+  $("listen").hidden = !on;
+  $("sound").hidden = on;
+  if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto";
+  const media = navigator.mediaSession;
+  if (media) {
+    if (!on) media.metadata = null;
+    const keys = { play: pause, pause, nexttrack: () => move(1), previoustrack: () => move(-1) };
+    for (const [name, work] of Object.entries(keys)) {
+      try { media.setActionHandler(name, on ? work : null); } catch {}
+    }
+  }
+  keepAwake();
 }
 
 // ---- はじめの画面 ----
+// 続きの場所は、解くときと聞き流すときで別に覚える
+const place = () => (saved.listen ? "lastHeard" : "last");
 function home() {
+  setListening(false);
   stop();
   screen("home");
   const ok = problems.filter((p) => saved.results[p.number] === "ok").length;
@@ -378,13 +458,16 @@ function home() {
     return b;
   }));
   $("count").textContent = `${problems.length}問のうち${ok}問できた。番号を押すと、そこから始まります。`;
-  const next = Math.max(0, problems.findIndex((p) => p.number === saved.last));
-  $("continue").textContent = saved.last ? `${label(problems[next])} から続ける` : "始める";
+  const next = Math.max(0, problems.findIndex((p) => p.number === saved[place()]));
+  $("continue").textContent = saved[place()] ? `${label(problems[next])} から続ける` : "始める";
   $("continue").onclick = () => start(problems.slice(next));
   $("review").disabled = !ng.length;
   $("review-count").textContent = `${ng.length}問`;
   $("review").onclick = () => start(ng, false);
   limits();
+  choices("modes", [false, true], "listen", (v) => (v ? "聞き流す" : "解く"), home);
+  $("gap-field").hidden = !saved.listen;
+  choices("gaps", GAPS, "gap", String);
   choices("voices", [...Object.keys(voices), "音なし"], "voice", (v) => v);
   choices("speeds", SPEEDS, "speed", String);
 }
@@ -446,13 +529,15 @@ $("shuffle").onclick = () => {
 // ---- 問題の画面 ----
 function start(list, keep = true) {
   if (!list.length) return;
+  if (saved.listen && !voices[saved.voice]) return notice("聞き流すときは、下の「音声」で声を選んでください。");
+  setListening(saved.listen);
   queue = saved.limit ? list.slice(0, saved.limit) : list; at = 0; session = []; keepPlace = keep;
   screen("study");
   question();
 }
 function question() {
   const p = queue[at];
-  if (keepPlace) { saved.last = p.number; save(); }
+  if (keepPlace) { saved[place()] = p.number; save(); }
   busy = false;
   $("circle").setAttribute("hidden", "");
   $("circle").classList.remove("draw");
@@ -462,13 +547,12 @@ function question() {
   $("question").classList.toggle("none", p.question === null);
   $("answer").hidden = $("judge").hidden = $("check").hidden = true;
   $("speak").value = "";
-  $("speak").hidden = false;
+  $("speak").hidden = $("show").hidden = listening;
   $("show").textContent = "答えを見る";
-  $("show").hidden = false;
   document.querySelector(".paper").scrollTop = 0;
-  play("q");
+  if (listening) step(0); else play("q");
 }
-function answer() {
+function reveal() {
   const p = queue[at];
   const heard = $("speak").value.trim();
   const said = clean(heard);
@@ -494,8 +578,11 @@ function answer() {
     return m;
   }));
   $("answer").hidden = !p.answer.length;
-  $("judge").hidden = false;
+  $("judge").hidden = listening;
   $("show").hidden = true;
+}
+function answer() {
+  reveal();
   play("a");
 }
 function judge(ok) {
@@ -536,8 +623,11 @@ $("sound").onclick = () => {
 
 // ---- おわりの画面 ----
 function result() {
+  const heard = listening;
+  setListening(false);
+  stop();
   if (keepPlace) { // 次は、解いた最後の問題の次から
-    saved.last = problems[problems.indexOf(queue.at(-1)) + 1]?.number ?? null;
+    saved[place()] = problems[problems.indexOf(queue.at(-1)) + 1]?.number ?? null;
     save();
   }
   const ng = session.filter((s) => !s.ok).map((s) => s.p);
@@ -545,6 +635,10 @@ function result() {
   $("comment").textContent = ng.length
     ? `まちがえた問題: ${ng.map(label).join("、")}`
     : "ぜんぶ丸です。";
+  if (heard) {
+    $("score").textContent = `${queue.length}問 聞きました`;
+    $("comment").textContent = "おつかれさまでした。";
+  }
   $("again").hidden = !ng.length;
   $("again").onclick = () => start(ng, false);
   screen("result");
