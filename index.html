@@ -61,6 +61,7 @@ button:disabled { opacity: .4; cursor: default; }
 #install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
 .books { margin-top: 14px; }
 .books button { min-width: 0; padding: 0; }
+.books [aria-disabled="true"] { opacity: .4; }
 .books button:last-child { flex: 1.7; }
 .squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 16px; }
 .squares button {
@@ -719,7 +720,7 @@ $("paste").onclick = async () => {
 };
 
 // ---- はじめの画面 ----
-// 1号から9号まで。まだ入っていない号は、うすく出して押せないようにする
+// 1号から9号まで。まだ入っていない号は、うすく出して、押すとお知らせを出す
 let switching = false;
 function bookButtons() {
   const all = [...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, ...books]), ALL];
@@ -729,8 +730,10 @@ function bookButtons() {
     b.textContent = book || "全部";
     b.setAttribute("aria-label", name);
     b.setAttribute("aria-pressed", book === saved.book);
-    b.disabled = book !== ALL && !books.includes(book);
+    const empty = book !== ALL && !books.includes(book);
+    b.setAttribute("aria-disabled", empty);
     b.onclick = async () => {
+      if (empty) return notice(`${name}はまだ入っていません。PCで録音して渡すと、選べるようになります。`);
       if (switching || book === saved.book) return;
       switching = true;
       try { await use(book); home(); } catch (e) { notice(`${name}を開けませんでした。（${e.message}）`); }
