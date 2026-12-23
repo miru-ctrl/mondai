@@ -13,7 +13,14 @@
 <meta name="apple-mobile-web-app-title" content="問題集">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-180.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" id="touch-icon" href="icon-180.png">
+<script>
+// 選んだ絵は、アドレスの ?icon=… で受け取る。iPhoneが絵を読む前に入れかえる
+const ICONS = { circle: ["赤い丸", "icon-180.png"], mon: ["問", "icon-mon.png"], book: ["本", "icon-book.png"], pen: ["ペン先", "icon-pen.png"], ring: ["細い丸", "icon-ring.png"], check: ["チェック", "icon-check.png"] };
+const chosen = new URLSearchParams(location.search).get("icon");
+const icon = Object.hasOwn(ICONS, chosen) ? chosen : "circle";
+document.getElementById("touch-icon").href = ICONS[icon][1];
+</script>
 <title>問題集</title>
 <style>
 /* 黒板。白チョークで問題、黄チョークで大事な言葉、赤チョークで丸 */
@@ -43,7 +50,15 @@ button:disabled { opacity: .4; cursor: default; }
 
 /* はじめの画面 */
 #home { overflow-y: auto; gap: 28px; }
-#home h1 { font: 400 2.5rem/1.2 var(--hand); }
+#install { overflow-y: auto; gap: 24px; }
+.icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
+.icons button { padding: 10px 0 8px; border-radius: 16px; font-size: .9375rem; color: var(--dust); }
+.icons img { display: block; width: 76px; height: 76px; margin: 0 auto 8px; border-radius: 18px; box-shadow: 0 0 0 1.5px var(--line); }
+.icons [aria-pressed="true"] { color: var(--yellow); font-weight: 700; box-shadow: inset 0 0 0 2.5px var(--yellow); }
+#install ol { padding-left: 1.4em; line-height: 1.9; }
+#install .count { margin: 0; line-height: 1.7; }
+#install .remove { flex: none; align-self: flex-start; }
+#install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
 .squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 16px; }
 .squares button {
   aspect-ratio: 1; border-radius: 6px; font-size: .8125rem; font-variant-numeric: tabular-nums;
@@ -152,6 +167,18 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 </head>
 <body>
 
+<main id="install" class="screen" hidden>
+  <h1>アイコンを選ぶ</h1>
+  <div class="icons" id="icons"></div>
+  <ol>
+    <li>好きな絵を押します。</li>
+    <li>Safariの共有ボタンから「ホーム画面に追加」を選びます。</li>
+    <li>名前を好きなものに書きかえて「追加」を押します。</li>
+  </ol>
+  <p class="count">前のアイコンから変えるときは、新しいほうに問題集と記録を移してから、古いほうを消してください。</p>
+  <button class="remove" id="here">ホーム画面に入れずに、ここで使う</button>
+</main>
+
 <main id="empty" class="screen" hidden>
   <div class="score">
     <h2>問題集を<br>入れてください</h2>
@@ -258,7 +285,7 @@ const label = (p) => p.number.split("-").map(Number).join("-");
 let queue = [], at = 0, session = [], keepPlace = true, busy = false;
 
 function screen(name) {
-  for (const id of ["empty", "home", "study", "result"]) $(id).hidden = id !== name;
+  for (const id of ["install", "empty", "home", "study", "result"]) $(id).hidden = id !== name;
 }
 
 // ---- 問題集。ZIPをそのまま、この端末の中（IndexedDB）に残す ----
@@ -830,10 +857,23 @@ addEventListener("keydown", (e) => {
   if (!$("judge").hidden && e.key === "ArrowLeft") judge(false);
 });
 
+// ---- アイコンを選ぶ画面。ブラウザで開いたときだけ出す ----
+const installed = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+$("icons").replaceChildren(...Object.entries(ICONS).map(([key, [name, file]]) => {
+  const b = document.createElement("button"), img = new Image();
+  img.src = file;
+  img.alt = "";
+  b.append(img, name);
+  b.setAttribute("aria-pressed", key === icon);
+  b.onclick = () => location.replace(`?icon=${key}`);
+  return b;
+}));
+$("here").onclick = () => screen("empty");
+
 (async () => {
   try {
     const buffer = await store("readonly", (files) => files.get("book"));
-    if (!buffer) return screen("empty");
+    if (!buffer) return screen(installed ? "empty" : "install");
     use(read(buffer));
     home();
   } catch (e) {
