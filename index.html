@@ -61,7 +61,7 @@ button:disabled { opacity: .4; cursor: default; }
 #install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
 .squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 16px; }
 .squares button {
-  aspect-ratio: 1; border-radius: 6px; font-size: .8125rem; font-variant-numeric: tabular-nums;
+  aspect-ratio: 1; padding: 0; border-radius: 6px; font-size: .8125rem; white-space: nowrap; font-variant-numeric: tabular-nums;
   color: var(--dust); box-shadow: inset 0 0 0 1.5px var(--line);
 }
 .squares .ok { color: var(--board-deep); background: var(--chalk); box-shadow: none; }
@@ -143,6 +143,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .stack { display: grid; gap: 12px; }
 .quiet { min-height: 56px; border-radius: 12px; font-size: 1.0625rem; box-shadow: inset 0 0 0 2px var(--dust); }
 
+#pick { flex: none; }
 .tools { display: grid; justify-items: start; }
 #notice {
   position: fixed; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 100px); max-width: 632px; margin: 0 auto;
@@ -172,7 +173,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   <div class="icons" id="icons"></div>
   <ol>
     <li>好きな絵を押します。</li>
-    <li>Safariの共有ボタンから「ホーム画面に追加」を選びます。</li>
+    <li>共有ボタンから「ホーム画面に追加」を選びます。</li>
     <li>名前を好きなものに書きかえて「追加」を押します。</li>
   </ol>
   <p class="count">前のアイコンから変えるときは、新しいほうに問題集と記録を移してから、古いほうを消してください。</p>
@@ -212,6 +213,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   </section>
   <fieldset><legend>音声</legend><div class="choices" id="voices"></div></fieldset>
   <fieldset><legend>速さ</legend><div class="choices" id="speeds"></div></fieldset>
+  <button class="quiet" id="pick" hidden>アイコンを選んでホーム画面に入れる</button>
   <div class="tools">
     <button class="remove load">問題集を入れ替える</button>
     <button class="remove" id="copy">記録をコピーする</button>
@@ -868,14 +870,16 @@ $("icons").replaceChildren(...Object.entries(ICONS).map(([key, [name, file]]) =>
   b.onclick = () => location.replace(`?icon=${key}`);
   return b;
 }));
-$("here").onclick = () => screen("empty");
+$("here").onclick = () => (problems.length ? home() : screen("empty"));
+$("pick").hidden = installed;
+$("pick").onclick = () => { stop(); screen("install"); };
 
 (async () => {
   try {
     const buffer = await store("readonly", (files) => files.get("book"));
     if (!buffer) return screen(installed ? "empty" : "install");
     use(read(buffer));
-    home();
+    if (!installed && chosen) screen("install"); else home(); // 絵を選んだ直後は、選ぶ画面のまま
   } catch (e) {
     screen("empty");
     notice(`保存した問題集を開けませんでした。もう一度ZIPを選んでください。（${e.message}）`);
