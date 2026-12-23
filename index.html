@@ -43,12 +43,14 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 button:disabled { opacity: .4; cursor: default; }
 [hidden] { display: none !important; }
 
-/* 押したボタン。少しへこみ、暗くなり、白くふちどられる */
+/* 押したボタン。少しへこんで、暗くなる */
 button { transition: transform .12s ease-out; }
 .pressed, .pressed:focus-visible {
-  transform: scale(.94); outline: 3px solid #fff; outline-offset: 2px;
+  transform: scale(.94); outline: none;
   background-image: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3)) !important;
 }
+/* もとから暗いボタンは、暗くしても分かりにくいので、白くふちどる */
+.pressed:not(.main-button, #right, [aria-pressed="true"]) { outline: 3px solid #fff; outline-offset: 2px; }
 
 .screen {
   height: 100dvh; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column;
