@@ -43,13 +43,12 @@ button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 button:disabled { opacity: .4; cursor: default; }
 [hidden] { display: none !important; }
 
-/* 押したボタン。少しへこみ、色が変わり、白くふちどられる */
+/* 押したボタン。少しへこみ、暗くなり、白くふちどられる */
 button { transition: transform .12s ease-out; }
 .pressed, .pressed:focus-visible {
   transform: scale(.94); outline: 3px solid #fff; outline-offset: 2px;
-  background-image: linear-gradient(rgb(255 255 255 / .45), rgb(255 255 255 / .45)) !important;
+  background-image: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3)) !important;
 }
-.pressed[aria-pressed="true"] { background-image: linear-gradient(rgb(29 58 49 / .25), rgb(29 58 49 / .25)) !important; }
 
 .screen {
   height: 100dvh; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column;
