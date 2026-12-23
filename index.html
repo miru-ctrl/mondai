@@ -59,10 +59,9 @@ button:disabled { opacity: .4; cursor: default; }
 #install .count { margin: 0; line-height: 1.7; }
 #install .remove { flex: none; align-self: flex-start; }
 #install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
-.name { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.name h1 { min-width: 0; overflow-wrap: anywhere; }
-.name .remove { flex: none; }
-#name-form { margin: 0; }
+.books { margin-top: 14px; }
+.books button { min-width: 0; padding: 0; }
+.books button:last-child { flex: 1.7; }
 .squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 16px; }
 .squares button {
   aspect-ratio: 1; padding: 0; border-radius: 6px; font-size: .8125rem; white-space: nowrap; font-variant-numeric: tabular-nums;
@@ -194,14 +193,8 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 
 <main id="home" class="screen" hidden>
   <header>
-    <div class="name" id="name">
-      <h1 id="title"></h1>
-      <button class="remove" id="rename">変える</button>
-    </div>
-    <form class="add" id="name-form" hidden>
-      <input id="name-input" autocomplete="off" maxlength="20" aria-label="上に出す文字" placeholder="問題集">
-      <button>決める</button>
-    </form>
+    <h1 id="title"></h1>
+    <div class="choices books" id="books" role="group" aria-label="どの号を解くか"></div>
     <div class="squares" id="squares"></div>
     <p class="count" id="count"></p>
   </header>
@@ -226,7 +219,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   <fieldset><legend>速さ</legend><div class="choices" id="speeds"></div></fieldset>
   <button class="quiet" id="pick" hidden>アイコンを選んでホーム画面に入れる</button>
   <div class="tools">
-    <button class="remove load">問題集を入れ替える</button>
+    <button class="remove load">問題集を足す・入れ替える</button>
     <button class="remove" id="copy">記録をコピーする</button>
     <button class="remove" id="paste">コピーした記録を入れる</button>
   </div>
@@ -289,11 +282,32 @@ const NEXT_GAP = 2; // 答えから次の問題まで
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, title: "", last: null, lastHeard: null, listen: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, book: null, places: {}, listen: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
-let problems = [], voices = {}, raw = {};
+const ALL = 0; // saved.book が0なら、入っている全部の号
+let books = [], problems = [], voices = []; // booksは入っている号、problemsは今の号の問題
+const bookOf = (number) => parseInt(number, 10); // 006-01 → 6
+const bookName = () => (saved.book === ALL ? "教学 全部の号" : `教学${saved.book}号`);
+
+// 続きの場所は、号ごとに、解くときと聞き流すときを別に覚える
+const PLACES = ["last", "lastHeard"];
+const place = () => saved.places[saved.book]?.[saved.listen ? "lastHeard" : "last"] ?? null;
+function setPlace(number) {
+  (saved.places[saved.book] ??= {})[saved.listen ? "lastHeard" : "last"] = number;
+  save();
+}
+// 号に分かれる前の記録には、続きの場所が1つしかない
+function oldPlaces(from) {
+  const places = {};
+  for (const key of PLACES) if (typeof from[key] === "string") (places[bookOf(from[key])] ??= {})[key] = from[key];
+  return places;
+}
+if (PLACES.some((key) => key in saved)) {
+  saved.places = { ...oldPlaces(saved), ...saved.places };
+  for (const key of PLACES) delete saved[key];
+}
 const label = (p) => p.number.split("-").map(Number).join("-");
 let queue = [], at = 0, session = [], keepPlace = true, busy = false;
 
@@ -301,7 +315,7 @@ function screen(name) {
   for (const id of ["install", "empty", "home", "study", "result"]) $(id).hidden = id !== name;
 }
 
-// ---- 問題集。ZIPをそのまま、この端末の中（IndexedDB）に残す ----
+// ---- 問題集。号ごとに分けて、この端末の中（IndexedDB）に残す ----
 const done = (request) => new Promise((ok, ng) => {
   request.onsuccess = () => ok(request.result);
   request.onerror = () => ng(request.error);
@@ -316,62 +330,94 @@ async function store(mode, work) {
       tx.oncomplete = ok;
       tx.onerror = tx.onabort = () => ng(tx.error);
     });
-    const [value] = await Promise.all([done(work(tx.objectStore("files"))), finished]);
+    const work1 = work(tx.objectStore("files")); // 1つの頼みごとか、その並び
+    const [value] = await Promise.all([Array.isArray(work1) ? Promise.all(work1.map(done)) : done(work1), finished]);
     return value;
   } finally { db.close(); }
 }
 
 // ZIPの中の一覧を読む。圧縮なしのファイルだけを扱う（PCがそう作っている）
-function unzip(buffer) {
-  const view = new DataView(buffer), text = new TextDecoder();
-  let end = buffer.byteLength - 22;
-  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+// 9つの号が入ると大きいので、全部は広げず、要るファイルだけを取り出す
+async function unzip(file) {
+  const bytes = async (from, size) => new DataView(await file.slice(from, from + size).arrayBuffer());
+  const tailAt = Math.max(0, file.size - 65557), tail = await bytes(tailAt, 65557);
+  let end = tail.byteLength - 22;
+  while (end >= 0 && tail.getUint32(end, true) !== 0x06054b50) end--;
   if (end < 0) throw new Error("ZIPではありません");
-  const files = new Map();
-  let at = view.getUint32(end + 16, true);
-  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+  const view = await bytes(tail.getUint32(end + 16, true), tail.getUint32(end + 12, true));
+  const files = new Map(), text = new TextDecoder();
+  for (let n = tail.getUint16(end + 10, true), at = 0; n > 0; n--) {
     const [method, size] = [view.getUint16(at + 10, true), view.getUint32(at + 20, true)];
     const [name, extra, comment] = [28, 30, 32].map((o) => view.getUint16(at + o, true));
     const local = view.getUint32(at + 42, true);
-    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-    if (method === 0) files.set(text.decode(new Uint8Array(buffer, at + 46, name)), new Uint8Array(buffer, start, size));
+    const key = text.decode(new Uint8Array(view.buffer, view.byteOffset + at + 46, name));
+    if (method === 0) files.set(key, async () => {
+      const head = await bytes(local, 30);
+      const start = local + 30 + head.getUint16(26, true) + head.getUint16(28, true);
+      return file.slice(start, start + size).arrayBuffer();
+    });
     at += 46 + name + extra + comment;
   }
   return files;
 }
-function read(buffer) {
-  const files = unzip(buffer);
+// 問題の文と音声は分けて残す。全部の号を選んでも、音声は解く問題の分だけ読めば済む
+const bookKey = (book) => `book-${book}`;
+const soundKey = (book, voice, name) => `sound-${book}/${voice}/${name}`;
+// ZIPに入っている号だけを入れかえる。ほかの号はそのまま残る。入れた号の番号を返す
+async function put(file, progress = () => {}) {
+  const files = await unzip(file);
   const app = [...files.keys()].find((name) => /^[^/]+\/app\.json$/.test(name));
   if (!app) throw new Error("アプリ用の問題が入っていません");
   const top = app.slice(0, -"app.json".length);
-  const text = (name) => new TextDecoder().decode(files.get(top + name));
-  const list = JSON.parse(text("app.json"));
+  const text = async (name) => new TextDecoder().decode(await files.get(top + name)());
+  const list = JSON.parse(await text("app.json"));
   if (!Array.isArray(list) || !list.length) throw new Error("問題がありません");
-  const sounds = {}, bodies = {};
-  for (const voice of text("voices.txt").split("\n").filter(Boolean)) {
-    sounds[voice] = {};
-    bodies[voice] = {};
-    for (const p of list) for (const part of "qa") {
-      const bytes = files.get(`${top}${voice}/${p.number}_${part}.m4a`);
-      if (!bytes) continue;
-      bodies[voice][p.number + "_" + part] = bytes;
-      sounds[voice][p.number + "_" + part] = new Blob([bytes], { type: "audio/mp4" });
+  const names = (await text("voices.txt")).split("\n").filter(Boolean);
+  const groups = new Map();
+  for (const p of list) {
+    if (!groups.has(bookOf(p.number))) groups.set(bookOf(p.number), []);
+    groups.get(bookOf(p.number)).push(p);
+  }
+  let count = 0;
+  for (const [book, problems] of groups) {
+    progress(`${book}号を入れています…（${++count}/${groups.size}）`);
+    const sounds = [];
+    for (const voice of names) for (const p of problems) for (const part of "qa") {
+      const sound = files.get(`${top}${voice}/${p.number}_${part}.m4a`);
+      if (sound) sounds.push([await sound(), soundKey(book, voice, `${p.number}_${part}`)]);
     }
+    await store("readwrite", (files) => [
+      files.delete(IDBKeyRange.bound(`sound-${book}/`, `sound-${book}/\uffff`)),
+      files.put({ problems, voices: names }, bookKey(book)),
+      ...sounds.map(([data, key]) => files.put(data, key)),
+    ]);
   }
-  return [list, sounds, bodies];
+  await findBooks();
+  return [...groups.keys()].sort((a, b) => a - b);
 }
-function use([list, sounds, bodies]) {
-  for (const voice of Object.values(voices)) Object.values(voice).forEach((url) => URL.revokeObjectURL(url));
-  problems = list;
-  raw = bodies;
-  voices = {};
-  for (const [voice, files] of Object.entries(sounds)) {
-    voices[voice] = {};
-    for (const [name, blob] of Object.entries(files)) voices[voice][name] = URL.createObjectURL(blob);
+async function findBooks() {
+  const keys = await store("readonly", (files) => files.getAllKeys());
+  books = keys.filter((key) => /^book-\d+$/.test(key)).map((key) => Number(key.slice(5))).sort((a, b) => a - b);
+}
+// その号の問題を読み込んで、解けるようにする
+async function use(book) {
+  const found = await store("readonly", (files) => (book === ALL ? books : [book]).map((b) => files.get(bookKey(b))));
+  problems = found.flatMap((f) => f.problems);
+  voices = [...new Set(found.flatMap((f) => f.voices))];
+  if (saved.voice !== "音なし" && !voices.includes(saved.voice)) saved.voice = voices[0] ?? "音なし";
+  saved.book = book;
+  for (const key of PLACES) {
+    const spot = saved.places[book];
+    if (spot && !problems.some((p) => p.number === spot[key])) spot[key] = null;
   }
-  const names = Object.keys(voices);
-  if (saved.voice !== "音なし" && !names.includes(saved.voice)) saved.voice = names[0] ?? "音なし";
-  for (const key of ["last", "lastHeard"]) if (!problems.some((p) => p.number === saved[key])) saved[key] = null;
+  save();
+}
+// 問題と答えの音声を、選んだ声で取り出す。{ "006-01_q": 中身, … }
+async function sounds(list) {
+  if (saved.voice === "音なし") return {};
+  const names = list.flatMap((p) => [`${p.number}_q`, `${p.number}_a`]);
+  const found = await store("readonly", (files) => names.map((n) => files.get(soundKey(bookOf(n), saved.voice, n))));
+  return Object.fromEntries(names.map((n, i) => [n, found[i]]).filter(([, data]) => data));
 }
 let noticeTimer;
 function notice(text) {
@@ -385,13 +431,11 @@ $("file").onchange = async () => {
   const file = $("file").files[0];
   if (!file) return;
   try {
-    const buffer = await file.arrayBuffer();
-    const book = read(buffer); // 読めると分かってから、前の問題集と入れ替える
-    await store("readwrite", (files) => files.put(buffer, "book"));
+    const added = await put(file, notice);
     navigator.storage?.persist?.();
-    use(book);
+    await use(added.includes(saved.book) || saved.book === ALL ? saved.book : added[0]);
     home();
-    notice(`${problems.length}問を入れました。`);
+    notice(`${added.join("・")}号を入れました。`);
   } catch (e) {
     notice(`入れられませんでした。PCの「iPhoneへ渡す」で受け取ったZIPか、確かめてください。（${e.message}）`);
   }
@@ -430,13 +474,41 @@ audio.onended = audio.onerror = () => {
   playing(false);
 };
 
-function stop() { audio.pause(); audio.removeAttribute("src"); playing(false); }
-function play(part) {
+let turn = 0; // 止めたり進んだりするたびに変わる。古い読み込みが、あとから鳴らないように
+function stop() { turn++; audio.pause(); audio.removeAttribute("src"); playing(false); }
+let clips = {}; // 今の問題と次の問題の音声
+async function ready(list) {
+  const wanted = list.filter(Boolean), missing = wanted.filter((p) => !clips[p.number]);
+  if (missing.length) {
+    const found = await sounds(missing);
+    for (const p of missing) {
+      const url = (part) => found[p.number + part] && URL.createObjectURL(new Blob([found[p.number + part]], { type: "audio/mp4" }));
+      clips[p.number] ??= { q: url("_q"), a: url("_a") };
+    }
+  }
+}
+function forget(keep = []) {
+  for (const number of Object.keys(clips)) {
+    if (keep.some((p) => p?.number === number)) continue;
+    for (const url of Object.values(clips[number])) if (url) URL.revokeObjectURL(url);
+    delete clips[number];
+  }
+}
+async function play(part) {
   stop();
-  const source = voices[saved.voice]?.[queue[at].number + "_" + part];
+  const mine = turn, p = queue[at];
+  if (!clips[p.number]) await ready([p]);
+  if (mine !== turn) return;
+  const source = clips[p.number]?.[part];
   $("sound").style.visibility = source ? "" : "hidden";
   if (source) sound(source, saved.speed);
+  const near = [p, queue[at + 1]];
+  forget(near);
+  ready(near).catch(() => {});
 }
+// iPhoneは、押した瞬間に1度鳴らしておかないと、読み込んだあとの音声を鳴らさせてくれない
+const HUSH = URL.createObjectURL(new Blob([new Uint8Array([82, 73, 70, 70, 196, 0, 0, 0, 87, 65, 86, 69, 102, 109, 116, 32, 16, 0, 0, 0, 1, 0, 1, 0,
+  64, 31, 0, 0, 64, 31, 0, 0, 1, 0, 8, 0, 100, 97, 116, 97, 160, 0, 0, 0, ...Array(160).fill(128)])], { type: "audio/wav" }));
 function sound(source, speed) {
   audio.src = source;
   audio.playbackRate = audio.defaultPlaybackRate = speed;
@@ -519,15 +591,15 @@ function join(rate, stsd, sizes, parts) {
 }
 
 // 選んだ問題を1本につなぎ、どこで何が始まるか（cues）を覚える。cuesのpartは、0が問題、1が答え
-function build(list) {
+function build(list, found) {
   const sizes = [], parts = [], marks = [];
   let first = null;
   const files = list.map((p) => ["_q", "_a"].map((part) => {
-    const bytes = raw[saved.voice][p.number + part];
-    const sound = bytes && frames(bytes);
+    const data = found[p.number + part];
+    const sound = data && frames(new Uint8Array(data));
     if (sound && !first) first = sound;
     if (sound && sound.rate !== first.rate) {
-      throw new Error("PCの「iPhoneへ渡す」で渡し直したZIPを、「問題集を入れ替える」から入れてください");
+      throw new Error("PCの「iPhoneへ渡す」で渡し直したZIPを、「問題集を足す・入れ替える」から入れてください");
     }
     return sound;
   }));
@@ -561,7 +633,7 @@ function sync() {
   now = cue;
   if (cue.part) reveal();
   if (navigator.mediaSession) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[at])} ${cue.part ? "答え" : "問題"}`, artist: title() });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[at])} ${cue.part ? "答え" : "問題"}`, artist: bookName() });
   }
 }
 audio.ontimeupdate = audio.onseeked = sync;
@@ -629,52 +701,55 @@ $("paste").onclick = async () => {
   }
   const results = Object.fromEntries(Object.entries(from.results).filter(([, v]) => v === "ok" || v === "ng"));
   if (!await ask("記録を入れかえますか？", `いまの記録: ${solved(saved.results)}\n入れる記録: ${solved(results)}\nいまの記録は消えて、元に戻せません。`, "入れかえる")) return;
-  const has = (n) => problems.some((p) => p.number === n);
   const numbers = (v) => Number.isInteger(v) && v > 0 && v < 1000;
   saved.results = results;
-  for (const key of ["last", "lastHeard"]) saved[key] = has(from[key]) ? from[key] : null;
+  saved.places = oldPlaces(from);
+  for (const [book, spot] of Object.entries(from.places ?? {})) {
+    for (const key of PLACES) if (typeof spot?.[key] === "string") (saved.places[book] ??= {})[key] = spot[key];
+  }
   if (Array.isArray(from.limits)) saved.limits = [...new Set(from.limits.filter(numbers))].filter((n) => !LIMITS.includes(n));
   if ([...LIMITS, ...saved.limits].includes(from.limit)) saved.limit = from.limit;
   if (SPEEDS.includes(from.speed)) saved.speed = from.speed;
   if (GAPS.includes(from.gap)) saved.gap = from.gap;
-  if (typeof from.title === "string") saved.title = from.title.slice(0, 20);
-  if (from.voice in voices || from.voice === "音なし") saved.voice = from.voice;
+  if (voices.includes(from.voice) || from.voice === "音なし") saved.voice = from.voice;
   saved.listen = from.listen === true;
-  save();
+  await use(books.includes(from.book) || from.book === ALL ? from.book : saved.book);
   home();
   notice(`記録を入れました（${solved(results)}）。`);
 };
 
 // ---- はじめの画面 ----
-// 続きの場所は、解くときと聞き流すときで別に覚える
-const place = () => (saved.listen ? "lastHeard" : "last");
-$("rename").onclick = () => {
-  $("name").hidden = true;
-  $("name-form").hidden = false;
-  $("name-input").value = saved.title;
-  $("name-input").focus();
-};
-$("name-form").onsubmit = (e) => {
-  e.preventDefault();
-  saved.title = $("name-input").value.trim(); // 空にすると「問題集」に戻る
-  save();
-  $("name-input").blur();
-  heading();
-};
-const title = () => saved.title || "問題集";
-function heading() {
-  $("title").textContent = title();
-  $("name").hidden = false;
-  $("name-form").hidden = true;
+// 1号から9号まで。まだ入っていない号は、うすく出して押せないようにする
+let switching = false;
+function bookButtons() {
+  const all = [...new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, ...books]), ALL];
+  $("books").replaceChildren(...all.map((book) => {
+    const b = document.createElement("button");
+    const name = book === ALL ? "全部" : `${book}号`;
+    b.textContent = book || "全部";
+    b.setAttribute("aria-label", name);
+    b.setAttribute("aria-pressed", book === saved.book);
+    b.disabled = book !== ALL && !books.includes(book);
+    b.onclick = async () => {
+      if (switching || book === saved.book) return;
+      switching = true;
+      try { await use(book); home(); } catch (e) { notice(`${name}を開けませんでした。（${e.message}）`); }
+      switching = false;
+    };
+    return b;
+  }));
 }
 function home() {
-  heading();
   setListening(false);
   stop();
   screen("home");
+  $("title").textContent = bookName();
+  bookButtons();
   const ok = problems.filter((p) => saved.results[p.number] === "ok").length;
   const ng = problems.filter((p) => saved.results[p.number] === "ng");
-  $("squares").replaceChildren(...problems.map((p) => {
+  const mixed = saved.book === ALL; // 全部の号のときは、番号を並べずランダムだけにする
+  $("squares").hidden = $("from-start").hidden = $("shuffle").hidden = mixed;
+  $("squares").replaceChildren(...(mixed ? [] : problems).map((p) => {
     const b = document.createElement("button");
     const state = saved.results[p.number];
     b.textContent = label(p);
@@ -683,10 +758,10 @@ function home() {
     b.onclick = () => start(problems.slice(problems.indexOf(p)));
     return b;
   }));
-  $("count").textContent = `${problems.length}問のうち${ok}問できた。番号を押すと、そこから始まります。`;
-  const next = Math.max(0, problems.findIndex((p) => p.number === saved[place()]));
-  $("continue").textContent = saved[place()] ? `${label(problems[next])} から続ける` : "始める";
-  $("continue").onclick = () => start(problems.slice(next));
+  $("count").textContent = `${problems.length}問のうち${ok}問できた。${mixed ? "全部の号からランダムに出ます。" : "番号を押すと、そこから始まります。"}`;
+  const next = Math.max(0, problems.findIndex((p) => p.number === place()));
+  $("continue").textContent = mixed ? "ランダムに始める" : place() ? `${label(problems[next])} から続ける` : "始める";
+  $("continue").onclick = () => (mixed ? random() : start(problems.slice(next)));
   $("review").disabled = !ng.length;
   $("review-count").textContent = `${ng.length}問`;
   $("review").onclick = () => start(ng, false);
@@ -694,7 +769,7 @@ function home() {
   choices("modes", [false, true], "listen", (v) => (v ? "聞き流す" : "解く"), home);
   $("gap-field").hidden = !saved.listen;
   choices("gaps", GAPS, "gap", String);
-  choices("voices", [...Object.keys(voices), "音なし"], "voice", (v) => v);
+  choices("voices", [...voices, "音なし"], "voice", (v) => v);
   choices("speeds", SPEEDS, "speed", String);
 }
 // 何問解くか。自分で足した数も、小さい順に並べる
@@ -743,36 +818,46 @@ function choices(id, values, key, text, after) {
   }));
 }
 $("from-start").onclick = () => start(problems);
-$("shuffle").onclick = () => {
+function random() {
   const list = [...problems];
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [list[i], list[j]] = [list[j], list[i]];
   }
   start(list, false);
-};
+}
+$("shuffle").onclick = random;
 
 // ---- 問題の画面 ----
-function start(list, keep = true) {
-  if (!list.length) return;
-  if (saved.listen && !voices[saved.voice]) return notice("聞き流すときは、下の「音声」で声を選んでください。");
+let starting = false;
+async function start(list, keep = true) {
+  if (!list.length || starting) return;
+  if (saved.listen && !voices.includes(saved.voice)) return notice("聞き流すときは、下の「音声」で声を選んでください。");
+  starting = true;
+  forget();
+  if (saved.voice !== "音なし") sound(HUSH, 1);
   queue = saved.limit ? list.slice(0, saved.limit) : list; at = 0; session = []; keepPlace = keep;
-  if (saved.listen) {
-    let blob;
-    try { [blob, cues] = build(queue); } catch (e) { return notice(`聞き流せませんでした。${e.message}。`); }
-    URL.revokeObjectURL(track);
-    track = URL.createObjectURL(blob);
-    now = cues[0];
-    setListening(true);
-    sound(track, saved.speed);
-    navigator.mediaSession && (navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[0])} 問題`, artist: title() }));
-  }
+  try {
+    if (saved.listen) {
+      const [blob, marks] = build(queue, await sounds(queue));
+      cues = marks;
+      URL.revokeObjectURL(track);
+      track = URL.createObjectURL(blob);
+      now = cues[0];
+      setListening(true);
+      sound(track, saved.speed);
+      navigator.mediaSession && (navigator.mediaSession.metadata = new MediaMetadata({ title: `${label(queue[0])} 問題`, artist: bookName() }));
+    } else await ready([queue[0]]);
+  } catch (e) {
+    stop();
+    return notice(`始められませんでした。${e.message}。`);
+  } finally { starting = false; }
   screen("study");
   question();
 }
 function question() {
   const p = queue[at];
-  if (keepPlace) { saved[place()] = p.number; save(); }
+  if (keepPlace) setPlace(p.number);
   busy = false;
   $("circle").setAttribute("hidden", "");
   $("circle").classList.remove("draw");
@@ -862,8 +947,7 @@ function result() {
   setListening(false);
   stop();
   if (keepPlace) { // 次は、解いた最後の問題の次から
-    saved[place()] = problems[problems.indexOf(queue.at(-1)) + 1]?.number ?? null;
-    save();
+    setPlace(problems[problems.indexOf(queue.at(-1)) + 1]?.number ?? null);
   }
   const ng = session.filter((s) => !s.ok).map((s) => s.p);
   $("score").textContent = `${session.length}問中 ${session.length - ng.length}問できた`;
@@ -908,9 +992,14 @@ $("pick").onclick = () => { stop(); screen("install"); };
 
 (async () => {
   try {
-    const buffer = await store("readonly", (files) => files.get("book"));
-    if (!buffer) return screen(installed ? "empty" : "install");
-    use(read(buffer));
+    const old = await store("readonly", (files) => files.get("book"));
+    if (old) { // 号に分かれる前に入れた問題集を、分けて入れ直す
+      await put(new Blob([old]));
+      await store("readwrite", (files) => files.delete("book"));
+    }
+    await findBooks();
+    if (!books.length) return screen(installed ? "empty" : "install");
+    await use(books.includes(saved.book) || saved.book === ALL ? saved.book : books[0]);
     if (!installed && chosen) screen("install"); else home(); // 絵を選んだ直後は、選ぶ画面のまま
   } catch (e) {
     screen("empty");
