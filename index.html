@@ -116,7 +116,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .paper { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .paper > div { margin: auto 0; padding: 16px 0; }
 #question { font: 400 clamp(1.5rem, 6.4vw, 2.125rem)/1.75 var(--hand); white-space: pre-line; transition: font-size .25s, color .25s; }
-#peek { flex: none; margin-bottom: 12px; }
+#peek { flex: none; min-height: 64px; } /* 採点のボタンと同じ高さにして、入れ替わっても下が動かないように */
 /* 聞き流すとき、答えが出るまでの残り時間。右から左へ縮む */
 #wait { height: 3px; margin-top: 28px; border-radius: 1.5px; overflow: hidden; background: var(--line); }
 #wait i { display: block; height: 100%; border-radius: 1.5px; background: var(--chalk); }
@@ -142,10 +142,11 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .wave i:nth-child(3) { animation-delay: -.15s !important; }
 .wave i:nth-child(4) { animation-delay: -.5s !important; }
 @keyframes wave { to { transform: scaleY(1); } }
+#pass { flex: none; min-height: 64px; margin-top: 12px; } /* 聞き流すときの「次へ」と同じ高さに並べる */
 .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .judge button { min-height: 64px; border-radius: 12px; font-size: 1.125rem; font-weight: 700; box-shadow: inset 0 0 0 2px var(--dust); }
 .judge .good { background: var(--red); color: #35110c; box-shadow: none; }
-.listen { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
+.listen { margin-top: 12px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
 .listen button:not(.main-button) { border-radius: 12px; font-size: 1.0625rem; box-shadow: inset 0 0 0 2px var(--dust); }
 
 /* 赤チョークの丸 */
@@ -261,6 +262,11 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   </div></div>
   <button class="sound" id="sound"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label"></span></button>
   <button class="quiet" id="peek" hidden>答えを見る</button>
+  <div class="judge" id="judge" hidden>
+    <button id="wrong">まちがえた</button>
+    <button id="right" class="good">できた</button>
+  </div>
+  <button class="quiet" id="pass" hidden>採点せずに次へ</button>
   <div class="listen" id="listen" hidden>
     <button id="back">前へ</button>
     <button id="pause" class="main-button">止める</button>
@@ -268,10 +274,6 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   </div>
   <textarea id="speak" rows="2" aria-label="あなたの答え" placeholder="ここを押して、キーボードのマイクで答える"></textarea>
   <button class="main-button" id="show">答えを見る</button>
-  <div class="judge" id="judge" hidden>
-    <button id="wrong">まちがえた</button>
-    <button id="right" class="good">できた</button>
-  </div>
   <svg id="circle" viewBox="0 0 200 200" aria-hidden="true" hidden><path pathLength="1" d="M112 22C58 14 20 52 22 102c2 48 42 80 88 74 46-6 74-46 66-90C168 44 132 18 92 26"/></svg>
 </main>
 
@@ -655,7 +657,7 @@ function sync() {
   if (!listening || $("study").hidden) return;
   const cue = cues.findLast((c) => c.time <= audio.currentTime + EARLY) ?? cues[0];
   if (cue === now) return;
-  if (cue.i !== now?.i) { at = cue.i; question(); }
+  if (cue.i !== now?.i || !cue.part) { at = cue.i; question(); }
   now = cue;
   if (cue.part) reveal();
   if (navigator.mediaSession) {
@@ -938,11 +940,10 @@ function question() {
   $("place").textContent = `${label(p)}　${at + 1}/${queue.length}`;
   $("question").textContent = p.question ?? "（文章はまだありません）";
   $("question").classList.toggle("none", p.question === null);
-  $("answer").hidden = $("judge").hidden = $("check").hidden = true;
+  $("answer").hidden = $("judge").hidden = $("pass").hidden = $("check").hidden = true;
   $("speak").value = "";
   $("speak").hidden = $("show").hidden = listening;
   $("wait").hidden = $("peek").hidden = !listening;
-  $("peek").style.visibility = "";
   $("wait").firstChild.style.transform = "none";
   $("show").textContent = "答えを見る";
   document.querySelector(".paper").scrollTop = 0;
@@ -960,7 +961,7 @@ function reveal() {
   }
   $("speak").blur();
   $("speak").hidden = $("wait").hidden = true;
-  $("peek").style.visibility = "hidden"; // 下のボタンが動かないように、場所は残す
+  $("peek").hidden = true;
   $("check").hidden = !heard;
   $("heard").textContent = heard;
   $("missed").textContent = !all.size ? "" : missed.size
@@ -975,25 +976,38 @@ function reveal() {
     return m;
   }));
   $("answer").hidden = !p.answer.length;
-  $("judge").hidden = listening;
+  $("judge").hidden = false;
+  $("pass").hidden = listening; // 聞き流すときは「次へ」がある
+  revealed = performance.now();
   $("show").hidden = true;
 }
 function answer() {
   reveal();
   play("a");
 }
+function next() {
+  at++;
+  if (at < queue.length) question(); else result();
+}
+$("pass").onclick = () => {
+  if (busy || performance.now() - revealed < 500) return; // 「答えを見る」と同じ場所なので、続けて押したぶんは数えない
+  stop();
+  next();
+};
+let revealed = 0;
 function judge(ok) {
   if (busy) return;
+  // 聞き流すときは「答えを見る」と同じ場所に出るので、こちらも同じ
+  if (listening && performance.now() - revealed < 500) return;
   busy = true;
   const p = queue[at];
   saved.results[p.number] = ok ? "ok" : "ng";
-  session.push({ p, ok });
+  session = [...session.filter((s) => s.p !== p), { p, ok }];
   save();
-  stop();
+  if (!listening) stop();
   const go = () => {
     if ($("study").hidden || queue[at] !== p) return;
-    at++;
-    if (at < queue.length) question(); else result();
+    if (listening) move(1); else next();
   };
   if (!ok) return go();
   $("circle").removeAttribute("hidden");
@@ -1027,13 +1041,14 @@ function result() {
     setPlace(problems[problems.indexOf(queue.at(-1)) + 1]?.number ?? null);
   }
   const ng = session.filter((s) => !s.ok).map((s) => s.p);
-  $("score").textContent = `${session.length}問中 ${session.length - ng.length}問できた`;
-  $("comment").textContent = ng.length
-    ? `まちがえた問題: ${ng.map(label).join("、")}`
-    : "ぜんぶ丸です。";
+  const left = queue.length - session.length;
+  $("score").textContent = session.length ? `${session.length}問中 ${session.length - ng.length}問できた` : `${queue.length}問 終わりました`;
+  $("comment").textContent = !session.length ? "採点はしていません。"
+    : (ng.length ? `まちがえた問題: ${ng.map(label).join("、")}` : "ぜんぶ丸です。") + (left ? `（ほかに、採点していない問題が${left}問）` : "");
   if (heard) {
     $("score").textContent = `${queue.length}問 聞きました`;
-    $("comment").textContent = "おつかれさまでした。";
+    $("comment").textContent = !session.length ? "おつかれさまでした。"
+      : `採点した${session.length}問のうち、${session.length - ng.length}問できた。${ng.length ? `まちがえた問題: ${ng.map(label).join("、")}` : ""}`;
   }
   $("again").hidden = !ng.length;
   $("again").onclick = () => start(ng, false);
