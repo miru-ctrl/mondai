@@ -44,9 +44,8 @@ button:disabled { opacity: .4; cursor: default; }
 [hidden] { display: none !important; }
 
 /* 押したボタン。少しへこんで、暗くなる */
-button { transition: transform .12s ease-out; }
 .pressed, .pressed:focus-visible {
-  transform: scale(.94); outline: none;
+  transform: scale(.94); transition: transform .08s ease-out; outline: none;
   background-image: linear-gradient(rgb(0 0 0 / .3), rgb(0 0 0 / .3)) !important;
 }
 /* もとから暗いボタンは、暗くしても分かりにくいので、白くふちどる */
@@ -1005,23 +1004,16 @@ addEventListener("keydown", (e) => {
 });
 
 // ---- 押したボタンを目立たせる。指が触れたときに変えるので、画面が切りかわる前に見える ----
-let pressed = null, pressedAt = 0;
-function lift(wait = 0) {
-  const button = pressed;
-  pressed = null;
-  if (button) setTimeout(() => { if (button !== pressed) button.classList.remove("pressed"); }, wait);
-}
+let pressed = null;
+function lift() { pressed?.classList.remove("pressed"); pressed = null; }
 addEventListener("pointerdown", (e) => {
   lift();
   const button = e.target.closest?.("button");
   if (!button || button.disabled) return;
   pressed = button;
-  pressedAt = performance.now();
   button.classList.add("pressed");
 }, true);
-// 軽く押しただけでも見えるように、少しの間は残す
-addEventListener("pointerup", () => lift(Math.max(0, 220 - (performance.now() - pressedAt))), true);
-addEventListener("pointercancel", () => lift(), true); // 画面を動かしただけのとき
+for (const event of ["pointerup", "pointercancel"]) addEventListener(event, lift, true); // 指を離したら、すぐ戻す
 
 // ---- 機内モードのお知らせ。機内モードかどうかは分からないので、ネットにつながっているかで見る ----
 const online = () => { $("online").hidden = !navigator.onLine; };
