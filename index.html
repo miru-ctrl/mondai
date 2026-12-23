@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d3a31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- このアプリから外へは、何も送れないようにする -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; media-src blob:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-title" content="問題集">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>問題集</title>
+<style>
+/* 黒板。白チョークで問題、黄チョークで大事な言葉、赤チョークで丸 */
+:root {
+  --board: #1d3a31;
+  --board-deep: #17302a;
+  --chalk: #f1f3ea;
+  --dust: #a9bdb2;
+  --line: #3b5a4f;
+  --yellow: #ffdc6b;
+  --red: #ff8272;
+  --hand: "Klee", "YuKyokasho", "UD Digi Kyokasho NP-R", "UD Digi Kyokasho NP", "Yu Kyokasho", serif;
+  --plain: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--board); overscroll-behavior: none; }
+body { color: var(--chalk); font-family: var(--plain); -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+button:disabled { opacity: .4; cursor: default; }
+[hidden] { display: none !important; }
+
+.screen {
+  height: 100dvh; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);
+}
+
+/* はじめの画面 */
+#home { overflow-y: auto; gap: 28px; }
+#home h1 { font: 400 2.5rem/1.2 var(--hand); }
+.squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 8px; margin-top: 16px; }
+.squares button {
+  aspect-ratio: 1; border-radius: 6px; font-size: .8125rem; font-variant-numeric: tabular-nums;
+  color: var(--dust); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.squares .ok { color: var(--board-deep); background: var(--chalk); box-shadow: none; }
+.squares .ng { color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
+.count { color: var(--dust); font-size: .9375rem; margin-top: 12px; }
+.main-button {
+  width: 100%; min-height: 64px; padding: 12px 20px; border-radius: 12px;
+  background: var(--yellow); color: #2b2a16; font-size: 1.1875rem; font-weight: 700;
+}
+.ways { border-top: 1.5px solid var(--line); margin-top: 16px; }
+.ways button {
+  padding: 0; display: flex; justify-content: space-between; width: 100%; min-height: 56px; align-items: center;
+  border-bottom: 1.5px solid var(--line); font-size: 1.0625rem; text-align: left;
+}
+.ways span { color: var(--dust); font-size: .9375rem; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0; }
+.choices { display: flex; background: var(--board-deep); border-radius: 10px; padding: 4px; }
+.choices button { flex: 1; min-height: 44px; border-radius: 7px; font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.choices [aria-pressed="true"] { background: var(--chalk); color: var(--board-deep); font-weight: 700; }
+
+#limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+.add { display: flex; gap: 8px; margin-top: 8px; }
+.add input {
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: var(--chalk); color: var(--board-deep); font: 700 1.125rem var(--plain);
+}
+.add input::placeholder { color: #66776e; font-weight: 400; }
+.add input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.add button { min-width: 80px; border-radius: 10px; font-weight: 700; box-shadow: inset 0 0 0 2px var(--dust); }
+.remove { min-height: 44px; padding: 0; color: var(--dust); font-size: .9375rem; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 問題の画面 */
+#study { position: relative; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--dust); font-variant-numeric: tabular-nums; }
+.top button { width: 44px; height: 44px; margin: 0 -10px 0 0; display: grid; place-items: center; color: var(--dust); }
+.paper { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.paper > div { margin: auto 0; padding: 16px 0; }
+#question { font: 400 clamp(1.5rem, 6.4vw, 2.125rem)/1.75 var(--hand); white-space: pre-line; transition: font-size .25s, color .25s; }
+.answered #question { font-size: 1.0625rem; color: var(--dust); }
+#answer { font: 400 clamp(1.375rem, 5.8vw, 1.875rem)/1.85 var(--hand); white-space: pre-line; margin-top: 20px; padding-top: 20px; border-top: 1.5px solid var(--line); }
+#answer mark { background: none; color: var(--yellow); }
+#answer mark.miss { color: var(--red); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+#check { margin-top: 12px; }
+#heard { font-size: 1.0625rem; line-height: 1.7; margin-top: 4px; }
+#missed { font-weight: 700; line-height: 1.7; margin-top: 8px; }
+#speak {
+  flex: none; width: 100%; margin-bottom: 12px; padding: 12px 14px; border: 0; border-radius: 12px; resize: none;
+  background: var(--board-deep); color: var(--chalk); font: 400 1.0625rem/1.6 var(--plain); box-shadow: inset 0 0 0 1.5px var(--line);
+}
+#speak::placeholder { color: var(--dust); }
+#speak:focus { outline: 2px solid var(--yellow); outline-offset: 0; }
+.sound { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 8px auto 12px; padding: 0 12px; color: var(--dust); font-size: .9375rem; }
+.wave { display: flex; gap: 3px; align-items: center; height: 18px; }
+.wave i { width: 3px; height: 5px; border-radius: 2px; background: currentColor; }
+.playing .wave { color: var(--yellow); }
+.playing .wave i { height: 18px; animation: wave .7s ease-in-out infinite alternate; transform: scaleY(.3); }
+.wave i:nth-child(2) { animation-delay: -.35s !important; }
+.wave i:nth-child(3) { animation-delay: -.15s !important; }
+.wave i:nth-child(4) { animation-delay: -.5s !important; }
+@keyframes wave { to { transform: scaleY(1); } }
+.judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.judge button { min-height: 64px; border-radius: 12px; font-size: 1.125rem; font-weight: 700; box-shadow: inset 0 0 0 2px var(--dust); }
+.judge .good { background: var(--red); color: #35110c; box-shadow: none; }
+
+/* 赤チョークの丸 */
+#circle { position: absolute; inset: 0; margin: auto; width: min(78vw, 420px); pointer-events: none; }
+#circle path { fill: none; stroke: var(--red); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+#circle.draw path { animation: draw .5s cubic-bezier(.5, 0, .3, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* おわりの画面 */
+#result, #empty { justify-content: space-between; }
+.score { margin: auto 0; }
+.score h2 { font: 400 clamp(2.25rem, 10vw, 3.25rem)/1.35 var(--hand); }
+.score p { color: var(--dust); margin-top: 16px; line-height: 1.8; }
+.stack { display: grid; gap: 12px; }
+.quiet { min-height: 56px; border-radius: 12px; font-size: 1.0625rem; box-shadow: inset 0 0 0 2px var(--dust); }
+
+#home .load { flex: none; align-self: flex-start; }
+#notice {
+  position: fixed; left: 24px; right: 24px; bottom: calc(env(safe-area-inset-bottom) + 100px); max-width: 632px; margin: 0 auto;
+  padding: 14px 18px; border-radius: 12px; background: var(--chalk); color: var(--board-deep); line-height: 1.6;
+}
+#question.none { color: var(--dust); font-size: 1.125rem; }
+
+@media (max-height: 480px) { #question { font-size: 1.375rem; } .sound { margin: 0 auto 4px; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; }
+  .playing .wave i { animation: none; transform: none; }
+  #circle.draw path { animation-duration: .01s; }
+}
+</style>
+</head>
+<body>
+
+<main id="empty" class="screen" hidden>
+  <div class="score">
+    <h2>問題集を<br>入れてください</h2>
+    <p>PCから受け取ったZIPを選びます。中身はこのiPhoneの中だけに保存され、外には送られません。</p>
+  </div>
+  <button class="main-button load">ZIPを選ぶ</button>
+</main>
+
+<main id="home" class="screen" hidden>
+  <header>
+    <h1>問題集</h1>
+    <div class="squares" id="squares"></div>
+    <p class="count" id="count"></p>
+  </header>
+  <fieldset><legend>何問解く</legend><div class="choices" id="limits"></div>
+    <form class="add" id="add" hidden>
+      <input id="add-number" inputmode="numeric" autocomplete="off" maxlength="3" aria-label="足したい問題の数" placeholder="例: 25">
+      <button>追加</button>
+    </form>
+    <button class="remove" id="remove" hidden></button>
+  </fieldset>
+  <section>
+    <button class="main-button" id="continue"></button>
+    <div class="ways">
+      <button id="from-start">はじめから</button>
+      <button id="shuffle">ランダム</button>
+      <button id="review">まちがえた問題 <span id="review-count"></span></button>
+    </div>
+  </section>
+  <fieldset><legend>音声</legend><div class="choices" id="voices"></div></fieldset>
+  <fieldset><legend>速さ</legend><div class="choices" id="speeds"></div></fieldset>
+  <button class="remove load">問題集を入れ替える</button>
+</main>
+
+<main id="study" class="screen" hidden>
+  <div class="top">
+    <span id="place"></span>
+    <button id="close" aria-label="やめる"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="paper"><div>
+    <p id="question"></p>
+    <div id="check" hidden>
+      <p class="count" id="heard-title">あなたの答え</p>
+      <p id="heard"></p>
+      <p id="missed"></p>
+    </div>
+    <p id="answer" hidden></p>
+  </div></div>
+  <button class="sound" id="sound"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label"></span></button>
+  <textarea id="speak" rows="2" aria-label="あなたの答え" placeholder="ここを押して、キーボードのマイクで答える"></textarea>
+  <button class="main-button" id="show">答えを見る</button>
+  <div class="judge" id="judge" hidden>
+    <button id="wrong">まちがえた</button>
+    <button id="right" class="good">できた</button>
+  </div>
+  <svg id="circle" viewBox="0 0 200 200" aria-hidden="true" hidden><path pathLength="1" d="M112 22C58 14 20 52 22 102c2 48 42 80 88 74 46-6 74-46 66-90C168 44 132 18 92 26"/></svg>
+</main>
+
+<main id="result" class="screen" hidden>
+  <div class="score"><h2 id="score"></h2><p id="comment"></p></div>
+  <div class="stack">
+    <button class="main-button" id="again">まちがえた問題をもう一度</button>
+    <button class="quiet" id="finish">おわる</button>
+  </div>
+</main>
+
+<input type="file" id="file" accept=".zip,application/zip" hidden>
+<p id="notice" role="status" hidden></p>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+const LIMITS = [1, 2, 3, 5, 10, 20, 0]; // 0は全部
+
+// 記録。この端末の中だけに残す
+const KEY = "mondai-app";
+let saved = { results: {}, last: null, voice: null, speed: 1, limit: 0, limits: [] };
+try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
+
+let problems = [], voices = {};
+const label = (p) => p.number.split("-").map(Number).join("-");
+let queue = [], at = 0, session = [], keepPlace = true, busy = false;
+
+function screen(name) {
+  for (const id of ["empty", "home", "study", "result"]) $(id).hidden = id !== name;
+}
+
+// ---- 問題集。ZIPをそのまま、この端末の中（IndexedDB）に残す ----
+const done = (request) => new Promise((ok, ng) => {
+  request.onsuccess = () => ok(request.result);
+  request.onerror = () => ng(request.error);
+});
+async function store(mode, work) {
+  const open = indexedDB.open(KEY, 1);
+  open.onupgradeneeded = () => open.result.createObjectStore("files");
+  const db = await done(open);
+  try {
+    const tx = db.transaction("files", mode);
+    const finished = new Promise((ok, ng) => {
+      tx.oncomplete = ok;
+      tx.onerror = tx.onabort = () => ng(tx.error);
+    });
+    const [value] = await Promise.all([done(work(tx.objectStore("files"))), finished]);
+    return value;
+  } finally { db.close(); }
+}
+
+// ZIPの中の一覧を読む。圧縮なしのファイルだけを扱う（PCがそう作っている）
+function unzip(buffer) {
+  const view = new DataView(buffer), text = new TextDecoder();
+  let end = buffer.byteLength - 22;
+  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("ZIPではありません");
+  const files = new Map();
+  let at = view.getUint32(end + 16, true);
+  for (let n = view.getUint16(end + 10, true); n > 0; n--) {
+    const [method, size] = [view.getUint16(at + 10, true), view.getUint32(at + 20, true)];
+    const [name, extra, comment] = [28, 30, 32].map((o) => view.getUint16(at + o, true));
+    const local = view.getUint32(at + 42, true);
+    const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+    if (method === 0) files.set(text.decode(new Uint8Array(buffer, at + 46, name)), new Uint8Array(buffer, start, size));
+    at += 46 + name + extra + comment;
+  }
+  return files;
+}
+function read(buffer) {
+  const files = unzip(buffer);
+  const app = [...files.keys()].find((name) => /^[^/]+\/app\.json$/.test(name));
+  if (!app) throw new Error("アプリ用の問題が入っていません");
+  const top = app.slice(0, -"app.json".length);
+  const text = (name) => new TextDecoder().decode(files.get(top + name));
+  const list = JSON.parse(text("app.json"));
+  if (!Array.isArray(list) || !list.length) throw new Error("問題がありません");
+  const sounds = {};
+  for (const voice of text("voices.txt").split("\n").filter(Boolean)) {
+    sounds[voice] = {};
+    for (const p of list) for (const part of "qa") {
+      const bytes = files.get(`${top}${voice}/${p.number}_${part}.m4a`);
+      if (bytes) sounds[voice][p.number + "_" + part] = new Blob([bytes], { type: "audio/mp4" });
+    }
+  }
+  return [list, sounds];
+}
+function use([list, sounds]) {
+  for (const voice of Object.values(voices)) Object.values(voice).forEach((url) => URL.revokeObjectURL(url));
+  problems = list;
+  voices = {};
+  for (const [voice, files] of Object.entries(sounds)) {
+    voices[voice] = {};
+    for (const [name, blob] of Object.entries(files)) voices[voice][name] = URL.createObjectURL(blob);
+  }
+  const names = Object.keys(voices);
+  if (saved.voice !== "音なし" && !names.includes(saved.voice)) saved.voice = names[0] ?? "音なし";
+  if (!problems.some((p) => p.number === saved.last)) saved.last = null;
+}
+let noticeTimer;
+function notice(text) {
+  $("notice").textContent = text;
+  $("notice").hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { $("notice").hidden = true; }, 6000);
+}
+for (const b of document.querySelectorAll(".load")) b.onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  try {
+    const buffer = await file.arrayBuffer();
+    const book = read(buffer); // 読めると分かってから、前の問題集と入れ替える
+    await store("readwrite", (files) => files.put(buffer, "book"));
+    navigator.storage?.persist?.();
+    use(book);
+    home();
+    notice(`${problems.length}問を入れました。`);
+  } catch (e) {
+    notice(`入れられませんでした。PCの「iPhoneへ渡す」で受け取ったZIPか、確かめてください。（${e.message}）`);
+  }
+  $("file").value = "";
+};
+
+// ---- 声で答えた文の判定 ----
+const DIGIT = /[\d〇一二三四五六七八九十百千万]/;
+const clean = (text) => text.normalize("NFKC").toLowerCase()
+  .replace(/(\d),(?=\d{3})/g, "$1")
+  .replace(/[\s、。,・]+/g, (m, i, all) =>
+    DIGIT.test(all[i - 1] ?? "") && DIGIT.test(all[i + m.length] ?? "") ? " " : "");
+// 「100度」の中の「0度」のように、数字の途中から合うものは認めない
+function says(text, way) {
+  for (let i = text.indexOf(way); way && i >= 0; i = text.indexOf(way, i + 1)) {
+    const before = text[i - 1] ?? "", after = text[i + way.length] ?? "";
+    const cut = (DIGIT.test(way[0]) && (DIGIT.test(before) || (before === "." && /\d/.test(text[i - 2] ?? ""))))
+      || (DIGIT.test(way.at(-1)) && (DIGIT.test(after) || (after === "." && /\d/.test(text[i + way.length + 1] ?? ""))));
+    if (!cut) return true;
+  }
+  return false;
+}
+
+// ---- 音声 ----
+const audio = new Audio();
+audio.preservesPitch = true;
+const playing = (on) => {
+  $("sound").classList.toggle("playing", on);
+  $("sound-label").textContent = on ? "音声を止める" : "もう一度聞く";
+};
+audio.onplaying = () => playing(true);
+audio.onpause = audio.onended = audio.onerror = () => playing(false);
+
+function stop() { audio.pause(); audio.removeAttribute("src"); playing(false); }
+function play(part) {
+  stop();
+  const source = voices[saved.voice]?.[queue[at].number + "_" + part];
+  $("sound").style.visibility = source ? "" : "hidden";
+  if (!source) return;
+  audio.src = source;
+  audio.playbackRate = audio.defaultPlaybackRate = saved.speed;
+  audio.play().catch(() => playing(false));
+}
+
+// ---- はじめの画面 ----
+function home() {
+  stop();
+  screen("home");
+  const ok = problems.filter((p) => saved.results[p.number] === "ok").length;
+  const ng = problems.filter((p) => saved.results[p.number] === "ng");
+  $("squares").replaceChildren(...problems.map((p) => {
+    const b = document.createElement("button");
+    const state = saved.results[p.number];
+    b.textContent = label(p);
+    b.className = state || "";
+    b.setAttribute("aria-label", `${label(p)}から始める${state === "ok" ? "（できた）" : state === "ng" ? "（まちがえた）" : ""}`);
+    b.onclick = () => start(problems.slice(problems.indexOf(p)));
+    return b;
+  }));
+  $("count").textContent = `${problems.length}問のうち${ok}問できた。番号を押すと、そこから始まります。`;
+  const next = Math.max(0, problems.findIndex((p) => p.number === saved.last));
+  $("continue").textContent = saved.last ? `${label(problems[next])} から続ける` : "始める";
+  $("continue").onclick = () => start(problems.slice(next));
+  $("review").disabled = !ng.length;
+  $("review-count").textContent = `${ng.length}問`;
+  $("review").onclick = () => start(ng, false);
+  limits();
+  choices("voices", [...Object.keys(voices), "音なし"], "voice", (v) => v);
+  choices("speeds", SPEEDS, "speed", String);
+}
+// 何問解くか。自分で足した数も、小さい順に並べる
+function limits() {
+  const numbers = [...LIMITS.filter(Boolean), ...saved.limits].sort((a, b) => a - b);
+  choices("limits", [...numbers, 0], "limit", (v) => v || "全部", limits);
+  const plus = document.createElement("button");
+  plus.textContent = "＋";
+  plus.setAttribute("aria-label", "好きな数を足す");
+  plus.onclick = () => {
+    $("add").hidden = !$("add").hidden;
+    if (!$("add").hidden) $("add-number").focus();
+  };
+  $("limits").append(plus);
+  $("add").hidden = true;
+  $("add-number").value = "";
+  $("remove").hidden = !saved.limits.includes(saved.limit);
+  $("remove").textContent = `${saved.limit}問を一覧から消す`;
+}
+$("add").onsubmit = (e) => {
+  e.preventDefault();
+  const n = Number($("add-number").value.normalize("NFKC").trim());
+  if (!Number.isInteger(n) || n < 1) { $("add-number").value = ""; $("add-number").focus(); return; }
+  if (!LIMITS.includes(n) && !saved.limits.includes(n)) saved.limits.push(n);
+  saved.limit = n;
+  save();
+  limits();
+};
+$("remove").onclick = () => {
+  saved.limits = saved.limits.filter((n) => n !== saved.limit);
+  saved.limit = 0;
+  save();
+  limits();
+};
+function choices(id, values, key, text, after) {
+  $(id).replaceChildren(...values.map((v) => {
+    const b = document.createElement("button");
+    b.textContent = text(v);
+    b.setAttribute("aria-pressed", saved[key] === v);
+    b.onclick = () => {
+      saved[key] = v; save();
+      for (const other of $(id).children) other.setAttribute("aria-pressed", other === b);
+      after?.();
+    };
+    return b;
+  }));
+}
+$("from-start").onclick = () => start(problems);
+$("shuffle").onclick = () => {
+  const list = [...problems];
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  start(list, false);
+};
+
+// ---- 問題の画面 ----
+function start(list, keep = true) {
+  if (!list.length) return;
+  queue = saved.limit ? list.slice(0, saved.limit) : list; at = 0; session = []; keepPlace = keep;
+  screen("study");
+  question();
+}
+function question() {
+  const p = queue[at];
+  if (keepPlace) { saved.last = p.number; save(); }
+  busy = false;
+  $("circle").setAttribute("hidden", "");
+  $("circle").classList.remove("draw");
+  $("study").classList.remove("answered");
+  $("place").textContent = `${label(p)}　${at + 1}/${queue.length}`;
+  $("question").textContent = p.question ?? "（文章はまだありません）";
+  $("question").classList.toggle("none", p.question === null);
+  $("answer").hidden = $("judge").hidden = $("check").hidden = true;
+  $("speak").value = "";
+  $("speak").hidden = false;
+  $("show").textContent = "答えを見る";
+  $("show").hidden = false;
+  document.querySelector(".paper").scrollTop = 0;
+  play("q");
+}
+function answer() {
+  const p = queue[at];
+  const heard = $("speak").value.trim();
+  const said = clean(heard);
+  const missed = new Set(), all = new Set();
+  for (const [text, ways] of p.answer) {
+    if (!ways.length) continue;
+    all.add(text);
+    if (heard && !ways.some((way) => says(said, clean(way)))) missed.add(text);
+  }
+  $("speak").blur();
+  $("speak").hidden = true;
+  $("check").hidden = !heard;
+  $("heard").textContent = heard;
+  $("missed").textContent = !all.size ? "" : missed.size
+    ? `大事な言葉は${all.size}つのうち${all.size - missed.size}つ。赤いところが抜けています。`
+    : "大事な言葉は全部言えています。";
+  $("study").classList.add("answered");
+  $("answer").replaceChildren(...p.answer.map(([text, ways]) => {
+    if (!ways.length) return document.createTextNode(text);
+    const m = document.createElement("mark");
+    m.textContent = text;
+    if (missed.has(text)) m.className = "miss";
+    return m;
+  }));
+  $("answer").hidden = !p.answer.length;
+  $("judge").hidden = false;
+  $("show").hidden = true;
+  play("a");
+}
+function judge(ok) {
+  if (busy) return;
+  busy = true;
+  const p = queue[at];
+  saved.results[p.number] = ok ? "ok" : "ng";
+  session.push({ p, ok });
+  save();
+  stop();
+  const go = () => {
+    if ($("study").hidden || queue[at] !== p) return;
+    at++;
+    if (at < queue.length) question(); else result();
+  };
+  if (!ok) return go();
+  $("circle").removeAttribute("hidden");
+  $("circle").classList.add("draw");
+  setTimeout(go, 850);
+}
+$("show").onclick = answer;
+$("speak").onfocus = stop; // 読み上げの声をマイクが拾わないように
+$("speak").oninput = () => { $("show").textContent = $("speak").value.trim() ? "答え合わせ" : "答えを見る"; };
+// キーボードが出ている間は、残りの高さに画面を合わせる
+const fit = () => {
+  const v = window.visualViewport;
+  $("study").style.height = innerHeight - v.height > 120 ? `${v.height}px` : "";
+  if ($("study").style.height) scrollTo(0, 0);
+};
+window.visualViewport?.addEventListener("resize", fit);
+$("right").onclick = () => judge(true);
+$("wrong").onclick = () => judge(false);
+$("close").onclick = home;
+$("sound").onclick = () => {
+  if (!audio.paused) return stop();
+  play($("judge").hidden ? "q" : "a");
+};
+
+// ---- おわりの画面 ----
+function result() {
+  if (keepPlace) { // 次は、解いた最後の問題の次から
+    saved.last = problems[problems.indexOf(queue.at(-1)) + 1]?.number ?? null;
+    save();
+  }
+  const ng = session.filter((s) => !s.ok).map((s) => s.p);
+  $("score").textContent = `${session.length}問中 ${session.length - ng.length}問できた`;
+  $("comment").textContent = ng.length
+    ? `まちがえた問題: ${ng.map(label).join("、")}`
+    : "ぜんぶ丸です。";
+  $("again").hidden = !ng.length;
+  $("again").onclick = () => start(ng, false);
+  screen("result");
+}
+$("finish").onclick = home;
+
+// PCで試すとき用
+addEventListener("keydown", (e) => {
+  if ($("study").hidden || e.repeat) return;
+  if (e.key === "Escape") home();
+  if (e.target === $("speak")) return;
+  if (e.target.closest?.("button") && (e.key === " " || e.key === "Enter")) return;
+  if (e.key === " " || e.key === "Enter") { if (!$("show").hidden) answer(); }
+  if (!$("judge").hidden && e.key === "ArrowRight") judge(true);
+  if (!$("judge").hidden && e.key === "ArrowLeft") judge(false);
+});
+
+(async () => {
+  try {
+    const buffer = await store("readonly", (files) => files.get("book"));
+    if (!buffer) return screen("empty");
+    use(read(buffer));
+    home();
+  } catch (e) {
+    screen("empty");
+    notice(`保存した問題集を開けませんでした。もう一度ZIPを選んでください。（${e.message}）`);
+  }
+})();
+navigator.serviceWorker?.register("sw.js");
+</script>
+</body>
+</html>
