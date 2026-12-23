@@ -142,11 +142,12 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
 .wave i:nth-child(3) { animation-delay: -.15s !important; }
 .wave i:nth-child(4) { animation-delay: -.5s !important; }
 @keyframes wave { to { transform: scaleY(1); } }
-#pass { flex: none; min-height: 64px; margin-top: 12px; } /* 聞き流すときの「次へ」と同じ高さに並べる */
+#pass { flex: none; min-height: 64px; margin-bottom: 12px; }
 .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .judge button { min-height: 64px; border-radius: 12px; font-size: 1.125rem; font-weight: 700; box-shadow: inset 0 0 0 2px var(--dust); }
 .judge .good { background: var(--red); color: #35110c; box-shadow: none; }
-.listen { margin-top: 12px; display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
+.listen { margin-top: 12px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 12px; }
+.listen button { padding-inline: 0; white-space: nowrap; }
 .listen button:not(.main-button) { border-radius: 12px; font-size: 1.0625rem; box-shadow: inset 0 0 0 2px var(--dust); }
 
 /* 赤チョークの丸 */
@@ -262,15 +263,15 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
   </div></div>
   <button class="sound" id="sound"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sound-label"></span></button>
   <button class="quiet" id="peek" hidden>答えを見る</button>
+  <button class="quiet" id="pass" hidden>採点せずに次へ</button>
   <div class="judge" id="judge" hidden>
     <button id="wrong">まちがえた</button>
     <button id="right" class="good">できた</button>
   </div>
-  <button class="quiet" id="pass" hidden>採点せずに次へ</button>
   <div class="listen" id="listen" hidden>
-    <button id="back">前へ</button>
+    <button id="back">前の問題</button>
     <button id="pause" class="main-button">止める</button>
-    <button id="skip">次へ</button>
+    <button id="skip">次の問題</button>
   </div>
   <textarea id="speak" rows="2" aria-label="あなたの答え" placeholder="ここを押して、キーボードのマイクで答える"></textarea>
   <button class="main-button" id="show">答えを見る</button>
@@ -977,7 +978,7 @@ function reveal() {
   }));
   $("answer").hidden = !p.answer.length;
   $("judge").hidden = false;
-  $("pass").hidden = listening; // 聞き流すときは「次へ」がある
+  $("pass").hidden = listening; // 聞き流すときは「次の問題」がある
   revealed = performance.now();
   $("show").hidden = true;
 }
@@ -990,15 +991,15 @@ function next() {
   if (at < queue.length) question(); else result();
 }
 $("pass").onclick = () => {
-  if (busy || performance.now() - revealed < 500) return; // 「答えを見る」と同じ場所なので、続けて押したぶんは数えない
+  if (busy) return;
   stop();
   next();
 };
 let revealed = 0;
 function judge(ok) {
   if (busy) return;
-  // 聞き流すときは「答えを見る」と同じ場所に出るので、こちらも同じ
-  if (listening && performance.now() - revealed < 500) return;
+  // 「答えを見る」と同じ場所に出るので、続けて押したぶんは採点にしない
+  if (performance.now() - revealed < 500) return;
   busy = true;
   const p = queue[at];
   saved.results[p.number] = ok ? "ok" : "ng";
