@@ -226,6 +226,7 @@ legend { color: var(--dust); font-size: .9375rem; margin-bottom: 8px; padding: 0
     </form>
     <button class="remove" id="remove" hidden></button>
   </fieldset>
+  <fieldset id="repeat-field"><legend>繰り返す</legend><div class="choices" id="repeats"></div></fieldset>
   <section>
     <button class="main-button" id="continue"></button>
     <div class="ways">
@@ -307,7 +308,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, book: null, places: {}, listen: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, book: null, places: {}, listen: false, repeat: false, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -684,7 +685,10 @@ for (const event of ["timeupdate", "seeked", "playing"]) {
 }
 function move(by) {
   sync();
-  if (at + by >= queue.length) return result();
+  if (at + by >= queue.length) {
+    if (!audio.loop) return result();
+    by = -at; // 繰り返すときは、最初の問題へ
+  }
   audio.currentTime = cues.find((c) => c.i === Math.max(0, at + by)).time;
   if (audio.paused) pause();
 }
@@ -706,6 +710,7 @@ async function keepAwake() {
 document.addEventListener("visibilitychange", () => { keepAwake(); sync(); });
 function setListening(on) {
   listening = on;
+  audio.loop = on && saved.repeat; // 最後まで流れたら、止まらずに最初へ戻る
   $("listen").hidden = !on;
   $("sound").hidden = on;
   if (navigator.audioSession) navigator.audioSession.type = !on ? "auto" : saved.voice === "音なし" ? "ambient" : "playback"; // 音なしなら、ほかの音楽を止めない
@@ -765,6 +770,7 @@ $("paste").onclick = async () => {
   if (GAPS.includes(from.gap)) saved.gap = from.gap;
   if (voices.includes(from.voice) || from.voice === "音なし") saved.voice = from.voice;
   saved.listen = from.listen === true;
+  saved.repeat = from.repeat === true;
   await use(books.includes(from.book) || from.book === ALL ? from.book : saved.book);
   home();
   notice(`記録を入れました（${solved(results)}）。`);
@@ -821,7 +827,8 @@ function home() {
   $("review").onclick = () => start(ng, false);
   limits();
   choices("modes", [false, true], "listen", (v) => (v ? "聞き流す" : "解く"), home);
-  $("gap-field").hidden = !saved.listen;
+  $("gap-field").hidden = $("repeat-field").hidden = !saved.listen;
+  choices("repeats", [false, true], "repeat", (v) => (v ? "オン" : "オフ"));
   choices("gaps", GAPS, "gap", String);
   choices("voices", [...voices, "音なし"], "voice", (v) => v);
   choices("speeds", SPEEDS, "speed", String);
@@ -897,6 +904,11 @@ $("shuffle").onclick = random;
 let starting = false;
 async function start(list, keep = true) {
   if (!list.length || starting) return;
+  // 繰り返しで途中の番号から全部を流すときは、最後まで行ったあと、飛ばした前のほうも流す
+  if (saved.listen && saved.repeat && !saved.limit && list.length < problems.length) {
+    const from = problems.indexOf(list[0]);
+    if (from + list.length === problems.length && list.every((p, i) => p === problems[from + i])) list = [...list, ...problems.slice(0, from)];
+  }
   const silent = saved.listen && saved.voice === "音なし";
   if (silent) { // 読むものがない問題は飛ばす
     list = list.filter((p) => p.question !== null);
