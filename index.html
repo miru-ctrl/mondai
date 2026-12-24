@@ -305,6 +305,30 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #daily strong::after { content: ""; position: absolute; left: 50%; top: 100%; margin: -1px 0 0 -7px; border: 7px solid transparent; border-bottom: 0; border-top-color: #fff; }
 #daily:disabled strong { bottom: 58%; padding: 4px 14px; background: rgb(20 16 50 / .72); color: var(--yellow); font-size: .9375rem; }
 #daily:disabled strong::after { display: none; }
+/* ラスボス */
+.crown { height: 1em; margin-right: .35em; vertical-align: -.1em; }
+#gate.dark #sky stop:nth-child(1) { stop-color: #07040f; } #gate.dark #sky stop:nth-child(2) { stop-color: #2a0c33; } #gate.dark #sky stop:nth-child(3) { stop-color: #a3283c; } #gate.dark #sky stop:nth-child(4) { stop-color: #e0603a; }
+#gate.morning #sky stop:nth-child(1) { stop-color: #3f8fce; } #gate.morning #sky stop:nth-child(2) { stop-color: #8fcbea; } #gate.morning #sky stop:nth-child(3) { stop-color: #ffe3a8; } #gate.morning #sky stop:nth-child(4) { stop-color: #fff3d0; }
+#gate.morning #gate-head p, #gate.morning #gate-head span { color: #fff; text-shadow: 0 1px 3px #1d4a78, 0 0 8px #1d4a78; }
+#gate.dark #gate-go { background: linear-gradient(#ff7a4a, #c9243c); color: #fff; box-shadow: 0 5px 0 #7a1024; }
+#daily-small { position: absolute; inset: 0; } #daily-small svg { display: block; width: 100%; height: 100%; }
+#gate.dark #daily { left: calc(50% + 7 * var(--k)); top: calc(50% - 6 * var(--k)); width: calc(56 * var(--k)); height: calc(53.5 * var(--k)); } /* 城の門の前。2人の体の間の真ん中 */
+#gate.dark #daily strong { padding: 2px 9px; font-size: .8125rem; }
+#trial #road.lord { --h: min(196px, 23vh); height: var(--h); background: linear-gradient(#0f0a26, #3a1240 55%, #a8323f); }
+#trial #road.lord::after { background: #1b1230; } #trial #road.lord #road-name { display: none; }
+#trial #road.lord #hero { left: 15% !important; height: calc(var(--h) * .53); bottom: 14px; }
+#trial #road.lord #road-boss { right: 8px; bottom: 10px; width: calc(var(--h) * .8); }
+#trial #road.lord.rage { background: linear-gradient(#2a0410, #7a0f1f 55%, #ff6a2a); }
+#trial #road.lord.rage #road-boss { filter: drop-shadow(0 0 9px #ff5a2a) drop-shadow(0 0 18px #ff2a2a); }
+#lord-hp { position: absolute; z-index: 3; left: 14px; top: 10px; width: min(164px, 46%); font: 400 .9375rem/1.3 var(--hand); }
+#lord-hp div { display: flex; gap: 3px; margin-top: 5px; } #lord-hp b { flex: 1; height: 11px; border-radius: 3px; background: #ff5b4a; } #lord-hp b.off { background: rgb(255 255 255 / .16); }
+#lord-in { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; background: radial-gradient(#5a1440, #0b0719 68%); text-align: center; }
+#lord-in svg { width: min(300px, 38vh); filter: drop-shadow(0 0 26px #ff3a5a); animation: lord-up 1.1s cubic-bezier(.2, 1.3, .4, 1) both, lord-shake .12s 1.1s 7 alternate; }
+#lord-in p { margin-top: 18px; font: 400 1.875rem/1.4 var(--hand); animation: lord-say .4s 1.1s both; } #lord-in small { margin-top: 10px; font: 400 1.0625rem/1.5 var(--hand); color: #ffd98a; animation: lord-say .4s 1.6s both; }
+@keyframes lord-up { from { transform: translateY(260px) scale(.4); opacity: 0; } } @keyframes lord-shake { from { transform: translateX(-7px); } to { transform: translateX(7px); } } @keyframes lord-say { from { opacity: 0; transform: translateY(14px); } }
+#lord-cut { position: absolute; z-index: 5; left: 0; right: 0; top: 40%; padding: 18px 0; background: linear-gradient(90deg, transparent, #b3182a 18% 82%, transparent); text-align: center; font: 400 1.75rem/1.3 var(--hand); pointer-events: none; animation: lord-say .25s both; }
+#lord-light { position: absolute; inset: 0; z-index: 6; background: #fff; pointer-events: none; animation: lord-light 1s both; } @keyframes lord-light { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #lord-in *, #lord-cut { animation: none; } #lord-light { display: none; } }
 /* 飾りと宝箱 */
 #gate-room { position: absolute; right: 20px; top: calc(env(safe-area-inset-top) + 16px); }
 #gate-room[hidden], #gate-news[hidden] { display: none; }
@@ -642,7 +666,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <p id="gate-news" aria-live="polite" hidden></p>
     <div id="gate-head"><p id="gate-book"></p><h2>ぼうけん</h2><span>わすれんぼう大王たちから、答えを取りもどせ</span></div>
     <button id="gate-zunda" class="reader" hidden><img alt=""></button><button id="gate-tsumugi" class="reader" hidden><img alt=""></button><p id="gate-say" aria-live="polite" hidden></p>
-    <button id="daily" hidden><strong id="daily-title"></strong></button>
+    <button id="daily" hidden><span id="daily-small"></span><strong id="daily-title"></strong></button>
     <div id="gate-foot"><button id="gate-go" class="gold">ぼうけんに出る<span id="gate-stage"></span></button><button id="gate-map" class="night">地図を見る<b id="gate-stars"></b></button></div>
   </div>
   <div id="map" class="sheet" hidden>
@@ -705,7 +729,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -762,6 +786,8 @@ const BOSSES = [
   { name: "あとまわし伯爵", body: '<path d="M66 178l-16 22M154 178l16 22" stroke="#2b1d18" stroke-width="14" stroke-linecap="round"/><path d="M26 62a30 30 0 0 1 50-32zM194 62a30 30 0 0 0-50-32z" fill="#ffdc6b" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M110 26V12M96 10h28" stroke="#2b1d18" stroke-width="9" stroke-linecap="round"/><circle cx="110" cy="108" r="82" fill="#ff8272" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><circle cx="110" cy="108" r="65" fill="#f8f1dd" stroke="#2b1d18" stroke-width="5"/><path d="M110 47v8M110 161v8M49 108h8M163 108h8" stroke="#2b1d18" stroke-width="5" stroke-linecap="round"/>' },
   { name: "うっかりインク", body: '<path d="M82 14h56v34H82z" fill="#ffdc6b" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M74 44h72v16q48 10 48 62v44q0 24-24 24H50q-24 0-24-24v-44q0-52 48-62z" fill="#6fa3a8" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M29 112q20 14 40 0t41 0 41 0 40 0v52q0 23-23 23H52q-23 0-23-23z" fill="#5d86ab"/><path d="M42 112q6-26 26-34" fill="none" stroke="#b9dcdc" stroke-width="7" stroke-linecap="round"/><path d="M26 122v44q0 24 24 24h120q24 0 24-24v-44" fill="none" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M186 40q-12 16 0 22 12-6 0-22z" fill="#5d86ab" stroke="#2b1d18" stroke-width="4"/>' },
 ];
+// ラスボス。順番やくじ引きには出てこないように、番号でなく名前で入れる
+BOSSES.lord = { name: "わすれんぼう魔王", body: '<path d="M36 92Q2 146 6 206H214Q218 146 184 92z" fill="#35194f" stroke="#1a0d26" stroke-width="6" stroke-linejoin="round"/><path d="M56 120Q36 160 40 203H180Q184 160 164 120z" fill="#8c2341"/><path d="M50 66Q12 52 8 8Q40 14 76 42zM170 66Q208 52 212 8Q180 14 144 42z" fill="#efe3c4" stroke="#1a0d26" stroke-width="6" stroke-linejoin="round"/><ellipse cx="110" cy="104" rx="80" ry="68" fill="#9a6bdc" stroke="#1a0d26" stroke-width="6"/><path d="M46 84Q70 48 110 46" fill="none" stroke="#c6a2f5" stroke-width="7" stroke-linecap="round"/><path d="M68 48L58 8l27 17L110 1l25 24 27-17-10 40q-42-15-84 0z" fill="#ffd23f" stroke="#1a0d26" stroke-width="6" stroke-linejoin="round"/><circle cx="110" cy="29" r="7" fill="#e2483d" stroke="#1a0d26" stroke-width="3"/><circle cx="26" cy="160" r="19" fill="#9a6bdc" stroke="#1a0d26" stroke-width="6"/><circle cx="194" cy="160" r="19" fill="#9a6bdc" stroke="#1a0d26" stroke-width="6"/>' };
 const nextBoss = () => (saved.beaten < EACH * BOSSES.length ? Math.floor(saved.beaten / EACH) : Math.floor(Math.random() * BOSSES.length));
 const bossPicture = (kind, face) => `<svg viewBox="0 0 220 210" aria-hidden="true">${BOSSES[kind].body}${FACES[face]}</svg>`;
 // 登場シーン。真ん中に現れて、上のいつもの場所へ移る。画面を押すと飛ばせる
@@ -1299,6 +1325,7 @@ $("paste").onclick = async () => {
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
   saved.daily = null; // 今日のボスは選び直す
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
+  saved.champ = Object.fromEntries(Object.entries(from.champ ?? {}).filter(([book, n]) => (numbers(Number(book)) || book === String(ALL)) && Number.isInteger(n) && n > 0));
   saved.kept = {};
   for (const [book, list] of Object.entries(from.kept ?? {})) {
     if (!numbers(Number(book)) && book !== String(ALL)) continue;
@@ -1339,7 +1366,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; $("cutin")?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1376,7 +1403,9 @@ function spaceOut() { // 題名の下の文と「今日のボス」のふき出�
   const head = $("gate-head"), line = head.querySelector("span"), balloon = $("daily-title");
   head.style.marginTop = "";
   if (!line.offsetHeight || !balloon.offsetHeight) return;
-  const space = $("daily").offsetTop + balloon.offsetTop - head.offsetTop - line.offsetTop - line.offsetHeight;
+  const w = $("gate").offsetWidth, h = $("gate").offsetHeight; // ラスボスがいる間は、王冠の上のはし
+  const below = $("gate").classList.contains("dark") ? h / 2 - 180 * Math.max(w / 390, h / 844) + 8 : $("daily").offsetTop + balloon.offsetTop;
+  const space = below - head.offsetTop - line.offsetTop - line.offsetHeight;
   if (space < 14) head.style.marginTop = `${Math.max(-34, space - 14)}px`;
 }
 addEventListener("resize", () => {
@@ -1431,13 +1460,21 @@ function keepClear(i, back) { // クリアした日を覚える
   list[i] = { day: today(), times: starsOf(i) && overdue(i) >= 0 ? times + 1 : times };
   if (back) saved.backDay = today();
 }
+// 全部のステージをクリアすると、城にラスボスが現れて空が暗くなる。倒すと朝が来る
+const allClear = () => stages.length > 0 && stages.every((_, i) => starsOf(i));
+const skyMood = () => (!allClear() ? "" : saved.champ[saved.book] ? "morning" : "dark");
+const CROWN = '<svg class="crown" viewBox="56 -2 108 54" role="img" aria-label="制覇"><path d="M68 48L58 8l27 17L110 1l25 24 27-17-10 40q-42-15-84 0z" fill="#ffd23f" stroke="#2a2050" stroke-width="6" stroke-linejoin="round"/></svg>';
 let calmed = -1; // 追いはらったばかりのステージ。地図で1回だけ光らせる
 function gate() {
   view("gate");
   $("gate-say").hidden = true;
   const i = goingTo(), all = stages.reduce((n, _, k) => n + starsOf(k), 0);
-  $("gate-book").textContent = bookName();
-  $("gate-stage").textContent = `ステージ${i + 1}　${stageName(i)}`;
+  const mood = skyMood();
+  $("gate").classList.toggle("dark", mood === "dark");
+  $("gate").classList.toggle("morning", mood === "morning");
+  $("gate-book").innerHTML = `${saved.champ[saved.book] ? CROWN : ""}${bookName()}`;
+  $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? "もう一度いどむ" : "ぼうけんに出る";
+  $("gate-stage").textContent = mood ? BOSSES.lord.name : `ステージ${i + 1}　${stageName(i)}`;
   $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
   const back = visitor();
   $("gate-map").classList.toggle("news", back >= 0);
@@ -1557,7 +1594,7 @@ for (const who of Object.keys(READERS)) {
 $("gate-say").onanimationend = () => { $("gate-say").hidden = true; };
 $("gate").addEventListener("pointerdown", finishOpening, true);
 $("gate-back").onclick = closeQuest;
-$("gate-go").onclick = () => begin(goingTo());
+$("gate-go").onclick = () => (skyMood() ? lordFight() : begin(goingTo()));
 $("gate-map").onclick = () => { const back = visitor(); map(back < 0 ? goingTo() : back); };
 
 // 地図。下から上へ進む。幅390の絵として並べ、画面の幅に合わせて縮める
@@ -1937,8 +1974,9 @@ function complete() { // 答えを全部見せて、次へ進む
     $("hero").className = "hop";
     setTimeout(() => $("hero") && ($("hero").className = ""), 520);
   }
-  $("trial-count").textContent = trial.done < trial.total ? `のこり${trial.total - trial.done}問` : "";
-  $("trial-next").textContent = fell ? "けっかを見る" : trial.done < trial.total ? "次へ" : trial.last ? "ボスと戦う" : "けっかを見る";
+  if (trial.lord) { if (fell) lordRoad("grin", "ニヤッ"); else lordHit(); }
+  $("trial-count").textContent = trial.lord ? `のこり${trial.hp}問` : trial.done < trial.total ? `のこり${trial.total - trial.done}問` : "";
+  $("trial-next").textContent = fell ? "けっかを見る" : trial.done < trial.total ? "次へ" : trial.last ? (trial.lord ? "最後の1問へ" : "ボスと戦う") : "けっかを見る";
   $("trial-next").hidden = false;
   play("a").catch(() => {});
   if (!fell && !trial.missed) revenge(p);
@@ -1996,10 +2034,10 @@ function fight() {
   trial.n = 0;
   trial.missed = trial.open = false;
   stop();
-  $("road").className = "fight";
+  $("road").className = trial.lord ? "fight lord rage" : "fight";
   rematch(trial.daily ? p : null); // ステージのボスは、さっき出た問題なので印をつけない
-  $("road").insertAdjacentHTML("beforeend", `<div id="road-name">${BOSSES[trial.kind].name}<div><b id="road-hp"></b></div></div><p id="road-say"></p>`);
-  bossScene("angry", "ボスがあらわれた！");
+  $("road").insertAdjacentHTML("beforeend", `<div id="road-name">${BOSSES[trial.kind].name}<div><b id="road-hp"></b></div></div>${trial.lord ? "" : '<p id="road-say"></p>'}`);
+  bossScene("angry", trial.lord ? "いよいよ、最後の1問！" : "ボスがあらわれた！");
   $("trial-count").textContent = "";
   $("trial-next").hidden = true;
   $("ask-area").style.visibility = "hidden";
@@ -2178,7 +2216,9 @@ function strike(button) {
   }, 800);
 }
 function fightEnd(won) {
-  if (won) bossScene("down", "ボスを倒した！");
+  if (won && trial.lord) trial.hp = 0;
+  if (trial.lord) lordRoad(won ? "down" : "grin", won ? "魔王を倒した！" : "ニヤッ");
+  else if (won) bossScene("down", "ボスを倒した！");
   else bossScene("grin", "ニヤッ");
   trial.over = true;
   showAnswer(queue[at]);
@@ -2205,6 +2245,7 @@ $("trial-back").onclick = () => { stop(); trial = null; gate(); };
 
 function goal() {
   if (trial.daily) return dailyGoal();
+  if (trial.lord) return lordGoal();
   const { i, hearts: left, wrong } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length, back = visitor() === i;
   trial = null;
   stop();
@@ -2220,13 +2261,17 @@ function goal() {
   $("goal-stars").setAttribute("aria-label", `星${left}`);
   $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
   $("goal-text").textContent = left ? `ハートを${left}つ残して、${name}に勝ちました。` : `${name}が、答えを持っていってしまいました。`;
-  $("goal-news").textContent = opened ? `「${stageName(i + 1)}」へ進めるようになった！` : left && lastStage(i) && !before ? "ぜんぶのステージをクリアした！" : left > before && before ? "星が増えた！" : "";
+  $("goal-news").textContent = opened ? `「${stageName(i + 1)}」へ進めるようになった！` : left && !before && skyMood() === "dark" ? "城に、ラスボスが現れた！" : left && lastStage(i) && !before ? "ぜんぶのステージをクリアした！" : left > before && before ? "星が増えた！" : "";
   $("goal-days").hidden = true;
   $("goal-map").hidden = $("goal-links").hidden = false;
   $("look-again").textContent = "もう一度挑戦する";
   const next = left && i + 1 < stages.length;
   $("goal-go").textContent = next ? "次のステージへ" : "もう一度挑戦する";
   $("goal-go").onclick = () => begin(next ? i + 1 : i);
+  if (left && !before && skyMood() === "dark") {
+    $("goal-go").textContent = "城を見に行く";
+    $("goal-go").onclick = () => { stop(); gate(); };
+  }
   $("goal-map").onclick = () => map(next ? i + 1 : i);
   $("goal-look").hidden = !wrong.size;
   $("goal-look").onclick = () => look(wrong);
@@ -2259,6 +2304,94 @@ function reward(title, stars) {
     view("goal");
   });
 }
+// ---- ラスボス: 全部の問題から10問。1問できるごとに体力が1つへる。最後の1問は、いつものボス戦と同じ並べかえ ----
+const LORD_HP = 10;
+function lordFight() {
+  finishOpening();
+  sound(HUSH, 1);
+  const all = mix(stages.flat()), hard = all.filter((p) => saved.weak[p.number] || saved.results[p.number] === "ng").slice(0, 7); // 苦手な問題を多めに
+  const picks = [...hard, ...all.filter((p) => !hard.includes(p))].slice(0, LORD_HP), last = bossProblem(picks);
+  queue = mix(picks.filter((p) => p !== last)); at = 0;
+  trial = { lord: true, kind: "lord", hearts: HEARTS, done: 0, total: queue.length, hp: picks.length, most: picks.length, open: false, pranked: true, partied: true, last, wrong: new Map() }; // いたずらと、2人のお祝いの帯は出さない（合図と重なる）
+  view("trial");
+  $("road").className = $("ways").className = $("ask-area").style.visibility = "";
+  $("road").innerHTML = '<img id="hero" alt="" hidden><span id="road-boss"></span><p id="road-say"></p><div id="lord-hp"></div>';
+  picture($("hero"), "cheer-zunda-good").catch(() => {});
+  forget();
+  lordRoad("angry");
+  lordEnter(() => pose());
+}
+function lordRoad(face, say = "") {
+  $("road").classList.add("lord");
+  $("road").classList.toggle("rage", trial.hp <= trial.most / 2);
+  $("road-boss").innerHTML = bossPicture("lord", face);
+  $("road-boss").className = face === "hit" ? "hit" : "";
+  $("road-say").textContent = say;
+  $("lord-hp").innerHTML = `${BOSSES.lord.name}<div role="img" aria-label="のこりの体力 ${trial.hp}">${Array.from({ length: trial.most }, (_, n) => `<b class="${n < trial.hp ? "" : "off"}"></b>`).join("")}</div>`;
+}
+function lordEnter(then) { // 登場。押すと飛ばせる
+  const mine = trial, box = document.createElement("div");
+  box.id = "lord-in";
+  box.innerHTML = `${bossPicture("lord", "angry")}<p>${BOSSES.lord.name}が<br>現れた！</p><small>全部の問題から、${trial.most}問で勝負</small>`;
+  $("trial").append(box);
+  let gone = false;
+  const go = () => {
+    if (gone) return;
+    gone = true;
+    box.remove();
+    if (trial === mine) then();
+  };
+  box.onclick = go;
+  setTimeout(go, 3200);
+}
+function lordHit() { // 1問できた。半分になったら、本気を出す
+  const mine = trial, half = Math.floor(trial.most / 2);
+  trial.hp--;
+  const rage = trial.hp === half;
+  lordRoad("hit", "バシッ！");
+  $("road").classList.toggle("rage", trial.hp < half); // 赤くなるのは、合図といっしょ
+  setTimeout(() => {
+    if (trial !== mine || trial.over || $("road").classList.contains("fight")) return;
+    lordRoad("angry");
+    if (!rage) return;
+    const cut = document.createElement("div");
+    cut.id = "lord-cut";
+    cut.textContent = "魔王が本気を出した！";
+    $("trial").append(cut);
+    setTimeout(() => cut.remove(), 1700);
+  }, 750);
+}
+function lordGoal() {
+  const { hearts: left, wrong } = trial, first = left && !saved.champ[saved.book], name = BOSSES.lord.name;
+  trial = null;
+  stop();
+  view("goal");
+  if (left) {
+    saved.champ[saved.book] = (saved.champ[saved.book] ?? 0) + 1;
+    save();
+    const light = document.createElement("div");
+    light.id = "lord-light";
+    $("goal").append(light);
+    setTimeout(() => light.remove(), 1000);
+  }
+  $("goal-title").textContent = left ? `${bookName()} 制覇！` : "ちからつきた…";
+  $("goal-stars").hidden = !left;
+  $("goal-stars").setAttribute("aria-label", `星${left}`);
+  $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
+  $("goal-text").textContent = left ? "全部の答えを、取りもどしました。" : `${name}は、まだ城にいます。何度でも挑戦できます。`;
+  $("goal-news").textContent = first ? "城に、朝が来た！" : left ? `${name}に、${saved.champ[saved.book]}回勝ちました。` : "";
+  $("goal-days").hidden = true;
+  $("goal-map").hidden = $("goal-links").hidden = false;
+  $("goal-go").textContent = first ? "朝の景色を見る" : left ? "スタート画面へ" : "もう一度挑戦する";
+  $("goal-go").onclick = left ? () => { stop(); gate(); } : lordFight;
+  $("goal-map").onclick = () => map(goingTo());
+  $("goal-look").hidden = !wrong.size;
+  $("goal-look").onclick = () => look(wrong);
+  $("look-again").textContent = "もう一度挑戦する";
+  $("goal-again").hidden = !left || left === HEARTS;
+  $("goal-again").onclick = $("look-again").onclick = lordFight;
+  goalFace("lord", left);
+}
 // ---- 今日のボス: 1日に1回だけ倒せる。まちがえたことのある問題を、1問並べかえる ----
 function dailyPick() { // 今日の1問。その日のうちは変えない
   const day = today(), can = stages.flat().filter((p) => pieces(whole(p)).length > 1);
@@ -2275,7 +2408,10 @@ function dailyPick() { // 今日の1問。その日のうちは変えない
 function drawDaily() {
   const p = dailyPick(), won = dailyWon();
   $("daily").hidden = !p;
-  $("daily-face").innerHTML = p && !won ? bossPicture(saved.daily.kind, "angry").replace("<svg", '<svg x="123" y="284" width="124" height="118.4"') : "";
+  // ラスボスがいる間は城にラスボスを出し、今日のボスは城の門のそばに立つ
+  const dark = skyMood() === "dark", face = p && !won ? bossPicture(saved.daily.kind, "angry") : "";
+  $("daily-face").innerHTML = dark ? bossPicture("lord", "angry").replace("<svg", '<svg x="80" y="238" width="210" height="200.5"') : face.replace("<svg", '<svg x="123" y="284" width="124" height="118.4"');
+  $("daily-small").innerHTML = dark ? face : "";
   if (!p) return;
   $("daily").disabled = won;
   $("daily-title").textContent = won ? `★ 倒した日 合計${Object.keys(saved.days).length}日` : "今日のボス";
