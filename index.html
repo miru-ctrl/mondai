@@ -417,7 +417,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 /* 地図 */
 #map { background: linear-gradient(#1d1b46, #4a3d7a); }
 #map h2 { font: 400 1.5rem/1.3 var(--hand); }
-#land { flex: 1; min-height: 0; overflow-y: auto; margin: 10px -20px 16px; -webkit-overflow-scrolling: touch; }
+#land { flex: 1; min-height: 0; overflow: hidden auto; margin: 10px -20px 16px; -webkit-overflow-scrolling: touch; }
 #land > div { position: relative; width: 100%; }
 #land svg.back { position: absolute; inset: 0; width: 100%; height: 100%; }
 .spot { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0; border-radius: 50%; font: 400 1.5rem/1 var(--hand); background: #26463e; color: #9db8ac; box-shadow: 0 0 0 3px #6f8f82; }
@@ -428,6 +428,15 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .spot-name i { display: block; font: 400 .8125rem/1.4 var(--plain); color: #d5e2d9; }
 .stars { letter-spacing: .06em; color: var(--yellow); } .stars u { text-decoration: none; color: rgb(255 255 255 / .28); }
 .spot-boss { position: absolute; width: 60px; margin: -30px 0 0 -30px; pointer-events: none; }
+.spot-boss.again { z-index: 3; animation: again-up .7s cubic-bezier(.3, 1.6, .4, 1) both, again-hop .8s 1s ease-in-out infinite alternate; }
+@keyframes again-up { 0% { scale: .5 .15; } 60% { scale: 1.45; } 100% { scale: 1.3; } } @keyframes again-hop { from { rotate: -5deg; } to { rotate: 5deg; } }
+.haze { position: absolute; width: 150px; height: 104px; margin: -52px 0 0 -75px; border-radius: 50%; background: radial-gradient(rgb(92 48 140 / .75), rgb(92 48 140 / .3) 55%, transparent 72%); pointer-events: none; }
+.shout { position: absolute; z-index: 4; transform: translateY(-77px); padding: 4px 12px 6px; border-radius: 15px; background: #fff; color: #3a2208; font: 400 1.0625rem/1.3 var(--hand); white-space: nowrap; pointer-events: none; animation: shout .4s .5s cubic-bezier(.3, 1.6, .4, 1) backwards; }
+@keyframes shout { from { opacity: 0; scale: .3; } }
+.calm { position: absolute; color: #ffe45c; font-size: 1.5rem; line-height: 1; pointer-events: none; text-shadow: 0 0 9px #fff; opacity: 0; animation: calm 1.1s 2; } @keyframes calm { 50% { opacity: 1; scale: 1.3; } }
+#gate-map { position: relative; }
+#gate-map.news::after { content: "！"; position: absolute; right: -5px; top: -9px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #e2483d; color: #fff; font: 400 1.125rem/1 var(--hand); box-shadow: 0 0 0 3px #fff; animation: map-news .7s ease-in-out infinite alternate; } @keyframes map-news { to { transform: scale(1.16); } }
+@media (prefers-reduced-motion: reduce) { .spot-boss.again, .shout, .calm, #gate-map.news::after { animation: none; } .spot-boss.again { scale: 1.3; } }
 .spot-boss.shade * { fill: #14261f; stroke: #14261f; }
 #walker { position: absolute; height: 104px; transform: translate(-50%, -86%); transition: left .45s ease-in-out, top .45s ease-in-out; pointer-events: none; }
 /* 3択 */
@@ -696,7 +705,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -1285,12 +1294,18 @@ $("paste").onclick = async () => {
   saved.weak = Object.fromEntries(Object.entries(from.weak ?? {}).filter(([number, v]) => /^\d{3}-\d{2,3}$/.test(number) && v === true));
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
   saved.daily = null; // 今日のボスは選び直す
+  saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
+  saved.kept = {};
+  for (const [book, list] of Object.entries(from.kept ?? {})) {
+    if (!numbers(Number(book)) && book !== String(ALL)) continue;
+    for (const [i, k] of Object.entries(list ?? {})) if (/^\d{1,3}$/.test(i) && /^\d{4}-\d{1,2}-\d{1,2}$/.test(k?.day) && Number.isInteger(k.times) && k.times >= 0) (saved.kept[book] ??= {})[i] = { day: k.day, times: Math.min(k.times, 99) };
+  }
   saved.mute = Object.fromEntries(Object.keys(CHEERS).filter((who) => from.mute?.[who] === true).map((who) => [who, true]));
   saved.found = [...new Set(Array.isArray(from.found) ? from.found : [])].filter((id) => treasure(id));
   saved.wear = Object.fromEntries(Object.entries(from.wear ?? {}).filter(([place, id]) => saved.found.includes(id) && treasure(id).place === place));
   saved.quest = {};
   for (const [book, stars] of Object.entries(from.quest ?? {})) {
-    if (!numbers(Number(book))) continue;
+    if (!numbers(Number(book)) && book !== String(ALL)) continue;
     for (const [i, n] of Object.entries(stars ?? {})) if (/^\d{1,3}$/.test(i) && Number.isInteger(n) && n > 0 && n <= HEARTS) (saved.quest[book] ??= {})[i] = n;
   }
   await use(books.includes(from.book) || from.book === ALL ? from.book : saved.book);
@@ -1363,6 +1378,26 @@ async function openQuest() {
     [$("gate-room"), come("none", 800, 1100)],
   ], end);
 }
+// ---- 忘れたころにもどってくるボス ----
+// クリアして何日かたったステージに、1日1体だけボスがもどる。追いはらうたびに、次は間があく。放っておいても星はへらない
+const BACK_DAYS = [3, 7, 14, 30];
+const daysSince = (day) => { const [y, m, d] = day.split("-").map(Number), now = new Date(); return Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(y, m - 1, d)) / 864e5); };
+function overdue(i) { // もどる日から何日すぎたか。マイナスは、まだ早い
+  const k = saved.kept[saved.book]?.[i];
+  return k ? daysSince(k.day) - BACK_DAYS[Math.min(k.times, BACK_DAYS.length - 1)] : Infinity; // 日の記録ができる前にクリアした所は、先に
+}
+function visitor() { // 今日もどってきているステージ。いなければ -1
+  if (saved.backDay === today()) return -1;
+  let best = -1;
+  stages.forEach((_, i) => { if (starsOf(i) && overdue(i) >= 0 && (best < 0 || overdue(i) > overdue(best))) best = i; });
+  return best;
+}
+function keepClear(i, back) { // クリアした日を覚える
+  const list = saved.kept[saved.book] ??= {}, times = list[i]?.times ?? 0;
+  list[i] = { day: today(), times: starsOf(i) && overdue(i) >= 0 ? times + 1 : times };
+  if (back) saved.backDay = today();
+}
+let calmed = -1; // 追いはらったばかりのステージ。地図で1回だけ光らせる
 function gate() {
   view("gate");
   $("gate-say").hidden = true;
@@ -1370,6 +1405,9 @@ function gate() {
   $("gate-book").textContent = bookName();
   $("gate-stage").textContent = `ステージ${i + 1}　${stageName(i)}`;
   $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
+  const back = visitor();
+  $("gate-map").classList.toggle("news", back >= 0);
+  $("gate-map").setAttribute("aria-label", `地図を見る。${$("gate-stars").textContent}${back < 0 ? "" : `。ステージ${back + 1}にボスがもどってきました`}`);
   drawDaily();
   drawScene();
 }
@@ -1486,7 +1524,7 @@ $("gate-say").onanimationend = () => { $("gate-say").hidden = true; };
 $("gate").addEventListener("pointerdown", finishOpening, true);
 $("gate-back").onclick = closeQuest;
 $("gate-go").onclick = () => begin(goingTo());
-$("gate-map").onclick = () => map(goingTo());
+$("gate-map").onclick = () => { const back = visitor(); map(back < 0 ? goingTo() : back); };
 
 // 地図。下から上へ進む。幅390の絵として並べ、画面の幅に合わせて縮める
 const SPOT_X = [104, 276, 126, 288, 110];
@@ -1501,7 +1539,7 @@ function map(i) {
   path += `C${X(stages.length - 1)} ${Y(stages.length - 1) - 50} 195 170 195 128`;
   for (let y = 150, n = 0; y < H; y += 96, n++) hills += `<path d="M0 ${y + (n % 2 ? 26 : 0)}Q${n % 2 ? 260 : 120} ${y - 34} 390 ${y + (n % 2 ? 0 : 30)}V${H}H0z" fill="${["#3f5f63", "#35604f", "#2f5a4a", "#336552"][n % 4]}"/>`;
   land.innerHTML = `<svg class="back" viewBox="0 0 390 ${H}" aria-hidden="true"><defs><linearGradient id="dusk" x2="0" y2="1"><stop offset="0" stop-color="#4a3d7a"/><stop offset=".6" stop-color="#e07a62"/><stop offset="1" stop-color="#ffc777"/></linearGradient></defs><rect width="390" height="170" fill="url(#dusk)"/><circle cx="300" cy="104" r="34" fill="#ffe9ad"/><path d="M0 170V120L60 84 120 130 180 90 250 134 320 100 390 128V210H0z" fill="#6d4a7d"/>${hills}<use href="#castle" transform="translate(10 -314)"/><path d="${path}" fill="none" stroke="#c9ab72" stroke-width="30" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#e9cf9a" stroke-width="24" stroke-linecap="round"/></svg>`;
-  const next = goingTo();
+  const next = goingTo(), back = visitor();
   stages.forEach((list, n) => {
     const open = isOpen(n), stars = starsOf(n), left = X(n) < 195;
     const spot = document.createElement("button");
@@ -1509,7 +1547,7 @@ function map(i) {
     spot.textContent = n + 1;
     spot.disabled = !open;
     spot.dataset.n = n;
-    spot.setAttribute("aria-label", `ステージ${n + 1} ${open ? `${stageName(n)} 星${stars}` : "まだ進めません"}`);
+    spot.setAttribute("aria-label", `ステージ${n + 1} ${open ? `${stageName(n)} 星${stars}` : "まだ進めません"}${n === back ? " ボスがもどってきました" : ""}`);
     spot.onclick = () => pick(n);
     put(spot, X(n), Y(n));
     const name = document.createElement("p");
@@ -1521,22 +1559,43 @@ function map(i) {
     land.append(spot, name);
     if (n <= next + 1) { // 先のボスは、影だけ
       const b = document.createElement("span");
-      b.className = `spot-boss ${open ? "" : "shade"}`;
-      b.innerHTML = bossPicture(stageBoss(n), stars ? "down" : "angry");
-      put(b, left ? 340 : 50, Y(n));
-      land.append(b);
+      const x = left ? 340 : 50;
+      b.className = `spot-boss ${open ? "" : "shade"} ${n === back ? "again" : ""}`;
+      b.innerHTML = bossPicture(stageBoss(n), stars && n !== back ? "down" : "angry");
+      put(b, x, Y(n));
+      if (n === back) {
+        const haze = document.createElement("span"), shout = document.createElement("span");
+        haze.className = "haze";
+        shout.className = "shout";
+        shout.textContent = "もどってきたぞ！";
+        put(haze, x, Y(n));
+        put(shout, 0, Y(n));
+        shout.style.left = left ? "auto" : "10px"; // 画面のはしで切れないように
+        shout.style.right = left ? "10px" : "auto";
+        land.append(haze, b, shout);
+      } else land.append(b);
+      if (n === calmed) [[-34, -36], [26, -46], [-8, -58], [36, -8], [-42, -2]].forEach(([dx, dy], k) => {
+        const star = document.createElement("span");
+        star.className = "calm";
+        star.textContent = "✦";
+        star.style.margin = `${dy}px 0 0 ${dx}px`;
+        star.style.animationDelay = `${.2 + k * .17}s`;
+        put(star, x, Y(n));
+        land.append(star);
+      });
     }
   });
   const walker = document.createElement("img");
   walker.id = "walker"; walker.alt = "";
   land.append(walker);
   picture(walker, "cheer-zunda-good").catch(() => {});
+  calmed = -1;
   $("land").replaceChildren(land);
   const pick = (n) => {
     picked = n;
     for (const s of land.querySelectorAll(".spot")) s.classList.toggle("on", Number(s.dataset.n) === n);
     put(walker, X(n) + (X(n) < 195 ? -62 : 62), Y(n) + 22);
-    $("map-go").textContent = `ステージ${n + 1}へ進む`;
+    $("map-go").textContent = n === back ? `${BOSSES[stageBoss(n)].name}を追いはらう` : `ステージ${n + 1}へ進む`;
   };
   pick(i);
   $("land").scrollTop = land.offsetHeight * Y(i) / H - $("land").offsetHeight * .6;
@@ -2112,11 +2171,15 @@ $("trial-back").onclick = () => { stop(); trial = null; gate(); };
 
 function goal() {
   if (trial.daily) return dailyGoal();
-  const { i, hearts: left, wrong } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length;
+  const { i, hearts: left, wrong } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length, back = visitor() === i;
   trial = null;
   stop();
   view("goal");
-  if (left > before) { (saved.quest[saved.book] ??= {})[i] = left; save(); }
+  if (left) {
+    keepClear(i, back);
+    if (left > before) (saved.quest[saved.book] ??= {})[i] = left;
+    save();
+  }
   const name = BOSSES[stageBoss(i)].name;
   $("goal-title").textContent = left ? `ステージ${i + 1} クリア！` : "ちからつきた…";
   $("goal-stars").hidden = !left;
@@ -2135,6 +2198,19 @@ function goal() {
   $("goal-look").onclick = () => look(wrong);
   $("goal-again").hidden = !next || left === HEARTS; // 次のステージがないときは、上のボタンが「もう一度」になる
   $("goal-again").onclick = $("look-again").onclick = () => begin(i);
+  if (back) {
+    $("goal-text").textContent = left ? `もどってきた${name}を、追いはらいました。` : `${name}は、まだ地図にいます。いつでも、また挑戦できます。`;
+    if (left) {
+      const to = goingTo(), more = !starsOf(to);
+      calmed = i;
+      $("goal-title").textContent = "平和がもどった！";
+      $("goal-news").textContent ||= `${name}は、しばらくもどってきません。`;
+      $("goal-go").textContent = more ? `ステージ${to + 1}へ進む` : "もう一度挑戦する";
+      $("goal-go").onclick = () => begin(more ? to : i);
+      $("goal-map").onclick = () => map(i);
+      $("goal-again").hidden = !more || left === HEARTS;
+    }
+  }
   goalFace(stageBoss(i), left);
   if (left && !before) reward(`ステージ${i + 1} クリア！`, "★".repeat(left));
 }
