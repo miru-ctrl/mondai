@@ -293,6 +293,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #gate-zunda { left: max(18px, 50% - 220px); }
 #gate-tsumugi { right: max(10px, 50% - 220px); }
 #gate-foot { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); width: min(100% - 48px, 440px); margin-left: calc(min(100% - 48px, 440px) / -2); display: grid; gap: 16px; }
+#gauge { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 174px); text-align: center; font: 700 11px/1.4 var(--plain); color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; pointer-events: none; }
 #gate-foot .night { min-height: 54px; font-size: 1rem; }
 #gate-foot b { color: var(--yellow); margin-left: 12px; }
 @media (max-height: 700px), (min-aspect-ratio: 3/5) { #gate-head { top: calc(env(safe-area-inset-top) + 28px); } #gate-head h2 { margin-top: 10px; line-height: 1.1; } #gate-head span { display: none; } } /* ボスの場所をあける */
@@ -644,6 +645,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <button id="gate-zunda" class="reader" hidden><img alt=""></button><button id="gate-tsumugi" class="reader" hidden><img alt=""></button><p id="gate-say" aria-live="polite" hidden></p>
     <button id="daily" hidden><strong id="daily-title"></strong></button>
     <div id="gate-foot"><button id="gate-go" class="gold">ぼうけんに出る<span id="gate-stage"></span></button><button id="gate-map" class="night">地図を見る<b id="gate-stars"></b></button></div>
+    <p id="gauge" aria-hidden="true"></p>
   </div>
   <div id="map" class="sheet" hidden>
     <div class="bar-top"><h2>ぼうけんの地図</h2><button id="map-back" class="night">‹ もどる</button></div>
@@ -1357,10 +1359,22 @@ function hole(size) {
 }
 // iPhoneのホーム画面から開くと、画面の下が時計の帯のぶん（47ほど）足りないことがある。ぼうけんは絵が下まで続くので、そこまでのばす
 function stretch() {
-  const quest = $("quest");
+  if (!("standalone" in navigator)) return; // iPhoneとiPadだけ
+  const quest = $("quest"), tall = (height) => { // CSSの長さを、実際の数字にする
+    const rule = document.createElement("div");
+    rule.style.cssText = `position: absolute; left: 0; top: 0; width: 0; visibility: hidden; height: ${height}`;
+    document.body.append(rule);
+    const size = rule.getBoundingClientRect().height;
+    rule.remove();
+    return size;
+  };
   quest.style.bottom = "";
-  const short = navigator.standalone === true && innerHeight > innerWidth ? Math.round(screen.height - quest.getBoundingClientRect().bottom) : 0;
-  if (short > 0 && short <= 80) quest.style.bottom = `${-short}px`;
+  const box = quest.getBoundingClientRect(), sizes = [screen.height, outerHeight, tall("100vh"), tall("100lvh")], top = tall("env(safe-area-inset-top)");
+  // 足りないぶんが、上の帯の高さくらいのときだけ。Safariで開いたときは、もっと大きくちがうのでのばさない
+  const short = innerHeight > innerWidth ? sizes.map((size) => Math.round(size - box.bottom)).find((n) => n > 0 && n <= 80) ?? 0 : 0;
+  if (short) quest.style.bottom = `${-short}px`;
+  // 確認用の数字。iPhoneでのび方が分かったら消す
+  $("gauge").textContent = [...sizes, innerHeight, visualViewport?.height, document.documentElement.clientHeight, box.top, box.bottom, top].map((n) => Math.round(n)).join(" ") + ` ${navigator.standalone ? 1 : 0}${matchMedia("(display-mode: standalone)").matches ? 1 : 0} → ${short} ${Math.round(quest.getBoundingClientRect().height)}`;
 }
 function spaceOut() { // 題名の下の文と「今日のボス」のふき出しが近すぎるときは、題名を上げる。動きの途中でも測れるように、offsetで
   const head = $("gate-head"), line = head.querySelector("span"), balloon = $("daily-title");
