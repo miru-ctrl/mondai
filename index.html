@@ -260,8 +260,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #quest-open {
   white-space: nowrap;
-  flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px 0 12px; border-radius: 14px;
-  background: linear-gradient(160deg, #5a4a8c, #c9654f); font: 400 1.125rem/1 var(--hand);
+  flex: none; display: flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 11px;
+  background: linear-gradient(160deg, #5a4a8c, #c9654f); font: 400 .9375rem/1 var(--hand);
 }
 #quest { position: fixed; inset: 0; z-index: 8; background: #2a2354; overflow: hidden; }
 #quest > div { position: absolute; inset: 0; }
@@ -367,7 +367,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 <main id="home" class="screen" hidden>
   <header>
     <p class="online" id="online" role="status" hidden>機内モードがオフのようです。<span>ネットにつながっています。機内モードをオンに、Wi-Fiをオフにすると消えます。</span></p>
-    <div class="head"><h1 id="title"></h1><button id="quest-open"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 22V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6 4c4-2.500 7 2.500 13 0v9c-6 2.500-9-2.500-13 0z" fill="#ffdc6b"/></svg>ぼうけん</button></div>
+    <div class="head"><h1 id="title"></h1><button id="quest-open"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 22V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6 4c4-2.500 7 2.500 13 0v9c-6 2.500-9-2.500-13 0z" fill="#ffdc6b"/></svg>ぼうけん</button></div>
     <div class="choices books" id="books" role="group" aria-label="どの号を解くか"></div>
     <div class="squares" id="squares"></div>
     <p class="steps" id="steps"><span><i></i>1回</span><span><i class="two"></i>2回</span><span><i class="three"></i>3回続けてできた</span></p>
