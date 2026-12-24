@@ -541,6 +541,7 @@ let golds = 0; // この回で金色になった数
 
 // ---- ボス戦 ----
 // まちがえた問題を見直すときの相手。体力は、まだできていない問題の数
+const FIGHT = false; // 「解く」「聞き流す」のボス戦。ゲームは「ぼうけん」にまとめたので、出さない（trueで戻る）
 let boss = null; // { list: この戦いの問題, left: まだできていない問題, kind: ボスの番号 }
 const FACES = {
   angry: '<path d="M62 70l30 12M158 70l-30 12" stroke="#2b1d18" stroke-width="7" stroke-linecap="round"/><ellipse cx="82" cy="94" rx="13" ry="14" fill="#fff"/><ellipse cx="138" cy="94" rx="13" ry="14" fill="#fff"/><circle cx="85" cy="96" r="6" fill="#2b1d18"/><circle cx="135" cy="96" r="6" fill="#2b1d18"/><path d="M72 124h76l-9 18-10-12-10 12-9-12-10 12-9-12-10 12z" fill="#fff" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/>',
@@ -1286,7 +1287,7 @@ function pose() {
   hearts();
   $("ask-q").textContent = p.question;
   $("trial-next").hidden = true;
-  ask();
+  askNext();
   $("ask-area").scrollTop = 0;
   play("q").catch(() => {});
 }
@@ -1294,7 +1295,7 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
   const { parts, n } = trial, part = (text, k) => (k === hot ? Object.assign(document.createElement("em"), { textContent: text }) : document.createTextNode(text));
   $("made").replaceChildren(...parts.slice(0, n).map(part), ...(n < parts.length ? [document.createElement("u")] : []));
 }
-function ask() {
+function askNext() {
   const { parts, n } = trial, right = plain(parts[n]);
   trial.open = true;
   $("trial-count").textContent = `あと${parts.length - n}つ`;
@@ -1331,7 +1332,7 @@ function choose(button, ok) {
   drawMade(trial.n - 1);
   setTimeout(() => {
     if (trial !== mine) return;
-    if (trial.hearts && trial.n < trial.parts.length) ask();
+    if (trial.hearts && trial.n < trial.parts.length) askNext();
     else complete();
   }, ok ? 800 : 2200);
 }
@@ -1442,12 +1443,13 @@ function home() {
   $("continue").onclick = () => (mixed ? random() : start(problems.slice(next)));
   $("review").disabled = !ng.length;
   $("review-count").textContent = `${ng.length}問`;
-  const fight = !saved.listen || saved.boss; // 「解く」はいつもボス戦、「聞き流す」は選んだとき
+  const fight = FIGHT && (!saved.listen || saved.boss); // 「解く」はいつもボス戦、「聞き流す」は選んだとき
   $("review").firstChild.textContent = fight ? "ボス戦" : "まちがえた";
   $("review").onclick = () => start(ng, false, fight);
   limits();
   choices("modes", [false, true], "listen", (v) => (v ? "聞き流す" : "解く"), home);
-  $("gap-field").hidden = $("repeat-field").hidden = $("boss-field").hidden = !saved.listen;
+  $("gap-field").hidden = $("repeat-field").hidden = !saved.listen;
+  $("boss-field").hidden = !FIGHT || !saved.listen;
   choices("repeats", [false, true], "repeat", (v) => (v ? "オン" : "オフ"));
   choices("bosses", [false, true], "boss", (v) => (v ? "オン" : "オフ"), home);
   choices("gaps", GAPS, "gap", (v) => `${v}秒`);
