@@ -277,9 +277,9 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 /* 入り口 */
 #gate > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #gate-back { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 16px); }
-#gate-head { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 7vh); text-align: center; }
+#gate-head { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 27px); text-align: center; pointer-events: none; } /* 1行目は、左右のボタンの間。下に「今日のボス」のふき出しが来る */
 #gate-head p { font: 400 1.125rem/1.2 var(--hand); letter-spacing: .15em; color: var(--yellow); }
-#gate-head h2 { font: 400 min(3.75rem, 8.5vh)/1.25 var(--hand); margin-top: 4px; text-shadow: 0 4px 0 #2a2050, 0 0 26px rgb(255 220 107 / .5); }
+#gate-head h2 { font: 400 min(3.75rem, 8.5vh)/1.2 var(--hand); margin-top: 10px; text-shadow: 0 4px 0 #2a2050, 0 0 26px rgb(255 220 107 / .5); }
 #gate-head span { display: block; margin-top: 6px; font-size: .9375rem; color: #e9e2ff; }
 .reader { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 202px); padding: 0; } .reader[hidden] { display: none; }
 .reader img { display: block; height: min(232px, 27vh); }
@@ -713,6 +713,10 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } c
 const TOP = 3;
 const dayName = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const today = () => dayName(new Date());
+// 今日のボスを1回だけ復活させる。見た目を直したときの確認用。名前を変えると、次に開いたときにまた1回だけ復活する。倒した日と宝箱は変わらない
+const ENCORE = "2026-12-25";
+if (saved.encore?.name !== ENCORE) { saved.encore = { name: ENCORE, day: today() in saved.days ? today() : null }; save(); }
+const dailyWon = () => today() in saved.days && saved.encore?.day !== today();
 const times = (number) => (saved.results[number] === "ok" ? saved.grown[number]?.times ?? 1 : 0); // 数え始める前の「できた」は1回
 function grow(number, ok) {
   const before = times(number);
@@ -2239,7 +2243,7 @@ function dailyPick() { // 今日の1問。その日のうちは変えない
   return p;
 }
 function drawDaily() {
-  const p = dailyPick(), won = today() in saved.days;
+  const p = dailyPick(), won = dailyWon();
   $("daily").hidden = !p;
   $("daily-face").innerHTML = p && !won ? bossPicture(saved.daily.kind, "angry").replace("<svg", '<svg x="123" y="284" width="124" height="118.4"') : "";
   if (!p) return;
@@ -2249,7 +2253,7 @@ function drawDaily() {
 }
 function dailyFight() {
   const p = dailyPick();
-  if (!p || today() in saved.days) return gate();
+  if (!p || dailyWon()) return gate();
   finishOpening();
   sound(HUSH, 1);
   queue = [];
@@ -2271,6 +2275,7 @@ function dailyGoal() {
   view("goal");
   if (left) {
     saved.days[today()] ??= p.number;
+    if (saved.encore) saved.encore.day = null;
     if (!wrong.size) delete saved.weak[p.number]; // まちがえずに倒したら、覚えたことにする
     save();
   }
