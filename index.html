@@ -277,10 +277,10 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 /* 入り口 */
 #gate > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 #gate-back { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 16px); }
-#gate-head { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 27px); text-align: center; pointer-events: none; } /* 1行目は、左右のボタンの間。下に「今日のボス」のふき出しが来る */
+#gate-head { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 7vh); text-align: center; pointer-events: none; }
 #gate-head p { font: 400 1.125rem/1.2 var(--hand); letter-spacing: .15em; color: var(--yellow); }
-#gate-head h2 { font: 400 min(3.75rem, 8.5vh)/1.15 var(--hand); margin-top: 27px; text-shadow: 0 4px 0 #2a2050, 0 0 26px rgb(255 220 107 / .5); }
-#gate-head span { display: block; margin-top: 4px; font-size: .9375rem; color: #e9e2ff; }
+#gate-head h2 { font: 400 min(3.75rem, 8.5vh)/1.25 var(--hand); margin-top: 4px; text-shadow: 0 4px 0 #2a2050, 0 0 26px rgb(255 220 107 / .5); }
+#gate-head span { display: block; margin-top: 6px; font-size: .9375rem; color: #e9e2ff; }
 .reader { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 202px); padding: 0; } .reader[hidden] { display: none; }
 .reader img { display: block; height: min(232px, 27vh); }
 .reader.hop img { animation: say-hop .42s ease-out; }
@@ -1355,6 +1355,25 @@ function hole(size) {
   const b = $("quest-open").getBoundingClientRect();
   return `circle(${size}px at ${b.x + b.width / 2}px ${b.y + b.height / 2}px)`;
 }
+// iPhoneのホーム画面から開くと、画面の下が時計の帯のぶん（47ほど）足りないことがある。ぼうけんは絵が下まで続くので、そこまでのばす
+function stretch() {
+  const quest = $("quest");
+  quest.style.bottom = "";
+  const short = navigator.standalone === true && innerHeight > innerWidth ? Math.round(screen.height - quest.getBoundingClientRect().bottom) : 0;
+  if (short > 0 && short <= 80) quest.style.bottom = `${-short}px`;
+}
+function spaceOut() { // 題名の下の文と「今日のボス」のふき出しが近すぎるときは、題名を上げる。動きの途中でも測れるように、offsetで
+  const head = $("gate-head"), line = head.querySelector("span"), balloon = $("daily-title");
+  head.style.marginTop = "";
+  if (!line.offsetHeight || !balloon.offsetHeight) return;
+  const space = $("daily").offsetTop + balloon.offsetTop - head.offsetTop - line.offsetTop - line.offsetHeight;
+  if (space < 14) head.style.marginTop = `${Math.max(-34, space - 14)}px`;
+}
+addEventListener("resize", () => {
+  if ($("quest").hidden) return;
+  stretch();
+  if (!$("gate").hidden) drawScene();
+});
 async function openQuest() {
   stages = [];
   const ready = problems.filter((p) => p.question !== null && whole(p));
@@ -1367,6 +1386,7 @@ async function openQuest() {
   gate();
   $("quest").hidden = false;
   $("home").inert = true;
+  stretch();
   drawScene(); // 画面が出てから、もう一度高さを合わせる
   const far = Math.hypot(innerWidth, innerHeight), up = "cubic-bezier(.2, 1.3, .4, 1)", end = 1150;
   const come = (from, start, stop, easing = up) => [[0, { opacity: 0, transform: from }], [start, { opacity: 0, transform: from }, easing], [stop, { opacity: 1, transform: "none" }], [end, { opacity: 1, transform: "none" }]];
@@ -2369,6 +2389,7 @@ function drawScene() {
   // 小さい画面では、手前の物がボタンに隠れないように上げる
   const box = $("gate").getBoundingClientRect(), foot = $("gate-foot").getBoundingClientRect().top - box.top, k = Math.max(box.width / 390, box.height / 844);
   if (box.width) $("sc-road").setAttribute("transform", `translate(0 ${Math.min(0, Math.round((foot - box.height / 2) / k + 422 - 656))})`);
+  spaceOut();
   const left = boxes();
   $("gate-room").innerHTML = `飾り${left ? `<b>${left}</b>` : ""}`;
   $("gate-room").setAttribute("aria-label", left ? `飾り。宝箱が${left}個とどいています` : "飾り");
