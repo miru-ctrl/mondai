@@ -976,7 +976,9 @@ audio.onended = audio.onerror = () => {
 
 let turn = 0; // 止めたり進んだりするたびに変わる。古い読み込みが、あとから鳴らないように
 const calls = {}; // 2人を押したときの短い声。すぐ鳴るように、先に用意しておく
-function stop() { turn++; for (const name in calls) calls[name].pause(); audio.pause(); audio.removeAttribute("src"); playing(false); }
+let mouth = null, shouting = null; // 2人の短い声を、待たずに鳴らすためのもの（iPhoneでは、ふつうの鳴らし方だと始まるまで1秒ほどかかる）
+const shouts = {};
+function stop() { turn++; shouting?.stop(); shouting = null; for (const name in calls) calls[name].pause(); audio.pause(); audio.removeAttribute("src"); playing(false); }
 let clips = {}; // 今の問題と次の問題の音声
 async function ready(list) {
   const wanted = list.filter(Boolean), missing = wanted.filter((p) => !clips[p.number]);
@@ -1296,7 +1298,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; $("cutin")?.remove(); $("party")?.remove(); }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; $("cutin")?.remove(); $("party")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1352,12 +1354,13 @@ function gate() {
 function closeQuest() {
   finishOpening();
   stop();
+  shutMouth();
   trial = null;
   const far = Math.hypot(innerWidth, innerHeight);
   const [last] = sweep([[$("quest"), [[0, { clipPath: hole(far) }, "ease-in"], [380, { clipPath: hole(0) }]]]], 380);
   last.onfinish = () => { $("quest").hidden = true; $("home").inert = false; forget(); }; // ぼうけんの声は、ほかの画面では使わない
 }
-$("quest-open").onclick = openQuest;
+$("quest-open").onclick = () => { openMouth(); openQuest().finally(() => { if ($("quest").hidden) shutMouth(); }); }; // 音の用意は、押したその時でないと始められない
 
 // 2人を押すと、ぼうけんの読み上げを1人ずつオン・オフできる。2人ともオンなら交代。ほめる声と宝箱の音は、いつも鳴らす
 const SAY = { zunda: ["読むのだ！", "見てるのだ！"], tsumugi: ["読むよ！", "見てるね！"] };
@@ -1373,12 +1376,57 @@ async function drawReader(who) {
   await picture(button.firstChild, `cheer-${who}-${on ? "good" : "soso"}`);
   button.hidden = button.firstChild.hidden;
 }
-const builtIn = (name) => URL.createObjectURL(new Blob([Uint8Array.from(atob(CHEER_SOUNDS[name]), (c) => c.charCodeAt(0))], { type: "audio/mp4" })); // 画面の中に入れてある声
+const bytesOf = (name) => Uint8Array.from(atob(CHEER_SOUNDS[name]), (c) => c.charCodeAt(0));
+const builtIn = (name) => URL.createObjectURL(new Blob([bytesOf(name)], { type: "audio/mp4" })); // 画面の中に入れてある声
 function speak(name) {
   URL.revokeObjectURL(cheer.url);
   sound(cheer.url = builtIn(name), 1);
 }
+// スタート画面にいる間だけ、音の出口を開けたままにして、押した瞬間に声を出す
+function openMouth() {
+  const Context = window.AudioContext ?? window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback"; // 消音にしていても、ほかの声と同じように鳴らす
+    if (!mouth) {
+      mouth = new Context({ latencyHint: "interactive" });
+      for (const who of Object.keys(READERS)) for (const way of ["on", "off"]) {
+        mouth.decodeAudioData(bytesOf(`${who}-${way}`).buffer, (sound) => { shouts[`${who}-${way}`] = sound; }, () => {})?.catch(() => {});
+      }
+      const hush = mouth.createBuffer(1, mouth.sampleRate, mouth.sampleRate), wave = hush.getChannelData(0); // 聞こえない音を流し続けて、イヤホンなどを眠らせない
+      for (let k = 0; k < wave.length; k++) wave[k] = (k % 2 ? 1 : -1) * 0.00004;
+      const breath = mouth.createBufferSource();
+      breath.buffer = hush;
+      breath.loop = true;
+      breath.connect(mouth.destination);
+      breath.start();
+    }
+    mouth.resume().catch(() => {});
+  } catch {}
+}
+function shutMouth() {
+  if (!mouth) return;
+  mouth.suspend().catch(() => {});
+  if (navigator.audioSession) navigator.audioSession.type = "auto";
+}
+const mouthOpen = () => mouth?.state === "running" && Object.keys(shouts).length === 4;
+document.addEventListener("visibilitychange", () => { // ほかのアプリから戻ると、開いているように見えて鳴らないことがあるので、開け直す
+  if ($("quest").hidden || $("gate").hidden) return;
+  if (document.hidden) shutMouth(); else openMouth();
+});
 function call(name) {
+  if (mouthOpen()) {
+    const voice = mouth.createBufferSource();
+    voice.buffer = shouts[name];
+    voice.connect(mouth.destination);
+    shouting?.stop();
+    shouting = null;
+    voice.start();
+    stop();
+    shouting = voice;
+    return;
+  }
+  openMouth(); // 次に押したときのために
   stop();
   calls[name].currentTime = 0;
   calls[name].play().catch((e) => { if (e.name !== "AbortError") speak(name); });
@@ -1392,7 +1440,7 @@ function readyCalls() {
   }
 }
 for (const who of Object.keys(READERS)) {
-  $(`gate-${who}`).onclick = () => {
+  const toggle = () => {
     call(`${who}-${saved.mute[who] ? "on" : "off"}`); // 何より先に、声を出す
     const button = $(`gate-${who}`), say = $("gate-say");
     if (saved.mute[who]) delete saved.mute[who]; else saved.mute[who] = true;
@@ -1409,6 +1457,12 @@ for (const who of Object.keys(READERS)) {
     say.style.animation = "";
     button.classList.add("hop");
   };
+  let touched = false;
+  $(`gate-${who}`).onpointerdown = (e) => { // 指がふれた瞬間に話す。はなすまで待たない
+    touched = e.isPrimary && e.button === 0 && mouthOpen();
+    if (touched) toggle();
+  };
+  $(`gate-${who}`).onclick = (e) => { if (!touched || !e.detail) toggle(); touched = false; };
 }
 $("gate-say").onanimationend = () => { $("gate-say").hidden = true; };
 $("gate").addEventListener("pointerdown", finishOpening, true);
