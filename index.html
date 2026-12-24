@@ -400,6 +400,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 /* 文字パネル */
 #ways.tiles { grid-template-columns: repeat(5, 1fr); gap: 9px; }
 #ways.tiles button { min-height: 0; height: clamp(44px, 13.5vw, 58px); padding: 0; justify-content: center; font: 400 1.625rem/1 var(--hand); color: #fff; }
+#ways.tiles.stick { position: sticky; bottom: -4px; z-index: 1; padding-top: 14px; background: linear-gradient(transparent, #41366c 12px); }
+@media (max-height: 480px) { #ways.tiles { grid-template-columns: repeat(10, 1fr); gap: 7px; } #ways.tiles button { height: 44px; } }
 #ways.tiles .used { opacity: .16; } #ways.tiles .wrong { color: #fff; box-shadow: inset 0 0 0 3px var(--red); animation: tile-no .42s; }
 #ways.tiles .hint { box-shadow: inset 0 0 0 3px var(--yellow); background: rgb(255 220 107 / .22); }
 @keyframes tile-no { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
@@ -1604,6 +1606,7 @@ function pose() {
   $("trial-next").hidden = true;
   if (trial.holes.length) askWord(); else askNext(); // 穴にできる言葉がない答えだけ、3択にする
   $("ask-area").scrollTop = 0;
+  showHole();
   play("q").catch(() => {});
 }
 function drawMade(hot) { // できたところまでの答えと、次の空欄
@@ -1612,17 +1615,20 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
 }
 // 文字パネル: 答えの大事な言葉を穴あきにして、1文字ずつ組み立てる。ちがう字は入らないので、まちがった言葉は画面に出ない
 // 漢字と、カタカナの言葉は全部穴にする。見えているのは、ほとんどひらがなだけ
-const RUN = 10, TILES = 15; // 続けて打つのは10文字くらいまで
+const RUN = 15; // 一度に出す穴は15個まで
 const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].map((m) => ({ word: m[0], at: m.index }));
-function holesFor(parts) { // 部分ごとに、穴の字をまとめる。spots は、それぞれの字の場所
+function holesFor(parts) { // 部分をまたいで、15個までまとめる。spots は字の場所、from は何番目の部分の字か
   const holes = [];
-  let start = 0;
+  let start = 0, now = null;
   parts.forEach((text, part) => {
-    let now = null;
-    for (const { word, at } of wordsIn(text)) {
-      if (!now || now.word.length + word.length > RUN) holes.push(now = { word: "", spots: [], part, end: start + text.length });
+    const words = wordsIn(text), size = words.reduce((n, w) => n + w.word.length, 0);
+    if (now && now.word.length + size > RUN) now = null; // 部分の途中では、なるべく切らない
+    for (const { word, at } of words) {
+      if (!now || now.word.length + word.length > RUN) holes.push(now = { word: "", spots: [], from: [] });
       now.word += word;
       now.spots.push(...[...word].map((_, k) => start + at + k));
+      now.from.push(...[...word].map(() => part));
+      now.end = start + text.length;
     }
     start += text.length;
   });
@@ -1631,7 +1637,7 @@ function holesFor(parts) { // 部分ごとに、穴の字をまとめる。spots
 function tilesFor(word) {
   const kana = /[ァ-ヴー]/, wanted = new Set([...word].map((c) => kana.test(c))), others = new Set();
   for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (!word.includes(c) && wanted.has(kana.test(c))) others.add(c);
-  return mix([...word, ...mix([...others]).slice(0, Math.max(3, TILES - word.length))]);
+  return mix([...word, ...mix([...others]).slice(0, Math.max(15, Math.ceil((word.length + 4) / 5) * 5) - word.length)]); // 15枚か20枚
 }
 function drawHoles(done) {
   const { parts, holes, hole, letters } = trial, text = parts.join(""), end = holes[hole].end, made = [];
@@ -1649,16 +1655,23 @@ function drawHoles(done) {
     });
   });
   $("made").replaceChildren(...made, text.slice(from, end));
+  showHole();
+}
+function showHole() { // 画面が小さいときは、パネルを下に置いたまま、今の穴が見える所まで動かす
+  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now") ?? [...$("made").querySelectorAll(".fin")].at(-1);
+  if (!ways.classList.contains("tiles") || !box) return;
+  ways.classList.toggle("stick", area.scrollHeight > area.clientHeight + 1);
+  const a = area.getBoundingClientRect(), b = box.getBoundingClientRect(), low = ways.getBoundingClientRect().top - 4;
+  if (b.bottom > low) area.scrollTop += b.bottom - low;
+  else if (b.top < a.top + 6) area.scrollTop -= a.top + 6 - b.top;
 }
 function askWord() {
-  const { word, part } = trial.holes[trial.hole];
-  trial.n = part; // まちがえたとき、あとで赤くする所
+  const { word } = trial.holes[trial.hole];
   trial.letters = trial.slips = 0;
   trial.open = true;
-  $("trial-count").textContent = `あと${trial.holes.length - trial.hole}つ`;
+  $("trial-count").textContent = trial.holes.length > 1 ? `${trial.hole + 1} / ${trial.holes.length}` : "";
   $("verdict").className = "";
   $("verdict").textContent = "";
-  drawHoles();
   $("ways").className = "tiles";
   $("ways").replaceChildren(...tilesFor(word).map((c) => {
     const b = document.createElement("button");
@@ -1667,7 +1680,7 @@ function askWord() {
     return b;
   }));
   aimTile();
-  $("ask-area").scrollTop = $("ask-area").scrollHeight;
+  drawHoles();
 }
 function aimTile() { // 次に押すパネル。2回ちがったら、光らせて教える
   const c = trial.holes[trial.hole].word[trial.letters];
@@ -1683,8 +1696,9 @@ function aimTile() { // 次に押すパネル。2回ちがったら、光らせ�
 }
 function pressTile(button) {
   if (!trial?.open || button.disabled) return;
-  const mine = trial, { word } = trial.holes[trial.hole];
+  const mine = trial, { word, from } = trial.holes[trial.hole];
   if (button.textContent !== word[trial.letters]) {
+    trial.n = from[trial.letters]; // あとで見直すとき、赤くする所
     miss();
     trial.slips++;
     if (!trial.missed) { // ハートが減るのは、1問につき1つまで
