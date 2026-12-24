@@ -448,7 +448,7 @@ const BOSSES = [
 const nextBoss = () => (saved.beaten < EACH * BOSSES.length ? Math.floor(saved.beaten / EACH) : Math.floor(Math.random() * BOSSES.length));
 const bossPicture = (kind, face) => `<svg viewBox="0 0 220 210" aria-hidden="true">${BOSSES[kind].body}${FACES[face]}</svg>`;
 // 登場シーン。真ん中に現れて、上のいつもの場所へ移る。画面を押すと飛ばせる
-const ENTER = 2000;
+const ENTER = 1400;
 let entering = false;
 function enter(again) {
   const view = document.createElement("div");
@@ -462,11 +462,11 @@ function enter(again) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches; // 動きを減らす設定なら、その場に出すだけ
   const move = (what, steps) => what.animate(steps.map(([ms, opacity, transform = "none", easing = "linear"]) =>
     ({ offset: ms / ENTER, opacity, transform: still ? "none" : transform, easing })), { duration: ENTER, fill: "both" });
-  move(dim, [[0, 0], [150, .92], [1500, .92], [1900, 0], [ENTER, 0]]);
-  move(text, [[0, 0, "translateY(14px)"], [380, 0, "translateY(14px)"], [520, 1], [1400, 1], [1550, 0], [ENTER, 0]]);
-  const last = move(body, [[0, 0, "translateY(90px) scale(.2)", "ease-out"], [260, 1, "translateY(-14px) scale(1.15)"], [400, 1], [800, 1],
-    [870, 1, "translateX(-9px) rotate(-4deg)"], [940, 1, "translateX(9px) rotate(4deg)"], [1010, 1, "translateX(-6px) rotate(-3deg)"], [1080, 1],
-    [1500, 1, "none", "ease-in-out"], [1900, 1, home], [ENTER, 1, home]]);
+  move(dim, [[0, 0], [100, .92], [950, .92], [1300, 0], [ENTER, 0]]);
+  move(text, [[0, 0, "translateY(14px)"], [200, 0, "translateY(14px)"], [310, 1], [900, 1], [1000, 0], [ENTER, 0]]);
+  const last = move(body, [[0, 0, "translateY(90px) scale(.2)", "ease-out"], [200, 1, "translateY(-14px) scale(1.15)"], [310, 1], [500, 1],
+    [550, 1, "translateX(-9px) rotate(-4deg)"], [600, 1, "translateX(9px) rotate(4deg)"], [650, 1, "translateX(-6px) rotate(-3deg)"], [700, 1],
+    [950, 1, "none", "ease-in-out"], [1300, 1, home], [ENTER, 1, home]]);
   const done = () => {
     if (!view.isConnected) return;
     view.remove();
