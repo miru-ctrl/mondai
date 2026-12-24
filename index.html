@@ -67,7 +67,7 @@ button:disabled { opacity: .4; cursor: default; }
 #install ol { padding-left: 1.4em; line-height: 1.9; }
 #install .count { margin: 0; line-height: 1.7; }
 #install .remove { flex: none; align-self: flex-start; }
-#install h1, #home h1 { font: 400 2.5rem/1.2 var(--hand); }
+#install h1, #home h1 { font: 400 min(2.5rem, 10.2vw)/1.2 var(--hand); }
 .books { margin-top: 14px; }
 .online { margin-bottom: 20px; padding: 12px 16px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--yellow); color: var(--yellow); font-weight: 700; line-height: 1.6; }
 .online span { display: block; color: var(--chalk); font-size: .875rem; font-weight: 400; }
@@ -256,6 +256,90 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   .playing .wave i { animation: none; transform: none; }
   #circle.draw path, #picture, #boss svg { animation-duration: .01s; }
 }
+/* ---- ぼうけん。夕焼けの世界 ---- */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#quest-open {
+  white-space: nowrap;
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px 0 12px; border-radius: 14px;
+  background: linear-gradient(160deg, #5a4a8c, #c9654f); font: 400 1.125rem/1 var(--hand);
+}
+#quest { position: fixed; inset: 0; z-index: 8; background: #2a2354; overflow: hidden; }
+#quest > div { position: absolute; inset: 0; }
+#quest .night { white-space: nowrap; border-radius: 12px; min-height: 44px; padding: 0 16px; background: rgb(20 16 50 / .62); font-size: .9375rem; }
+#quest .gold { border-radius: 18px; min-height: 64px; padding: 8px 16px; background: var(--yellow); color: #2a2050; box-shadow: 0 5px 0 #c98f3c; font-weight: 700; font-size: 1.1875rem; line-height: 1.35; }
+#quest .gold span { display: block; font-weight: 400; font-size: .875rem; }
+.sheet { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 22px); }
+.bar-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+/* 入り口 */
+#gate > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#gate-back { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 16px); }
+#gate-head { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 9vh); text-align: center; }
+#gate-head p { font: 400 1.125rem/1.2 var(--hand); letter-spacing: .15em; color: var(--yellow); }
+#gate-head h2 { font: 400 min(3.75rem, 8.5vh)/1.25 var(--hand); margin-top: 4px; text-shadow: 0 4px 0 #2a2050, 0 0 26px rgb(255 220 107 / .5); }
+#gate-head span { display: block; margin-top: 6px; font-size: .9375rem; color: #e9e2ff; }
+#gate img { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 202px); height: min(232px, 27vh); }
+#gate-zunda { left: max(18px, 50% - 220px); }
+#gate-tsumugi { right: max(10px, 50% - 220px); }
+#gate-foot { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); width: min(100% - 48px, 440px); margin-left: calc(min(100% - 48px, 440px) / -2); display: grid; gap: 16px; }
+#gate-foot .night { min-height: 54px; font-size: 1rem; }
+#gate-foot b { color: var(--yellow); margin-left: 12px; }
+/* 地図 */
+#map { background: linear-gradient(#1d1b46, #4a3d7a); }
+#map h2 { font: 400 1.5rem/1.3 var(--hand); }
+#land { flex: 1; min-height: 0; overflow-y: auto; margin: 10px -20px 16px; -webkit-overflow-scrolling: touch; }
+#land > div { position: relative; width: 100%; }
+#land svg.back { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spot { position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; padding: 0; border-radius: 50%; font: 400 1.5rem/1 var(--hand); background: #26463e; color: #9db8ac; box-shadow: 0 0 0 3px #6f8f82; }
+.spot:disabled { opacity: 1; }
+.spot.done { background: var(--leaf); color: #17302a; box-shadow: 0 0 0 3px var(--chalk); }
+.spot.on { background: var(--yellow); color: #2a2050; box-shadow: 0 0 0 3px #fff, 0 0 18px 4px rgb(255 220 107 / .6); }
+.spot-name { position: absolute; transform: translateY(-50%); font: 400 1.0625rem/1.3 var(--hand); white-space: nowrap; text-shadow: 0 0 5px #17302a, 0 0 5px #17302a; pointer-events: none; }
+.spot-name i { display: block; font: 400 .8125rem/1.4 var(--plain); color: #d5e2d9; }
+.stars { letter-spacing: .06em; color: var(--yellow); } .stars u { text-decoration: none; color: rgb(255 255 255 / .28); }
+.spot-boss { position: absolute; width: 60px; margin: -30px 0 0 -30px; pointer-events: none; }
+.spot-boss.shade * { fill: #14261f; stroke: #14261f; }
+#walker { position: absolute; height: 104px; transform: translate(-50%, -86%); transition: left .45s ease-in-out, top .45s ease-in-out; pointer-events: none; }
+/* 3択 */
+#trial { background: linear-gradient(#1d1b46, #3a3168 60%, #4a3a6e); }
+#hearts { display: flex; gap: 5px; } #hearts svg { width: 27px; height: 27px; }
+#hearts .lost { animation: lost .6s ease-out; }
+@keyframes lost { 0% { transform: scale(1.6); } 25% { transform: translateX(-5px) scale(1.3); } 50% { transform: translateX(5px); } }
+#trial-count { white-space: nowrap; color: #cfc6ee; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+#road { position: relative; flex: none; height: 116px; margin-top: 12px; border-radius: 16px; overflow: hidden; background: linear-gradient(#5a4a8c, #e07a62 70%, #ffc777); }
+#road::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -34px; height: 74px; border-radius: 50% 50% 0 0 / 40% 40% 0 0; background: #2f5a4a; }
+#road i { position: absolute; z-index: 1; bottom: 14px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #1f4338; box-shadow: 0 0 0 2px #9db8ac; }
+#road i.done { background: var(--yellow); box-shadow: 0 0 0 2px #fff; }
+#road img { position: absolute; z-index: 2; bottom: 18px; height: 86px; transform: translateX(-50%); transition: left .5s ease-in-out; }
+#road img.hop { animation: walk .5s ease-in-out; }
+@keyframes walk { 25%, 75% { margin-bottom: 9px; } 50% { margin-bottom: 0; } }
+#road-boss { position: absolute; z-index: 2; right: 10px; bottom: 18px; width: 64px; }
+#road-boss.hit { animation: hit .5s ease-out; }
+#ask-area { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 18px 0 4px; }
+#ask-q { white-space: pre-line; font: 400 1.3125rem/1.7 var(--hand); overflow-wrap: anywhere; }
+#verdict { margin-top: 14px; font: 400 1.5rem/1.4 var(--hand); color: var(--yellow); } #verdict.no { color: var(--red); }
+#ways { display: grid; gap: 12px; margin-top: auto; padding-top: 18px; }
+#ways button { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 11px 14px; border-radius: 14px; background: rgb(20 16 50 / .5); box-shadow: inset 0 0 0 1.5px #8f84bd; text-align: left; font-size: .9688rem; line-height: 1.6; overflow-wrap: anywhere; }
+#ways button:disabled { opacity: 1; }
+#ways b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #1d1b46; color: var(--yellow); font: 400 1.0625rem var(--hand); }
+#ways .right span { white-space: pre-line; }
+#ways .right { box-shadow: inset 0 0 0 3px var(--yellow); background: rgb(255 220 107 / .12); }
+#ways .wrong { box-shadow: inset 0 0 0 2px var(--red); color: #cfc6ee; }
+#ways mark { background: none; color: var(--yellow); }
+#trial-next { flex: none; margin-top: 14px; }
+/* おわり */
+#goal { background: linear-gradient(#1d1b46, #5a4a8c 45%, #c9654f 82%, #e0905f); }
+#goal h2 { font: 400 min(2.125rem, 8.6vw)/1.35 var(--hand); margin-top: 3vh; }
+#goal-stars { font-size: 3rem; line-height: 1.2; margin-top: 6px; }
+#goal-stars span { display: inline-block; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; } #goal-stars span:nth-child(2) { animation-delay: .18s; } #goal-stars span:nth-child(3) { animation-delay: .36s; }
+@keyframes pop { from { transform: scale(0) rotate(-40deg); } }
+#goal-text { margin-top: 8px; line-height: 1.8; color: #e9e2ff; } #goal-news { margin-top: 8px; color: var(--yellow); font-size: 1.125rem; line-height: 1.6; }
+#goal-pic { position: relative; flex: 1; min-height: 120px; margin: 12px 0; }
+#goal-pic img { position: absolute; left: calc(50% + 40px); bottom: 0; height: 100%; max-height: 405px; transform: translateX(-50%); }
+#goal-boss { position: absolute; left: 0; bottom: 30px; width: min(124px, 34%); } #goal-boss.down { transform: rotate(-10deg); }
+#goal-name { position: absolute; left: 0; bottom: 0; font-size: .8125rem; color: #fff; }
+#goal .stack { flex: none; gap: 16px; }
+@media (max-height: 640px) { #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #ask-q { font-size: 1.125rem; line-height: 1.6; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
+@media (prefers-reduced-motion: reduce) { #walker, #road img { transition: none; } #road img.hop, #road-boss.hit, #hearts .lost, #goal-stars span { animation: none; } }
 </style>
 </head>
 <body>
@@ -283,7 +367,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 <main id="home" class="screen" hidden>
   <header>
     <p class="online" id="online" role="status" hidden>機内モードがオフのようです。<span>ネットにつながっています。機内モードをオンに、Wi-Fiをオフにすると消えます。</span></p>
-    <h1 id="title"></h1>
+    <div class="head"><h1 id="title"></h1><button id="quest-open"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 22V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6 4c4-2.500 7 2.500 13 0v9c-6 2.500-9-2.500-13 0z" fill="#ffdc6b"/></svg>ぼうけん</button></div>
     <div class="choices books" id="books" role="group" aria-label="どの号を解くか"></div>
     <div class="squares" id="squares"></div>
     <p class="steps" id="steps"><span><i></i>1回</span><span><i class="two"></i>2回</span><span><i class="three"></i>3回続けてできた</span></p>
@@ -373,6 +457,32 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   </div>
 </main>
 
+<section id="quest" aria-label="ぼうけん" hidden>
+  <div id="gate">
+    <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#1d1b46"/><stop offset=".32" stop-color="#5a4a8c"/><stop offset=".56" stop-color="#e07a62"/><stop offset=".66" stop-color="#ffc777"/></linearGradient></defs><rect x="-600" width="1600" height="844" fill="url(#sky)"/><g fill="#fff"><circle cx="0" cy="304" r="1.0" opacity="0.48"/><circle cx="284" cy="176" r="1.0" opacity="0.80"/><circle cx="294" cy="179" r="1.5" opacity="0.73"/><circle cx="319" cy="80" r="1.1" opacity="0.77"/><circle cx="272" cy="18" r="1.5" opacity="0.63"/><circle cx="360" cy="266" r="0.8" opacity="0.66"/><circle cx="360" cy="227" r="1.4" opacity="0.70"/><circle cx="356" cy="300" r="1.1" opacity="0.55"/><circle cx="326" cy="110" r="0.8" opacity="0.53"/><circle cx="167" cy="97" r="1.8" opacity="0.68"/><circle cx="284" cy="290" r="0.7" opacity="0.51"/><circle cx="219" cy="168" r="1.1" opacity="0.47"/><circle cx="354" cy="18" r="1.1" opacity="0.56"/><circle cx="259" cy="305" r="1.3" opacity="0.45"/><circle cx="158" cy="94" r="1.1" opacity="0.60"/><circle cx="130" cy="175" r="1.4" opacity="0.49"/><circle cx="354" cy="151" r="1.7" opacity="0.73"/><circle cx="247" cy="170" r="1.3" opacity="0.76"/><circle cx="366" cy="131" r="1.5" opacity="0.50"/><circle cx="229" cy="116" r="1.0" opacity="0.58"/><circle cx="310" cy="290" r="0.7" opacity="0.84"/><circle cx="30" cy="134" r="0.8" opacity="0.40"/><circle cx="389" cy="73" r="1.4" opacity="0.44"/><circle cx="178" cy="196" r="0.8" opacity="0.90"/><circle cx="345" cy="294" r="1.8" opacity="0.89"/><circle cx="297" cy="91" r="0.6" opacity="0.50"/><circle cx="30" cy="1" r="1.4" opacity="0.49"/><circle cx="289" cy="161" r="1.5" opacity="0.49"/><circle cx="344" cy="78" r="1.1" opacity="0.89"/><circle cx="46" cy="161" r="0.6" opacity="0.90"/><circle cx="248" cy="304" r="0.6" opacity="0.89"/><circle cx="73" cy="320" r="1.3" opacity="0.76"/><circle cx="104" cy="74" r="0.9" opacity="0.69"/><circle cx="20" cy="254" r="1.5" opacity="0.78"/><circle cx="194" cy="11" r="0.7" opacity="0.90"/><circle cx="51" cy="227" r="1.8" opacity="0.37"/><circle cx="344" cy="284" r="1.9" opacity="0.92"/><circle cx="298" cy="138" r="0.9" opacity="0.79"/><circle cx="344" cy="131" r="0.9" opacity="0.59"/><circle cx="346" cy="184" r="1.1" opacity="0.72"/><circle cx="287" cy="111" r="1.5" opacity="0.60"/><circle cx="77" cy="103" r="1.9" opacity="0.95"/><circle cx="247" cy="288" r="1.8" opacity="0.47"/><circle cx="252" cy="45" r="1.2" opacity="0.68"/><circle cx="301" cy="312" r="1.2" opacity="0.46"/><circle cx="174" cy="55" r="1.5" opacity="0.66"/></g><circle cx="292" cy="418" r="46" fill="#ffe9ad"/><path d="M-600 600V440L0 470L60 410 104 446 168 372 232 446 282 404 340 452 390 418L1000 470V600z" fill="#6d4a7d"/><g id="castle"><g fill="#3b2a56"><path d="M150 442V398h10v-9h9v9h9v-9h9v9h9v-9h9v9h10v44z"/><path d="M142 446v-66l13-20 13 20v66zM202 446v-66l13-20 13 20v66z"/><path d="M155 360v-16l14 6-14 6M215 360v-16l14 6-14 6" stroke="#3b2a56" stroke-width="2"/></g><g fill="#ffdc6b"><rect x="151" y="392" width="7" height="11" rx="3"/><rect x="211" y="392" width="7" height="11" rx="3"/><path d="M178 442v-14a7 7 0 0 1 14 0v14z"/></g></g><path d="M-600 560L0 500Q90 436 190 446T390 486L1000 560V700H-600z" fill="#3f5f63"/><path d="M-600 560L0 590Q110 510 230 540T390 560L1000 600V844H-600z" fill="#2f5a4a"/><path d="M185 448C196 476 262 492 232 526S110 566 130 616 230 700 180 844H330C330 720 230 680 206 620S310 560 286 516 214 480 189 448z" fill="#e9cf9a"/><path d="M-600 700H0Q120 640 390 706H1000V844H-600z" fill="#1f4338"/></svg>
+    <button id="gate-back" class="night">‹ もどる</button>
+    <div id="gate-head"><p id="gate-book"></p><h2>ぼうけん</h2><span>わすれんぼう大王たちから、答えを取りもどせ</span></div>
+    <img id="gate-zunda" alt="" hidden><img id="gate-tsumugi" alt="" hidden>
+    <div id="gate-foot"><button id="gate-go" class="gold">ぼうけんに出る<span id="gate-stage"></span></button><button id="gate-map" class="night">地図を見る<b id="gate-stars"></b></button></div>
+  </div>
+  <div id="map" class="sheet" hidden>
+    <div class="bar-top"><h2>ぼうけんの地図</h2><button id="map-back" class="night">‹ もどる</button></div>
+    <div id="land"></div>
+    <button id="map-go" class="gold"></button>
+  </div>
+  <div id="trial" class="sheet" hidden>
+    <div class="bar-top"><div id="hearts" role="img"></div><span id="trial-count"></span><button id="trial-back" class="night">やめる</button></div>
+    <div id="road" aria-hidden="true"></div>
+    <div id="ask-area"><p id="ask-q"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
+    <button id="trial-next" class="gold" hidden>次へ</button>
+  </div>
+  <div id="goal" class="sheet" hidden>
+    <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
+    <div id="goal-pic"><span id="goal-boss"></span><img id="goal-who" alt="" hidden><p id="goal-name"></p></div>
+    <div class="stack"><button id="goal-go" class="gold"></button><button id="goal-map" class="night">地図へ</button></div>
+  </div>
+</section>
+
 <input type="file" id="file" accept=".zip,application/zip" hidden>
 <p id="notice" role="status" hidden></p>
 <dialog id="ask" aria-labelledby="ask-title">
@@ -394,7 +504,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -970,10 +1080,279 @@ $("paste").onclick = async () => {
   saved.repeat = from.repeat === true;
   saved.boss = from.boss === true;
   saved.beaten = size(from.beaten);
+  saved.quest = {};
+  for (const [book, stars] of Object.entries(from.quest ?? {})) {
+    if (!numbers(Number(book))) continue;
+    for (const [i, n] of Object.entries(stars ?? {})) if (/^\d{1,3}$/.test(i) && Number.isInteger(n) && n > 0 && n <= HEARTS) (saved.quest[book] ??= {})[i] = n;
+  }
   await use(books.includes(from.book) || from.book === ALL ? from.book : saved.book);
   home();
   notice(`記録を入れました（${solved(results)}）。`);
 };
+
+// ---- ぼうけん ----
+// 5問で1ステージ。3つの答えから正しいものを選んで進む。表の色や連続の数には入れない
+const STEP = 5, HEARTS = 3;
+const PLACES_Q = ["わすれもの村", "いねむりの丘", "あとまわし谷", "インクの沼", "けしゴム砂漠", "まくらの森", "とけい塔", "すみぞめの海", "黒板の峠"];
+let stages = [], picked = 0, trial = null; // trial: 今のステージ { i, hearts, done, total, open }
+const starsOf = (i) => saved.quest[saved.book]?.[i] ?? 0;
+const isOpen = (i) => i === 0 || starsOf(i - 1) > 0;
+const lastStage = (i) => i === stages.length - 1 && i > 0;
+const stageName = (i) => (lastStage(i) ? "夕やけの城" : PLACES_Q[i % PLACES_Q.length]);
+const stageBoss = (i) => (lastStage(i) ? 0 : i % BOSSES.length); // 最後の城は、わすれんぼう大王
+const goingTo = () => { const i = stages.findIndex((_, n) => !starsOf(n)); return i < 0 ? stages.length - 1 : i; };
+const starText = (n) => `<span aria-hidden="true">${"★".repeat(n)}<u>${"★".repeat(HEARTS - n)}</u></span>`;
+const whole = (p) => p.answer.map(([text]) => text).join("");
+const mix = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const pictures = {}; // 絵は1度だけ読み込む
+async function picture(img, key) {
+  const data = pictures[key] ? null : await store("readonly", (files) => files.get(key));
+  if (data) pictures[key] ??= URL.createObjectURL(new Blob([data], { type: "image/png" }));
+  img.hidden = !pictures[key];
+  if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
+}
+function view(name) { for (const id of ["gate", "map", "trial", "goal"]) $(id).hidden = id !== name; }
+
+// 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
+let opening = [];
+const finishOpening = () => { for (const a of opening) a.finish(); opening = []; };
+function sweep(steps, ms) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return steps.map(([what, frames]) => what.animate(frames.map(([at, style, easing = "linear"]) => {
+    const { transform, clipPath, ...rest } = style;
+    return { offset: at / ms, easing, ...rest, ...(still ? {} : { ...(transform && { transform }), ...(clipPath && { clipPath }) }) };
+  }), { duration: still ? 1 : ms, fill: "backwards" }));
+}
+function hole(size) {
+  const b = $("quest-open").getBoundingClientRect();
+  return `circle(${size}px at ${b.x + b.width / 2}px ${b.y + b.height / 2}px)`;
+}
+async function openQuest() {
+  stages = [];
+  const ready = problems.filter((p) => p.question !== null && whole(p));
+  for (let i = 0; i < ready.length; i += STEP) stages.push(ready.slice(i, i + STEP));
+  if (new Set(ready.map(whole)).size < 3) return notice("ぼうけんには、文章のある問題が3問いります。");
+  stop();
+  await Promise.all([picture($("gate-zunda"), "cheer-zunda-good"), picture($("gate-tsumugi"), "cheer-tsumugi-good")]).catch(() => {});
+  if (!$("quest").hidden) return;
+  gate();
+  $("quest").hidden = false;
+  $("home").inert = true;
+  const far = Math.hypot(innerWidth, innerHeight), up = "cubic-bezier(.2, 1.3, .4, 1)", end = 1150;
+  const come = (from, start, stop, easing = up) => [[0, { opacity: 0, transform: from }], [start, { opacity: 0, transform: from }, easing], [stop, { opacity: 1, transform: "none" }], [end, { opacity: 1, transform: "none" }]];
+  opening = sweep([
+    [$("quest"), [[0, { clipPath: hole(0) }, "cubic-bezier(.5, 0, .3, 1)"], [600, { clipPath: hole(far) }], [end, { clipPath: hole(far) }]]],
+    [$("gate").querySelector("svg"), [[0, { transform: "scale(1.14)" }, "ease-out"], [1000, { transform: "none" }], [end, { transform: "none" }]]],
+    [$("gate-head"), come("translateY(-40px)", 390, 790)],
+    [$("gate-zunda"), come("translateX(-130px)", 540, 940)],
+    [$("gate-tsumugi"), come("translateX(130px)", 640, 1040)],
+    [$("gate-foot"), come("translateY(60px)", 800, 1100, "ease-out")],
+    [$("gate-back"), come("none", 800, 1100)],
+  ], end);
+}
+function gate() {
+  view("gate");
+  const i = goingTo(), all = stages.reduce((n, _, k) => n + starsOf(k), 0);
+  $("gate-book").textContent = bookName();
+  $("gate-stage").textContent = `ステージ${i + 1}　${stageName(i)}`;
+  $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
+}
+function closeQuest() {
+  finishOpening();
+  stop();
+  trial = null;
+  const far = Math.hypot(innerWidth, innerHeight);
+  const [last] = sweep([[$("quest"), [[0, { clipPath: hole(far) }, "ease-in"], [380, { clipPath: hole(0) }]]]], 380);
+  last.onfinish = () => { $("quest").hidden = true; $("home").inert = false; };
+}
+$("quest-open").onclick = openQuest;
+$("gate").addEventListener("pointerdown", finishOpening, true);
+$("gate-back").onclick = closeQuest;
+$("gate-go").onclick = () => begin(goingTo());
+$("gate-map").onclick = () => map(goingTo());
+
+// 地図。下から上へ進む。幅390の絵として並べ、画面の幅に合わせて縮める
+const SPOT_X = [104, 276, 126, 288, 110];
+function map(i) {
+  view("map");
+  const gap = 112, H = stages.length * gap + 210, X = (n) => SPOT_X[n % SPOT_X.length], Y = (n) => H - 74 - n * gap;
+  const put = (what, x, y) => { what.style.left = `${x / 3.9}%`; what.style.top = `${100 * y / H}%`; };
+  const land = document.createElement("div");
+  land.style.aspectRatio = `390 / ${H}`;
+  let path = `M${X(0)} ${H + 20}L${X(0)} ${Y(0)}`, hills = "";
+  for (let n = 1; n < stages.length; n++) path += `C${X(n - 1)} ${Y(n - 1) - 56} ${X(n)} ${Y(n) + 56} ${X(n)} ${Y(n)}`;
+  path += `C${X(stages.length - 1)} ${Y(stages.length - 1) - 50} 195 170 195 128`;
+  for (let y = 150, n = 0; y < H; y += 96, n++) hills += `<path d="M0 ${y + (n % 2 ? 26 : 0)}Q${n % 2 ? 260 : 120} ${y - 34} 390 ${y + (n % 2 ? 0 : 30)}V${H}H0z" fill="${["#3f5f63", "#35604f", "#2f5a4a", "#336552"][n % 4]}"/>`;
+  land.innerHTML = `<svg class="back" viewBox="0 0 390 ${H}" aria-hidden="true"><defs><linearGradient id="dusk" x2="0" y2="1"><stop offset="0" stop-color="#4a3d7a"/><stop offset=".6" stop-color="#e07a62"/><stop offset="1" stop-color="#ffc777"/></linearGradient></defs><rect width="390" height="170" fill="url(#dusk)"/><circle cx="300" cy="104" r="34" fill="#ffe9ad"/><path d="M0 170V120L60 84 120 130 180 90 250 134 320 100 390 128V210H0z" fill="#6d4a7d"/>${hills}<use href="#castle" transform="translate(10 -314)"/><path d="${path}" fill="none" stroke="#c9ab72" stroke-width="30" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#e9cf9a" stroke-width="24" stroke-linecap="round"/></svg>`;
+  const next = goingTo();
+  stages.forEach((list, n) => {
+    const open = isOpen(n), stars = starsOf(n), left = X(n) < 195;
+    const spot = document.createElement("button");
+    spot.className = `spot ${stars ? "done" : ""}`;
+    spot.textContent = n + 1;
+    spot.disabled = !open;
+    spot.dataset.n = n;
+    spot.setAttribute("aria-label", `ステージ${n + 1} ${open ? `${stageName(n)} 星${stars}` : "まだ進めません"}`);
+    spot.onclick = () => pick(n);
+    put(spot, X(n), Y(n));
+    const name = document.createElement("p");
+    name.className = "spot-name";
+    name.innerHTML = `${open ? stageName(n) : "？？？"}<i>${label(list[0])}〜${label(list.at(-1))}</i>${stars ? `<span class="stars">${starText(stars)}</span>` : ""}`;
+    put(name, X(n), Y(n));
+    if (left) name.style.marginLeft = "42px";
+    else { name.style.left = "auto"; name.style.right = `${100 - X(n) / 3.9}%`; name.style.marginRight = "42px"; name.style.textAlign = "right"; }
+    land.append(spot, name);
+    if (n <= next + 1) { // 先のボスは、影だけ
+      const b = document.createElement("span");
+      b.className = `spot-boss ${open ? "" : "shade"}`;
+      b.innerHTML = bossPicture(stageBoss(n), stars ? "down" : "angry");
+      put(b, left ? 340 : 50, Y(n));
+      land.append(b);
+    }
+  });
+  const walker = document.createElement("img");
+  walker.id = "walker"; walker.alt = "";
+  land.append(walker);
+  picture(walker, "cheer-zunda-good").catch(() => {});
+  $("land").replaceChildren(land);
+  const pick = (n) => {
+    picked = n;
+    for (const s of land.querySelectorAll(".spot")) s.classList.toggle("on", Number(s.dataset.n) === n);
+    put(walker, X(n) + (X(n) < 195 ? -62 : 62), Y(n) + 22);
+    $("map-go").textContent = `ステージ${n + 1}へ進む`;
+  };
+  pick(i);
+  $("land").scrollTop = land.offsetHeight * Y(i) / H - $("land").offsetHeight * .6;
+}
+$("map-back").onclick = gate;
+$("map-go").onclick = () => begin(picked);
+
+// 3択
+const CUT = 46;
+const short = (full) => { // 改行はつなげて、長ければ、はじめの部分だけにする
+  const text = full.replace(/\s*\n\s*/g, " ").trim();
+  return text.length > CUT ? `${text.slice(0, CUT - 2).replace(/[、。，．・\s]+$/, "")}…` : text;
+};
+function waysFor(p) { // 長さの近い答えをまぜる。長さだけで正しい答えが分からないように
+  const right = whole(p), seen = new Set([short(right)]), others = [];
+  for (const q of mix(problems)) {
+    const text = whole(q);
+    if (q.question === null || !text || seen.has(short(text))) continue;
+    seen.add(short(text));
+    others.push(text);
+  }
+  others.sort((a, b) => Math.abs(a.length - right.length) - Math.abs(b.length - right.length));
+  return mix([right, ...mix(others.slice(0, 6)).slice(0, 2)]);
+}
+async function begin(i) {
+  finishOpening();
+  if (saved.voice !== "音なし") sound(HUSH, 1);
+  picked = i;
+  queue = mix(stages[i]); at = 0;
+  trial = { i, hearts: HEARTS, done: 0, total: queue.length, open: false };
+  view("trial");
+  $("road").innerHTML = `${queue.map((_, n) => `<i style="left:${roadX(n)}%"></i>`).join("")}<img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${bossPicture(stageBoss(i), "angry")}</span>`;
+  picture($("hero"), "cheer-zunda-good").catch(() => {});
+  forget();
+  pose();
+}
+const roadX = (n) => 9 + n * 62 / Math.max(1, (trial?.total ?? STEP) - 1);
+function hearts(lost) {
+  $("hearts").setAttribute("aria-label", `ハート ${trial.hearts}`);
+  $("hearts").innerHTML = Array.from({ length: HEARTS }, (_, n) => `<svg viewBox="0 0 24 24" class="${lost && n === trial.hearts ? "lost" : ""}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A4.800 4.800 0 0 1 12 6.700 4.800 4.800 0 0 1 21.500 8.300C21.500 12 19 15.500 12 21z" fill="${n < trial.hearts ? "#ff8272" : "none"}" stroke="${n < trial.hearts ? "#ff8272" : "#8f84bd"}" stroke-width="2"/></svg>`).join("");
+}
+function pose() {
+  const p = queue[at], right = whole(p);
+  trial.open = true;
+  hearts();
+  $("trial-count").textContent = `のこり${trial.total - trial.done}問`;
+  $("ask-q").textContent = p.question;
+  $("verdict").textContent = "";
+  $("trial-next").hidden = true;
+  $("ways").replaceChildren(...waysFor(p).map((text, n) => {
+    const b = document.createElement("button"), mark = document.createElement("b"), words = document.createElement("span");
+    mark.textContent = "アイウ"[n];
+    words.textContent = short(text);
+    b.append(mark, words);
+    b.onclick = () => choose(b, text === right);
+    if (text === right) b.dataset.right = "";
+    return b;
+  }));
+  $("ask-area").scrollTop = 0;
+  play("q").catch(() => {});
+}
+function choose(button, ok) {
+  if (!trial?.open) return;
+  trial.open = false;
+  const p = queue[at];
+  for (const b of [...$("ways").children]) {
+    b.disabled = true;
+    if ("right" in b.dataset) { // 正しい答えは、略さずに全部見せる
+      b.className = "right";
+      b.lastChild.replaceChildren(...p.answer.map(([text, ways]) => (ways.length ? Object.assign(document.createElement("mark"), { textContent: text }) : document.createTextNode(text))));
+    } else if (b === button) b.className = "wrong";
+    else b.remove();
+  }
+  $("verdict").className = ok ? "" : "no";
+  $("verdict").textContent = ok ? "せいかい！" : "ざんねん。正しい答えは…";
+  if (ok) {
+    trial.done++;
+    [...$("road").querySelectorAll("i")].slice(0, trial.done).forEach((i) => i.classList.add("done"));
+    $("hero").style.left = `${trial.done === trial.total ? 76 : roadX(trial.done)}%`;
+    $("hero").className = "hop";
+    setTimeout(() => $("hero") && ($("hero").className = ""), 520);
+    if (trial.done === trial.total) { $("road-boss").innerHTML = bossPicture(stageBoss(trial.i), "hit"); $("road-boss").className = "hit"; }
+  } else {
+    trial.hearts--;
+    hearts(true);
+    queue = [...queue, p]; // できるまで、あとでもう一度出す
+  }
+  $("trial-count").textContent = `のこり${trial.total - trial.done}問`;
+  const over = !trial.hearts || trial.done === trial.total;
+  const mine = trial;
+  play("a").catch(() => {});
+  setTimeout(() => { // 続けて押したぶんで、次へ進まないように
+    if (trial !== mine) return;
+    $("trial-next").textContent = over ? "けっかを見る" : "次へ";
+    $("trial-next").hidden = false;
+    $("ask-area").scrollTop += $("verdict").getBoundingClientRect().top - $("ask-area").getBoundingClientRect().top - 8; // 長い答えも、はじめから読めるように
+  }, 450);
+}
+$("trial-next").onclick = () => {
+  if (!trial.hearts || trial.done === trial.total) return goal();
+  at++;
+  pose();
+};
+$("trial-back").onclick = () => { stop(); const i = trial.i; trial = null; map(i); };
+
+function goal() {
+  const { i, hearts: left } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length;
+  trial = null;
+  stop();
+  view("goal");
+  if (left > before) { (saved.quest[saved.book] ??= {})[i] = left; save(); }
+  const name = BOSSES[stageBoss(i)].name;
+  $("goal-title").textContent = left ? `ステージ${i + 1} クリア！` : "ちからつきた…";
+  $("goal-stars").hidden = !left;
+  $("goal-stars").setAttribute("aria-label", `星${left}`);
+  $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
+  $("goal-text").textContent = left ? `ハートを${left}つ残して、${name}に勝ちました。` : `${name}が、答えを持っていってしまいました。`;
+  $("goal-news").textContent = opened ? `「${stageName(i + 1)}」へ進めるようになった！` : left && lastStage(i) && !before ? "ぜんぶのステージをクリアした！" : left > before && before ? "星が増えた！" : "";
+  $("goal-boss").innerHTML = bossPicture(stageBoss(i), left ? "down" : "grin");
+  $("goal-boss").className = left ? "down" : "";
+  const next = left && i + 1 < stages.length;
+  $("goal-go").textContent = next ? "次のステージへ" : "もう一度挑戦する";
+  $("goal-go").onclick = () => begin(next ? i + 1 : i);
+  $("goal-map").onclick = () => map(next ? i + 1 : i);
+  const who = Object.keys(CHEERS)[Math.floor(Math.random() * 2)];
+  $("goal-name").textContent = `VOICEVOX：${CHEERS[who].name}`;
+  picture($("goal-who"), `cheer-${who}-${left ? "happy" : "soso"}`).catch(() => {});
+  if (saved.voice === "音なし") return;
+  const bytes = Uint8Array.from(atob(CHEER_SOUNDS[`${who}-${left ? "all" : "soso"}`]), (c) => c.charCodeAt(0));
+  URL.revokeObjectURL(cheer.url);
+  sound(cheer.url = URL.createObjectURL(new Blob([bytes], { type: "audio/mp4" })), 1);
+}
 
 // ---- はじめの画面 ----
 // 1号から9号まで。まだ入っていない号は、うすく出して、押すとお知らせを出す
@@ -1003,6 +1382,7 @@ function home() {
   stop();
   screen("home");
   $("title").textContent = bookName();
+  $("quest-open").hidden = saved.book === ALL;
   bookButtons();
   const ok = problems.filter((p) => saved.results[p.number] === "ok").length;
   const ng = problems.filter((p) => saved.results[p.number] === "ng");
