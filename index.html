@@ -348,8 +348,23 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #goal-pic img { position: absolute; left: calc(50% + 40px); bottom: 0; height: 100%; max-height: 405px; transform: translateX(-50%); }
 #goal-boss { position: absolute; left: 0; bottom: 30px; width: min(124px, 34%); } #goal-boss.down { transform: rotate(-10deg); }
 #goal-name { position: absolute; left: 0; bottom: 0; font-size: .8125rem; color: #fff; }
-#goal .stack { flex: none; gap: 16px; }
-@media (max-height: 640px) { #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #road.fight { height: 112px; } #road.fight img { height: 72px; } #road.fight #road-boss { width: 56px; bottom: 10px; } #road-say { font-size: 1.125rem; } #ways.scramble button { min-height: 52px; } #ask-q { font-size: 1.0625rem; line-height: 1.6; } #made { font-size: 1.0625rem; line-height: 1.7; margin-top: 10px; padding: 8px 12px; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
+#goal .stack { flex: none; gap: 14px; }
+#goal-more { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
+#goal-more .night { min-height: 56px; padding: 0 4px; font-size: min(1rem, 4.1vw); }
+#goal-more [hidden], #goal-more:not(:has(button:not([hidden]))) { display: none; }
+#goal-links { display: flex; justify-content: center; gap: 24px; }
+#goal-links button { min-height: 44px; padding: 0 8px; background: none; color: #fff; font-size: .9375rem; text-decoration: underline; text-underline-offset: 5px; }
+#look { background: linear-gradient(#1d1b46, #3a3168 60%, #4a3a6e); }
+#look h2 { font: 400 min(1.75rem, 7.4vw)/1.4 var(--hand); }
+#look-note { margin-top: 6px; color: #cfc6ee; font-size: .9375rem; }
+#look-list { flex: 1; min-height: 0; overflow-y: auto; margin: 14px 0; display: grid; gap: 12px; align-content: start; }
+#look-list article { padding: 13px 16px; border-radius: 14px; background: rgb(255 255 255 / .07); overflow-wrap: anywhere; }
+#look-list small { color: #cfc6ee; font-size: .875rem; }
+#look-list p { white-space: pre-line; font: 400 1.125rem/1.65 var(--hand); }
+#look-list p + p { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 1.0625rem; line-height: 1.75; }
+#look-list em { font-style: normal; color: #ff9b86; }
+#look-again { flex: none; }
+@media (max-height: 640px) { #goal h2 { margin-top: 0; } #goal-pic { min-height: 90px; margin: 8px 0; } #goal .stack { gap: 10px; } #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #road.fight { height: 112px; } #road.fight img { height: 72px; } #road.fight #road-boss { width: 56px; bottom: 10px; } #road-say { font-size: 1.125rem; } #ways.scramble button { min-height: 52px; } #ask-q { font-size: 1.0625rem; line-height: 1.6; } #made { font-size: 1.0625rem; line-height: 1.7; margin-top: 10px; padding: 8px 12px; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
 @media (prefers-reduced-motion: reduce) { #walker, #road img { transition: none; } #road img.hop, #road-boss.hit, #hearts .lost, #goal-stars span { animation: none; } }
 </style>
 </head>
@@ -490,7 +505,14 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="goal" class="sheet" hidden>
     <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
     <div id="goal-pic"><span id="goal-boss"></span><img id="goal-who" alt="" hidden><p id="goal-name"></p></div>
-    <div class="stack"><button id="goal-go" class="gold"></button><button id="goal-map" class="night">地図へ</button></div>
+    <div class="stack"><button id="goal-go" class="gold"></button><div id="goal-more"><button id="goal-look" class="night">まちがえた所を見る</button><button id="goal-again" class="night">もう一度挑戦する</button></div>
+      <div id="goal-links"><button id="goal-map">地図へ</button><button id="goal-gate">スタート画面へ</button></div></div>
+  </div>
+  <div id="look" class="sheet" hidden>
+    <div class="bar-top"><h2>まちがえた所</h2><button id="look-back" class="night">‹ もどる</button></div>
+    <p id="look-note">まちがえた所を、赤くしています。</p>
+    <div id="look-list"></div>
+    <button id="look-again" class="gold">もう一度挑戦する</button>
   </div>
 </section>
 
@@ -1128,7 +1150,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal"]) $(id).hidden = id !== name; }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look"]) $(id).hidden = id !== name; }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1281,7 +1303,7 @@ async function begin(i) {
   if (saved.voice !== "音なし") sound(HUSH, 1);
   picked = i;
   queue = mix(stages[i]); at = 0;
-  trial = { i, hearts: HEARTS, done: 0, total: queue.length, open: false, last: bossProblem(queue) };
+  trial = { i, hearts: HEARTS, done: 0, total: queue.length, open: false, last: bossProblem(queue), wrong: new Map() };
   view("trial");
   $("road").className = $("ways").className = $("ask-area").style.visibility = "";
   $("road").innerHTML = `${queue.map((_, n) => `<i style="left:${roadX(n)}%"></i>`).join("")}<img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${bossPicture(stageBoss(i), "angry")}</span>`;
@@ -1327,8 +1349,14 @@ function askNext() {
   }));
   $("ask-area").scrollTop = $("ask-area").scrollHeight; // 長い答えでも、選ぶ所が見えるように
 }
+function miss() { // あとで見直せるように、まちがえた所を覚えておく
+  const p = queue[at];
+  if (!trial.wrong.has(p)) trial.wrong.set(p, new Set());
+  trial.wrong.get(p).add(trial.n);
+}
 function choose(button, ok) {
   if (!trial?.open) return;
+  if (!ok) miss();
   trial.open = false;
   const mine = trial;
   for (const b of $("ways").children) {
@@ -1422,6 +1450,7 @@ function strike(button) {
   const mine = trial, ok = button.textContent === plain(trial.parts[trial.n]); // 同じ言葉が2つあれば、どちらでもよい
   $("verdict").className = ok ? "" : "no";
   $("verdict").textContent = ok ? "" : "まだ早い！";
+  if (!ok) miss();
   if (ok) {
     trial.n++;
     trial.missed = false;
@@ -1479,7 +1508,7 @@ $("trial-next").onclick = () => {
 $("trial-back").onclick = () => { stop(); const i = trial.i; trial = null; map(i); };
 
 function goal() {
-  const { i, hearts: left } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length;
+  const { i, hearts: left, wrong } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length;
   trial = null;
   stop();
   view("goal");
@@ -1497,6 +1526,10 @@ function goal() {
   $("goal-go").textContent = next ? "次のステージへ" : "もう一度挑戦する";
   $("goal-go").onclick = () => begin(next ? i + 1 : i);
   $("goal-map").onclick = () => map(next ? i + 1 : i);
+  $("goal-look").hidden = !wrong.size;
+  $("goal-look").onclick = () => look(wrong);
+  $("goal-again").hidden = !next || left === HEARTS; // 次のステージがないときは、上のボタンが「もう一度」になる
+  $("goal-again").onclick = $("look-again").onclick = () => begin(i);
   const who = Object.keys(CHEERS)[Math.floor(Math.random() * 2)];
   $("goal-name").textContent = `VOICEVOX：${CHEERS[who].name}`;
   picture($("goal-who"), `cheer-${who}-${left ? "happy" : "soso"}`).catch(() => {});
@@ -1505,6 +1538,22 @@ function goal() {
   URL.revokeObjectURL(cheer.url);
   sound(cheer.url = URL.createObjectURL(new Blob([bytes], { type: "audio/mp4" })), 1);
 }
+
+function look(wrong) { // まちがえた問題と、正しい答え。まちがえた所だけ赤くする
+  stop();
+  view("look");
+  $("look-list").replaceChildren(...[...wrong].map(([p, places]) => {
+    const card = document.createElement("article"), number = document.createElement("small"), q = document.createElement("p"), a = document.createElement("p");
+    number.textContent = label(p);
+    q.textContent = p.question;
+    a.append(...pieces(whole(p)).map((text, n) => (places.has(n) ? Object.assign(document.createElement("em"), { textContent: text }) : text)));
+    card.append(number, q, a);
+    return card;
+  }));
+  $("look-list").scrollTop = 0;
+}
+$("look-back").onclick = () => view("goal");
+$("goal-gate").onclick = () => { stop(); gate(); };
 
 // ---- はじめの画面 ----
 // 1号から9号まで。まだ入っていない号は、うすく出して、押すとお知らせを出す
