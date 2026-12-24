@@ -522,7 +522,7 @@ async function use(book) {
   const found = await store("readonly", (files) => (book === ALL ? books : [book]).map((b) => files.get(bookKey(b))));
   problems = found.flatMap((f) => f.problems);
   voices = [...new Set(found.flatMap((f) => f.voices))];
-  if (saved.voice !== "音なし" && !voices.includes(saved.voice)) saved.voice = voices[0] ?? "音なし";
+  if (saved.voice !== "音なし" && !listed().includes(saved.voice)) saved.voice = voices[0] ?? "音なし";
   saved.book = book;
   for (const key of PLACES) {
     const spot = saved.places[book];
@@ -531,10 +531,13 @@ async function use(book) {
   save();
 }
 // 問題と答えの音声を、選んだ声で取り出す。{ "006-01_q": 中身, … }
+// 「交代」は、問題と答えを別の声で読む。両方の声が入っているときだけ選べる
+const MIX = "交代", MIX_Q = "ずんだもん", MIX_A = "つむぎ";
+const listed = () => voices.flatMap((v) => (v === MIX_A && voices.includes(MIX_Q) ? [v, MIX] : [v]));
 async function sounds(list, voice = saved.voice) {
   if (voice === "音なし") return {};
   const names = list.flatMap((p) => [`${p.number}_q`, `${p.number}_a`]);
-  const found = await store("readonly", (files) => names.map((n) => files.get(soundKey(bookOf(n), voice, n))));
+  const found = await store("readonly", (files) => names.map((n) => files.get(soundKey(bookOf(n), voice !== MIX ? voice : n.endsWith("_q") ? MIX_Q : MIX_A, n))));
   return Object.fromEntries(names.map((n, i) => [n, found[i]]).filter(([, data]) => data));
 }
 let noticeTimer;
@@ -865,7 +868,7 @@ $("paste").onclick = async () => {
   if ([...LIMITS, ...saved.limits].includes(from.limit)) saved.limit = from.limit;
   if (SPEEDS.includes(from.speed)) saved.speed = from.speed;
   if (GAPS.includes(from.gap)) saved.gap = from.gap;
-  if (voices.includes(from.voice) || from.voice === "音なし") saved.voice = from.voice;
+  if (listed().includes(from.voice) || from.voice === "音なし") saved.voice = from.voice;
   saved.listen = from.listen === true;
   saved.repeat = from.repeat === true;
   await use(books.includes(from.book) || from.book === ALL ? from.book : saved.book);
@@ -929,7 +932,7 @@ function home() {
   $("gap-field").hidden = $("repeat-field").hidden = !saved.listen;
   choices("repeats", [false, true], "repeat", (v) => (v ? "オン" : "オフ"));
   choices("gaps", GAPS, "gap", (v) => `${v}秒`);
-  choices("voices", [...voices, "音なし"], "voice", (v) => v);
+  choices("voices", [...listed(), "音なし"], "voice", (v) => v);
   choices("speeds", SPEEDS, "speed", (v) => `${v}倍`);
 }
 // 何問解くか。自分で足した数も、小さい順に並べる
