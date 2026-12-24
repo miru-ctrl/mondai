@@ -977,9 +977,11 @@ $("remove").onclick = () => {
   limits();
 };
 // 閉じている行の右に、今選んでいるものを出す
+const FULL_NAMES = { つむぎ: CHEERS.tsumugi.name }; // 選ぶ欄は狭いので短く、選んだあとは正しい名前で出す
 function showNow(id) {
   const now = $(`${id}-now`);
-  if (now) now.textContent = $(id).querySelector('[aria-pressed="true"]')?.textContent ?? "";
+  const text = $(id).querySelector('[aria-pressed="true"]')?.textContent ?? "";
+  if (now) now.textContent = FULL_NAMES[text] ?? text;
 }
 function choices(id, values, key, text, after) {
   $(id).replaceChildren(...values.map((v) => {
