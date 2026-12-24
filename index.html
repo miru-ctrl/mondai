@@ -132,6 +132,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--dust); font-variant-numeric: tabular-nums; }
 .top svg { display: block; }
 .top button { min-height: 44px; padding: 0 18px; border-radius: 10px; color: var(--chalk); font-size: 1rem; box-shadow: inset 0 0 0 1.5px var(--dust); }
+#redo { margin-left: auto; margin-right: 12px; }
 .paper { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .paper > div { margin: auto 0; padding: 16px 0; }
 #question { font: 400 clamp(1.5rem, 6.4vw, 2.125rem)/1.75 var(--hand); white-space: pre-line; transition: font-size .25s, color .25s; }
@@ -276,6 +277,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 <main id="study" class="screen" hidden>
   <div class="top">
     <span id="place"></span>
+    <button id="redo" aria-label="同じ問題をもう一度" hidden>もう一度</button>
     <button id="close" aria-label="ホームに戻る">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>
     </button>
@@ -990,7 +992,7 @@ function question() {
   $("place").textContent = `${label(p)}　${at + 1}/${queue.length}`;
   $("question").textContent = p.question ?? "（文章はまだありません）";
   $("question").classList.toggle("none", p.question === null);
-  $("answer").hidden = $("judge").hidden = $("pass").hidden = $("check").hidden = true;
+  $("answer").hidden = $("judge").hidden = $("pass").hidden = $("redo").hidden = $("check").hidden = true;
   $("speak").value = "";
   $("speak").hidden = $("show").hidden = listening;
   $("wait").hidden = $("peek").hidden = !listening;
@@ -1026,7 +1028,7 @@ function reveal() {
     return m;
   }));
   $("answer").hidden = !p.answer.length;
-  $("judge").hidden = false;
+  $("judge").hidden = $("redo").hidden = false;
   $("pass").hidden = listening; // 聞き流すときは「次の問題」がある
   revealed = performance.now();
   $("show").hidden = true;
@@ -1043,6 +1045,10 @@ $("pass").onclick = () => {
   if (busy) return;
   stop();
   next();
+};
+$("redo").onclick = () => {
+  if (busy) return;
+  if (listening) move(0); else question();
 };
 let revealed = 0;
 function judge(ok) {
