@@ -348,6 +348,32 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #room-list svg { display: block; width: 100%; height: 84px; margin-bottom: 7px; background: linear-gradient(#5a4a8c, #d98a72); }
 #room-list button:disabled svg { background: rgb(20 16 50 / .45); }
 @media (prefers-reduced-motion: reduce) { .reader.hop img, .grow, .come-sky, .come-hill, .come-road, .flap, .spin, .flick, #chest-got { animation: none; } }
+/* ボスのいたずら */
+.scramble button { position: relative; }
+.forgot { display: inline-block; margin: 2px 8px 2px 0; padding: 0 14px; border-radius: 9px; background: rgb(255 255 255 / .13); color: #cbbff0; letter-spacing: .2em; animation: forgot .5s backwards; }
+@keyframes forgot { 0% { opacity: 0; transform: rotateX(90deg) scale(1.1); } 60% { transform: rotateX(-14deg); } }
+.futon { position: absolute; inset: -1px; border-radius: inherit; display: grid; place-items: center; padding-top: 8px; font: 400 1.375rem/1 var(--hand); color: #fff; background: linear-gradient(#f1edff 11px, transparent 11px), radial-gradient(circle at 9px 9px, #a9a3e2 4px, transparent 4.5px) 0 11px / 26px 26px, #8d86cf; animation: futon .45s cubic-bezier(.3, 1.35, .5, 1) backwards; }
+@keyframes futon { 0% { opacity: 0; transform: translateY(-46px) rotate(-6deg); } }
+.futon.off { transition: transform .32s ease-in, opacity .32s ease-in; transform: translateY(44px) rotate(8deg); opacity: 0; animation: none; }
+.ink { position: absolute; inset: -1px; border-radius: inherit; overflow: hidden; pointer-events: none; animation: ink .3s cubic-bezier(.2, 1.6, .5, 1) backwards, dry 1.4s forwards; }
+.ink svg { position: absolute; left: var(--x); top: -10%; width: 54%; height: 120%; }
+@keyframes ink { 0% { opacity: 0; transform: scale(.25); } }
+@keyframes dry { to { opacity: 0; } }
+#cutin { position: absolute; inset: 0; pointer-events: none; z-index: 5; display: grid; align-items: center; background: rgb(12 8 34 / .62); overflow: hidden; animation: cut-bg 1.45s both; }
+@keyframes cut-bg { 0%, 100% { opacity: 0; } 10%, 88% { opacity: 1; } }
+#cutin div { display: flex; align-items: center; justify-content: center; gap: 14px; height: 190px; margin: 0 -24px; padding: 0 30px; background: linear-gradient(90deg, #5a2f86, #b0446f); border: solid var(--yellow); border-width: 4px 0; transform: rotate(-4deg); animation: cut-band 1.45s both; }
+@keyframes cut-band { 0% { transform: translateX(-110%) rotate(-4deg); } 16%, 84% { transform: rotate(-4deg); } 100% { transform: translateX(110%) rotate(-4deg); } }
+#cutin span { flex: none; width: 136px; animation: cut-boss .24s .22s ease-in-out 4 alternate; }
+#cutin svg { display: block; width: 100%; }
+@keyframes cut-boss { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-8px); } }
+#cutin p { font: 400 min(2.125rem, 8.6vw)/1.25 var(--hand); color: var(--yellow); white-space: nowrap; }
+#cutin b { display: block; margin-top: 6px; font: 400 min(1.25rem, 5vw)/1.3 var(--hand); color: #fff; }
+.throw svg { animation: throw .5s ease-out; }
+@keyframes throw { 30% { transform: translateX(10px) rotate(9deg); } 60% { transform: translateX(-16px) rotate(-9deg) scale(1.1); } }
+.shot { position: fixed; z-index: 4; font: 400 2.25rem/1 var(--hand); color: var(--yellow); pointer-events: none; text-shadow: 0 2px 8px rgb(0 0 0 / .5); }
+.shot.k1 { color: #d6d0ff; } .shot.k3 { color: #12102b; text-shadow: 0 0 2px #8f88c9; }
+#verdict.tip { color: #ffe9ae; font-size: min(1.0625rem, 4.6vw); }
+@media (prefers-reduced-motion: reduce) { #cutin, #cutin div, #cutin span, .throw svg, .forgot, .futon { animation: none; } }
 /* 地図 */
 #map { background: linear-gradient(#1d1b46, #4a3d7a); }
 #map h2 { font: 400 1.5rem/1.3 var(--hand); }
@@ -379,7 +405,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 @keyframes walk { 25%, 75% { margin-bottom: 9px; } 50% { margin-bottom: 0; } }
 #road-boss { position: absolute; z-index: 2; right: 10px; bottom: 18px; width: 64px; }
 #road-boss.hit { animation: hit .5s ease-out; }
-#ask-area { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 18px 0 4px; }
+#ask-area { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; padding: 18px 0 4px; }
 #ask-q { white-space: pre-line; font: 400 1.1875rem/1.65 var(--hand); overflow-wrap: anywhere; }
 #made { white-space: pre-line; margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: rgb(255 255 255 / .07); font: 400 1.1875rem/1.85 var(--hand); overflow-wrap: anywhere; }
 #made em { font-style: normal; color: var(--yellow); }
@@ -1245,7 +1271,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; $("cutin")?.remove(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1588,9 +1614,88 @@ function fight() {
     play("q").catch(() => {});
   }, 1300);
 }
+// ---- ボスのいたずら: 4つ以上に区切れる答えで、2つ目を当てたあとに1回だけ。いたずらではハートは減らない ----
+const PRANKS = [
+  { name: "わすれんぼうビーム", throw: "？", tip: "前の部分を思い出して、続きを選ぼう", aims: () => [...$("made").childNodes].slice(0, trial.n).map((node) => (node.nodeType === 1 ? node : $("made"))), play() { // 大王: できたところまでの答えが「？？？」になる。次を正しく選ぶと戻る
+    [...$("made").childNodes].slice(0, trial.n).forEach((old, k) => {
+      const box = document.createElement("span");
+      box.className = "forgot";
+      box.textContent = "？？？";
+      box.style.animationDelay = `${k * .16}s`;
+      old.replaceWith(box);
+    });
+  } },
+  { name: "おやすみぶとん", throw: "Z", tip: "ふとんを押すと、起きるよ", aims: (cards) => cards.slice(0, 2), play(cards) { // 男爵: 札が2枚、ふとんで眠る。押すと起きる
+    cards.slice(0, 2).forEach((card, k) => {
+      const bed = document.createElement("i");
+      bed.className = "futon";
+      bed.textContent = "Zzz…";
+      bed.style.animationDelay = `${k * .22}s`;
+      card.append(bed);
+    });
+  } },
+  { name: "いれかえタイム", throw: "↻", tip: "札の場所が変わったよ", aims: (cards) => cards, play(cards) { // 伯爵: 札の場所が入れかわる
+    const all = [...$("ways").children], from = new Map(cards.map((b) => [b, b.getBoundingClientRect()])), spots = cards.map((b) => all.indexOf(b));
+    cards.forEach((_, k) => { all[spots[k]] = cards[(k + 1) % cards.length]; });
+    $("ways").append(...all);
+    cards.forEach((b, k) => {
+      const a = from.get(b), z = b.getBoundingClientRect(), x = a.x - z.x, y = a.y - z.y, tilt = k % 2 ? -5 : 5;
+      b.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x}px, ${y - 10}px) rotate(${tilt}deg)`, offset: .22 }, { transform: `translate(0, -10px) rotate(${tilt}deg)`, offset: .82 }, { transform: "none" }], { duration: 1150, easing: "ease-in-out" });
+    });
+  } },
+  { name: "インクばらまき", throw: "●", tip: "インクは、少し待つと消えるよ", aims: (cards) => cards, play(cards) { // インク: 字がかくれる。しばらくすると消える
+    cards.forEach((card, k) => {
+      const ink = document.createElement("i");
+      ink.className = "ink";
+      ink.style.setProperty("--x", `${[30, 52, 40, 22][k % 4]}%`);
+      ink.style.animationDelay = `${k * .13}s, ${4 + k * .13}s`;
+      ink.innerHTML = '<svg viewBox="-14 -6 146 72" preserveAspectRatio="none" aria-hidden="true"><path d="M22 14Q30-2 52 6T92 4Q116 10 108 28T104 50Q84 62 64 52T24 54Q0 46 10 32T22 14z" fill="#12102b"/><circle cx="-7" cy="16" r="5" fill="#12102b"/><circle cx="125" cy="42" r="6" fill="#12102b"/><circle cx="118" cy="2" r="3.500" fill="#12102b"/><path d="M34 14Q42 8 54 11" stroke="#5b558f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+      card.append(ink);
+      setTimeout(() => ink.remove(), 5600);
+    });
+  } },
+];
+function wake(bed) {
+  bed.className = "futon off";
+  setTimeout(() => bed.remove(), 340);
+}
+function prank() { // 合図 → ボスから飛んでいく → いたずら → どうすればいいかのひとこと
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, mine = trial, trick = PRANKS[trial.kind], cards = mix([...$("ways").children].filter((b) => !b.disabled));
+  const then = (ms, work) => setTimeout(() => { if (trial === mine) work(); }, ms);
+  trial.open = false;
+  trial.pranked = true;
+  const cut = document.createElement("div");
+  cut.id = "cutin";
+  cut.innerHTML = `<div><span>${bossPicture(trial.kind, "grin")}</span><p>いたずら！<b>${trick.name}</b></p></div>`;
+  $("trial").append(cut);
+  setTimeout(() => cut.remove(), 1450);
+  then(1450, () => {
+    bossScene("grin", trick.name);
+    $("road-boss").className = "throw";
+    const a = $("road-boss").getBoundingClientRect(), x = a.x + a.width / 2, y = a.y + a.height / 2;
+    if (!still) trick.aims(cards).forEach((aim, k) => {
+      const z = aim.getBoundingClientRect(), shot = document.createElement("i");
+      shot.className = `shot k${trial.kind}`;
+      shot.textContent = trick.throw;
+      shot.style.left = `${x}px`;
+      shot.style.top = `${y}px`;
+      $("trial").append(shot);
+      const dx = z.x + z.width / 2 - x, dy = z.y + z.height / 2 - y;
+      shot.animate([{ transform: "translate(-50%, -50%) scale(.3)" }, { transform: `translate(calc(-50% + ${dx * .45}px), calc(-50% + ${dy * .3 - 40}px)) scale(1.5) rotate(-160deg)`, offset: .45 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(-360deg)` }], { duration: 620, delay: k * 90, easing: "ease-in", fill: "both" }).onfinish = () => shot.remove();
+    });
+  });
+  then(2080, () => trick.play(cards));
+  then(2750, () => {
+    $("verdict").className = "tip";
+    $("verdict").textContent = trick.tip;
+  });
+  then(3100, () => { trial.open = true; });
+}
 function strike(button) {
   if (!trial?.open || button.disabled) return;
-  const mine = trial, ok = button.textContent === plain(trial.parts[trial.n]); // 同じ言葉が2つあれば、どちらでもよい
+  const bed = button.querySelector(".futon:not(.off)");
+  if (bed) return wake(bed); // 眠っている札は、起こすだけ
+  const mine = trial, ok = button.firstChild.textContent === plain(trial.parts[trial.n]); // 同じ言葉が2つあれば、どちらでもよい
   $("verdict").className = ok ? "" : "no";
   $("verdict").textContent = ok ? "" : "まだ早い！";
   if (!ok) miss();
@@ -1605,6 +1710,10 @@ function strike(button) {
     area.scrollTop = area.scrollHeight;
     $("trial-count").textContent = left ? `あと${left}つ` : "";
     bossScene("hit", left ? "バシッ！" : "とどめの一撃！");
+    if (trial.n === 2 && left > 1 && !trial.pranked) {
+      trial.open = false;
+      return void setTimeout(() => trial === mine && prank(), 650);
+    }
     if (left) return void setTimeout(() => trial === mine && trial.open && trial.n === mine.parts.length - left && bossScene("angry"), 650);
   } else {
     if (!trial.missed) { // 同じ所で何度まちがえても、減るハートは1つ
