@@ -1045,6 +1045,10 @@ for (const [id, yes] of [["ask-yes", true], ["ask-no", false]]) {
 }
 $("ask").oncancel = () => answered(false);
 const solved = (results) => `解いた問題 ${Object.keys(results).length}問`;
+document.querySelector(".fold").addEventListener("toggle", (e) => { // 「その他」を開いたら、いちばん下のボタンまで見せる
+  if (!e.target.open) return;
+  $("home").scrollTo({ top: $("home").scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+});
 $("copy").onclick = async () => {
   if (!await ask("記録をコピーしますか？", `いまの記録: ${solved(saved.results)}\n前にコピーしたものは、これに変わります。`, "コピーする")) return;
   try {
