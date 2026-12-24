@@ -335,7 +335,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #chest-hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 100px); font: 400 1.1875rem/1.4 var(--hand); }
 #chest-stack { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); width: min(100% - 48px, 440px); margin-left: calc(min(100% - 48px, 440px) / -2); display: grid; gap: 16px; }
 #room { background: linear-gradient(#1d1b46, #4a3d7a); }
-#room-bar { display: flex; align-items: center; gap: 16px; } #room-bar h2 { font: 400 1.625rem/1.3 var(--hand); }
+#room-bar h2 { font: 400 1.625rem/1.3 var(--hand); }
 #room-all { margin-top: 14px; color: var(--yellow); font: 400 1.25rem/1.4 var(--hand); }
 #room-next { color: #dcd3f7; font-size: .9375rem; }
 #room-open { flex: none; margin-top: 14px; } #room-open[hidden] { display: none; }
@@ -400,11 +400,11 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 @keyframes party-still { 0%, 100% { opacity: 0; transform: rotate(4deg); } 10%, 88% { opacity: 1; transform: rotate(4deg); } }
 /* 文字パネル */
 #ways.tiles { grid-template-columns: repeat(5, 1fr); gap: 9px; }
-#ways.tiles button { min-height: 0; height: clamp(46px, 15vw, 66px); padding: 0; justify-content: center; font: 400 1.75rem/1 var(--hand); color: #fff; }
+#ways.tiles button { min-height: 0; height: clamp(44px, 13.5vw, 58px); padding: 0; justify-content: center; font: 400 1.625rem/1 var(--hand); color: #fff; }
 #ways.tiles .used { opacity: .16; } #ways.tiles .wrong { color: #fff; box-shadow: inset 0 0 0 3px var(--red); animation: tile-no .42s; }
 #ways.tiles .hint { box-shadow: inset 0 0 0 3px var(--yellow); background: rgb(255 220 107 / .22); }
 @keyframes tile-no { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
-.box { display: inline-grid; place-items: center; width: 1.5em; height: 1.62em; margin: 2px; border-radius: 7px; background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1.5px rgb(255 220 107 / .5); color: var(--yellow); vertical-align: middle; line-height: 1; }
+.box { display: inline-grid; place-items: center; width: 1.4em; height: 1.55em; margin: 2px 1px; border-radius: 7px; background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1.5px rgb(255 220 107 / .5); color: var(--yellow); vertical-align: middle; line-height: 1; }
 .box.now { box-shadow: inset 0 0 0 2.5px var(--yellow); animation: box-now .8s ease-in-out infinite alternate; }
 @keyframes box-now { to { background: rgb(255 220 107 / .3); } }
 .box.in { box-shadow: none; background: rgb(255 220 107 / .2); } .box.new { animation: box-in .3s cubic-bezier(.3, 1.7, .4, 1); }
@@ -660,7 +660,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="chest-stack"><button id="chest-wear" class="gold"></button><button id="chest-later" class="night">あとで飾る</button></div>
   </div>
   <div id="room" class="sheet" hidden>
-    <div id="room-bar"><button id="room-back" class="night">‹ もどる</button><h2>飾り</h2></div>
+    <div id="room-bar" class="bar-top"><h2>飾り</h2><button id="room-back" class="night">‹ もどる</button></div>
     <p id="room-all"></p><p id="room-next"></p>
     <button id="room-open" class="gold" hidden></button>
     <div id="room-list"></div>
@@ -1016,6 +1016,7 @@ function forget(keep = []) {
     delete clips[number];
   }
 }
+const QUEST_SPEED = 1.2; // ぼうけんの読み上げは、いつもこの速さ。聞き流すモードの「速さ」とは別
 async function play(part) {
   stop();
   const mine = turn, p = queue[at];
@@ -1023,7 +1024,7 @@ async function play(part) {
   if (mine !== turn) return;
   const source = clips[p.number]?.[part];
   $("sound").style.visibility = source ? "" : "hidden";
-  if (source) sound(source, saved.speed);
+  if (source) sound(source, trial ? QUEST_SPEED : saved.speed);
   const near = [p, queue[at + 1]];
   forget(near);
   ready(near).catch(() => {});
@@ -1594,7 +1595,7 @@ function hearts(lost) {
 function pose() {
   const p = queue[at];
   trial.parts = pieces(whole(p));
-  trial.holes = holesFor(p, trial.parts);
+  trial.holes = holesFor(trial.parts);
   trial.hole = 0;
   trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
   trial.missed = false;
@@ -1611,39 +1612,42 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
   $("made").replaceChildren(...parts.slice(0, n).map(part), ...(n < parts.length ? [document.createElement("u")] : []));
 }
 // 文字パネル: 答えの大事な言葉を穴あきにして、1文字ずつ組み立てる。ちがう字は入らないので、まちがった言葉は画面に出ない
-const HOLES = 3, TILES = 10;
-const wordsIn = (text) => [...text.matchAll(/[一-龥々]{2,}|[ァ-ヴー]{3,}/g)].map((m) => ({ word: m[0], at: m.index }));
-function holesFor(p, parts) { // 穴は3つまで。なるべく、べつべつの部分から、まだ見えていない言葉を選ぶ
-  const text = parts.join(""), ends = [];
-  for (const part of parts) ends.push((ends.at(-1) ?? 0) + part.length);
-  const all = wordsIn(text).filter(({ word }) => word.length <= TILES - 2).map((w) => ({ ...w, part: ends.findIndex((end) => w.at < end) }));
-  const seen = ({ word, at, part }) => `${p.question ?? ""}|${text.slice(0, at)}|${text.slice(at + word.length, ends[part])}`.includes(word); // ほかの所に見えていると、答えが分かってしまう
+// 漢字と、カタカナの言葉は全部穴にする。見えているのは、ほとんどひらがなだけ
+const RUN = 10, TILES = 15; // 続けて打つのは10文字くらいまで
+const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].map((m) => ({ word: m[0], at: m.index }));
+function holesFor(parts) { // 部分ごとに、穴の字をまとめる。spots は、それぞれの字の場所
   const holes = [];
-  const take = (list) => { for (const w of mix(list)) if (holes.length < HOLES && !holes.includes(w) && !holes.some((h) => h.word === w.word || h.part === w.part)) holes.push(w); };
-  take(all.filter((w) => !seen(w)));
-  take(all);
-  for (const w of mix(all)) if (holes.length < HOLES && !holes.some((h) => h.word === w.word)) holes.push(w); // 部分が少ない答えは、同じ部分からも選ぶ
-  return holes.sort((a, b) => a.at - b.at).map((w) => ({ ...w, end: ends[w.part] }));
+  let start = 0;
+  parts.forEach((text, part) => {
+    let now = null;
+    for (const { word, at } of wordsIn(text)) {
+      if (!now || now.word.length + word.length > RUN) holes.push(now = { word: "", spots: [], part, end: start + text.length });
+      now.word += word;
+      now.spots.push(...[...word].map((_, k) => start + at + k));
+    }
+    start += text.length;
+  });
+  return holes;
 }
 function tilesFor(word) {
-  const kana = /[ァ-ヴー]/.test(word[0]), others = new Set();
-  for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) if (/[ァ-ヴー]/.test(w.word[0]) === kana) for (const c of w.word) if (!word.includes(c)) others.add(c);
-  return mix([...word, ...mix([...others]).slice(0, TILES - word.length)]);
+  const kana = /[ァ-ヴー]/, wanted = new Set([...word].map((c) => kana.test(c))), others = new Set();
+  for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (!word.includes(c) && wanted.has(kana.test(c))) others.add(c);
+  return mix([...word, ...mix([...others]).slice(0, Math.max(3, TILES - word.length))]);
 }
 function drawHoles(done) {
   const { parts, holes, hole, letters } = trial, text = parts.join(""), end = holes[hole].end, made = [];
   let from = 0;
-  holes.forEach(({ word, at }, n) => {
-    if (n < hole || at >= end) return;
-    made.push(text.slice(from, at));
-    [...word].forEach((c, k) => {
+  holes.forEach(({ word, spots }, n) => {
+    if (n < hole || spots[0] >= end) return;
+    spots.forEach((at, k) => {
       const box = document.createElement("span"), now = n === hole;
+      if (at > from) made.push(text.slice(from, at));
       box.className = `box ${!now ? "" : done ? "fin" : k < letters ? (k === letters - 1 ? "in new" : "in") : k === letters ? "now" : ""}`;
-      if (done && now) box.style.animationDelay = `${k * .06}s`;
-      if (now && k < letters) box.textContent = c;
+      if (done && now) box.style.animationDelay = `${k * .04}s`;
+      if (now && k < letters) box.textContent = word[k];
       made.push(box);
+      from = at + 1;
     });
-    from = at + word.length;
   });
   $("made").replaceChildren(...made, text.slice(from, end));
 }
@@ -1715,7 +1719,7 @@ function pressTile(button) {
     trial.hole++;
     if (trial.hole < trial.holes.length) askWord();
     else complete();
-  }, 1000);
+  }, 850);
 }
 function askNext() {
   const { parts, n } = trial, right = plain(parts[n]);
