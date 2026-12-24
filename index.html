@@ -315,16 +315,17 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #road-boss { position: absolute; z-index: 2; right: 10px; bottom: 18px; width: 64px; }
 #road-boss.hit { animation: hit .5s ease-out; }
 #ask-area { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 18px 0 4px; }
-#ask-q { white-space: pre-line; font: 400 1.3125rem/1.7 var(--hand); overflow-wrap: anywhere; }
-#verdict { margin-top: 14px; font: 400 1.5rem/1.4 var(--hand); color: var(--yellow); } #verdict.no { color: var(--red); }
+#ask-q { white-space: pre-line; font: 400 1.1875rem/1.65 var(--hand); overflow-wrap: anywhere; }
+#made { white-space: pre-line; margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: rgb(255 255 255 / .07); font: 400 1.1875rem/1.85 var(--hand); overflow-wrap: anywhere; }
+#made em { font-style: normal; color: var(--yellow); }
+#made u { display: inline-block; width: 5.5em; height: 1.3em; margin: 0 4px; vertical-align: -.25em; border-radius: 6px; text-decoration: none; background: rgb(255 220 107 / .12); box-shadow: inset 0 0 0 1.5px var(--yellow); }
+#verdict { min-height: 1.4em; margin-top: 10px; font: 400 1.5rem/1.4 var(--hand); color: var(--yellow); } #verdict.no { color: var(--red); }
 #ways { display: grid; gap: 12px; margin-top: auto; padding-top: 18px; }
 #ways button { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 11px 14px; border-radius: 14px; background: rgb(20 16 50 / .5); box-shadow: inset 0 0 0 1.5px #8f84bd; text-align: left; font-size: .9688rem; line-height: 1.6; overflow-wrap: anywhere; }
 #ways button:disabled { opacity: 1; }
 #ways b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #1d1b46; color: var(--yellow); font: 400 1.0625rem var(--hand); }
-#ways .right span { white-space: pre-line; }
 #ways .right { box-shadow: inset 0 0 0 3px var(--yellow); background: rgb(255 220 107 / .12); }
 #ways .wrong { box-shadow: inset 0 0 0 2px var(--red); color: #cfc6ee; }
-#ways mark { background: none; color: var(--yellow); }
 #trial-next { flex: none; margin-top: 14px; }
 /* おわり */
 #goal { background: linear-gradient(#1d1b46, #5a4a8c 45%, #c9654f 82%, #e0905f); }
@@ -338,7 +339,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #goal-boss { position: absolute; left: 0; bottom: 30px; width: min(124px, 34%); } #goal-boss.down { transform: rotate(-10deg); }
 #goal-name { position: absolute; left: 0; bottom: 0; font-size: .8125rem; color: #fff; }
 #goal .stack { flex: none; gap: 16px; }
-@media (max-height: 640px) { #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #ask-q { font-size: 1.125rem; line-height: 1.6; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
+@media (max-height: 640px) { #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #ask-q { font-size: 1.0625rem; line-height: 1.6; } #made { font-size: 1.0625rem; line-height: 1.7; margin-top: 10px; padding: 8px 12px; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
 @media (prefers-reduced-motion: reduce) { #walker, #road img { transition: none; } #road img.hop, #road-boss.hit, #hearts .lost, #goal-stars span { animation: none; } }
 </style>
 </head>
@@ -473,7 +474,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="trial" class="sheet" hidden>
     <div class="bar-top"><div id="hearts" role="img"></div><span id="trial-count"></span><button id="trial-back" class="night">やめる</button></div>
     <div id="road" aria-hidden="true"></div>
-    <div id="ask-area"><p id="ask-q"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
+    <div id="ask-area"><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
   </div>
   <div id="goal" class="sheet" hidden>
@@ -1229,21 +1230,36 @@ $("map-back").onclick = gate;
 $("map-go").onclick = () => begin(picked);
 
 // 3択
-const CUT = 46;
-const short = (full) => { // 改行はつなげて、長ければ、はじめの部分だけにする
-  const text = full.replace(/\s*\n\s*/g, " ").trim();
-  return text.length > CUT ? `${text.slice(0, CUT - 2).replace(/[、。，．・\s]+$/, "")}…` : text;
-};
-function waysFor(p) { // 長さの近い答えをまぜる。長さだけで正しい答えが分からないように
-  const right = whole(p), seen = new Set([short(right)]), others = [];
-  for (const q of mix(problems)) {
-    const text = whole(q);
-    if (q.question === null || !text || seen.has(short(text))) continue;
-    seen.add(short(text));
-    others.push(text);
+const PICKS = 5; // 1問で選ぶ回数は、多くてもここまで
+const plain = (text) => text.replace(/\s+/g, " ").trim().replace(/[、。，．]+$/, ""); // 選ぶ所では、終わりの「、。」で分からないようにとる
+function pieces(text) { // 答えを「、。」と改行で区切り、短いものから隣とつなげて減らす
+  const parts = (text.match(/[^、。，．！？\n]*[、。，．！？\n]+[」』）)\s]*|[^、。，．！？\n]+/g) ?? []);
+  const size = (part) => plain(part).length;
+  const open = (part) => (part.match(/[「『（(]/g) ?? []).length > (part.match(/[」』）)]/g) ?? []).length; // かっこの途中では区切らない
+  const join = (n) => parts.splice(n, 2, parts[n] + parts[n + 1]);
+  for (let n = 0; n < parts.length && parts.length > 1;) { // 「一、」のような短いものは、すぐ後ろにつける
+    if (size(parts[n]) >= 4 && !(open(parts[n]) && n + 1 < parts.length)) n++;
+    else if (n + 1 < parts.length) join(n);
+    else { join(n - 1); break; }
   }
-  others.sort((a, b) => Math.abs(a.length - right.length) - Math.abs(b.length - right.length));
-  return mix([right, ...mix(others.slice(0, 6)).slice(0, 2)]);
+  const cost = (n) => size(parts[n]) + size(parts[n + 1]) + (/[。\n]\s*$/.test(parts[n]) ? 20 : 0); // 文の切れ目は、なるべく残す
+  while (parts.length > PICKS + 1) {
+    let best = 0;
+    for (let n = 1; n < parts.length - 1; n++) if (cost(n) < cost(best)) best = n;
+    join(best);
+  }
+  return parts;
+}
+function waysFor(p, parts, n) { // 同じ答えの、もっと後ろの部分をまぜる。足りないぶんは、ほかの問題から
+  const right = plain(parts[n]), seen = new Set([right, ...parts.slice(0, n).map(plain)]);
+  const fresh = (text) => text && !seen.has(text) && seen.add(text);
+  const wrong = mix(parts.slice(n + 1).map(plain)).filter(fresh).slice(0, 2);
+  if (wrong.length < 2) {
+    const others = mix(problems).filter((q) => q !== p && q.question !== null).flatMap((q) => pieces(whole(q)).map(plain)).filter(fresh);
+    others.sort((a, b) => Math.abs(a.length - right.length) - Math.abs(b.length - right.length));
+    wrong.push(...mix(others.slice(0, 8)).slice(0, 2 - wrong.length));
+  }
+  return mix([right, ...wrong]);
 }
 async function begin(i) {
   finishOpening();
@@ -1263,61 +1279,82 @@ function hearts(lost) {
   $("hearts").innerHTML = Array.from({ length: HEARTS }, (_, n) => `<svg viewBox="0 0 24 24" class="${lost && n === trial.hearts ? "lost" : ""}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A4.800 4.800 0 0 1 12 6.700 4.800 4.800 0 0 1 21.500 8.300C21.500 12 19 15.500 12 21z" fill="${n < trial.hearts ? "#ff8272" : "none"}" stroke="${n < trial.hearts ? "#ff8272" : "#8f84bd"}" stroke-width="2"/></svg>`).join("");
 }
 function pose() {
-  const p = queue[at], right = whole(p);
-  trial.open = true;
+  const p = queue[at];
+  trial.parts = pieces(whole(p));
+  trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
+  trial.missed = false;
   hearts();
-  $("trial-count").textContent = `のこり${trial.total - trial.done}問`;
   $("ask-q").textContent = p.question;
-  $("verdict").textContent = "";
   $("trial-next").hidden = true;
-  $("ways").replaceChildren(...waysFor(p).map((text, n) => {
+  ask();
+  $("ask-area").scrollTop = 0;
+  play("q").catch(() => {});
+}
+function drawMade(hot) { // できたところまでの答えと、次の空欄
+  const { parts, n } = trial, part = (text, k) => (k === hot ? Object.assign(document.createElement("em"), { textContent: text }) : document.createTextNode(text));
+  $("made").replaceChildren(...parts.slice(0, n).map(part), ...(n < parts.length ? [document.createElement("u")] : []));
+}
+function ask() {
+  const { parts, n } = trial, right = plain(parts[n]);
+  trial.open = true;
+  $("trial-count").textContent = `あと${parts.length - n}つ`;
+  $("verdict").textContent = "";
+  drawMade(-1);
+  $("ways").replaceChildren(...waysFor(queue[at], parts, n).map((text, k) => {
     const b = document.createElement("button"), mark = document.createElement("b"), words = document.createElement("span");
-    mark.textContent = "アイウ"[n];
-    words.textContent = short(text);
+    mark.textContent = "アイウ"[k];
+    words.textContent = text;
     b.append(mark, words);
     b.onclick = () => choose(b, text === right);
     if (text === right) b.dataset.right = "";
     return b;
   }));
-  $("ask-area").scrollTop = 0;
-  play("q").catch(() => {});
+  $("ask-area").scrollTop = $("ask-area").scrollHeight; // 長い答えでも、選ぶ所が見えるように
 }
 function choose(button, ok) {
   if (!trial?.open) return;
   trial.open = false;
-  const p = queue[at];
-  for (const b of [...$("ways").children]) {
+  const mine = trial;
+  for (const b of $("ways").children) {
     b.disabled = true;
-    if ("right" in b.dataset) { // 正しい答えは、略さずに全部見せる
-      b.className = "right";
-      b.lastChild.replaceChildren(...p.answer.map(([text, ways]) => (ways.length ? Object.assign(document.createElement("mark"), { textContent: text }) : document.createTextNode(text))));
-    } else if (b === button) b.className = "wrong";
-    else b.remove();
+    if ("right" in b.dataset) b.className = "right";
+    else if (b === button) b.className = "wrong";
   }
   $("verdict").className = ok ? "" : "no";
-  $("verdict").textContent = ok ? "せいかい！" : "ざんねん。正しい答えは…";
-  if (ok) {
+  $("verdict").textContent = ok ? "せいかい！" : "ざんねん。続きは…";
+  if (!ok && !trial.missed) { // ハートが減るのは、1問につき1つまで
+    trial.missed = true;
+    trial.hearts--;
+    hearts(true);
+  }
+  trial.n++;
+  drawMade(trial.n - 1);
+  setTimeout(() => {
+    if (trial !== mine) return;
+    if (trial.hearts && trial.n < trial.parts.length) ask();
+    else complete();
+  }, ok ? 800 : 2200);
+}
+function complete() { // 答えを全部見せて、次へ進む
+  const p = queue[at], fell = !trial.hearts;
+  trial.n = trial.parts.length;
+  $("made").replaceChildren(...p.answer.map(([text, ways]) => (ways.length ? Object.assign(document.createElement("em"), { textContent: text }) : document.createTextNode(text))));
+  $("ways").replaceChildren();
+  $("verdict").className = fell ? "no" : "";
+  $("verdict").textContent = fell ? "ハートがなくなった…" : trial.missed ? "答えが完成！" : "ぜんぶ正解！";
+  if (!fell) {
     trial.done++;
     [...$("road").querySelectorAll("i")].slice(0, trial.done).forEach((i) => i.classList.add("done"));
     $("hero").style.left = `${trial.done === trial.total ? 76 : roadX(trial.done)}%`;
     $("hero").className = "hop";
     setTimeout(() => $("hero") && ($("hero").className = ""), 520);
     if (trial.done === trial.total) { $("road-boss").innerHTML = bossPicture(stageBoss(trial.i), "hit"); $("road-boss").className = "hit"; }
-  } else {
-    trial.hearts--;
-    hearts(true);
-    queue = [...queue, p]; // できるまで、あとでもう一度出す
   }
   $("trial-count").textContent = `のこり${trial.total - trial.done}問`;
-  const over = !trial.hearts || trial.done === trial.total;
-  const mine = trial;
+  $("trial-next").textContent = fell || trial.done === trial.total ? "けっかを見る" : "次へ";
+  $("trial-next").hidden = false;
+  $("ask-area").scrollTop += $("made").getBoundingClientRect().top - $("ask-area").getBoundingClientRect().top - 8; // 長い答えも、はじめから読めるように
   play("a").catch(() => {});
-  setTimeout(() => { // 続けて押したぶんで、次へ進まないように
-    if (trial !== mine) return;
-    $("trial-next").textContent = over ? "けっかを見る" : "次へ";
-    $("trial-next").hidden = false;
-    $("ask-area").scrollTop += $("verdict").getBoundingClientRect().top - $("ask-area").getBoundingClientRect().top - 8; // 長い答えも、はじめから読めるように
-  }, 450);
 }
 $("trial-next").onclick = () => {
   if (!trial.hearts || trial.done === trial.total) return goal();
