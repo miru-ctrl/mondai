@@ -452,6 +452,11 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #ways.scramble { grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; }
 #ways.scramble button { min-height: 66px; padding: 8px 13px; line-height: 1.5; }
 #ways.scramble .gone { visibility: hidden; }
+#ways.down button { position: relative; } #ways.down button:not(.up) span { visibility: hidden; }
+#ways.down button:not(.up)::after { content: "？"; position: absolute; inset: 0; border-radius: inherit; display: grid; place-items: center; color: #ffe9ae; font: 400 1.5rem/1 var(--hand); background: radial-gradient(circle, #6a4fb0 0 19px, transparent 20px), repeating-linear-gradient(45deg, #4a3590 0 9px, #3d2b7c 9px 18px); }
+#flip { position: absolute; left: 50%; translate: -50% -50%; z-index: 3; min-height: 60px; padding: 8px 38px 10px; border-radius: 30px; background: linear-gradient(#ffe98f, #ffc53d); color: #3a2208; font: 400 1.5rem/1.3 var(--hand); white-space: nowrap; box-shadow: 0 5px 0 #b97b16, 0 10px 26px rgb(10 6 40 / .7); animation: flip-in .4s cubic-bezier(.3, 1.6, .4, 1) both; }
+@keyframes flip-in { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { #flip { animation: none; } }
 /* おわり */
 #goal { background: linear-gradient(#1d1b46, #5a4a8c 45%, #c9654f 82%, #e0905f); }
 #goal h2 { font: 400 min(2.125rem, 8.6vw)/1.35 var(--hand); margin-top: 3vh; }
@@ -1298,7 +1303,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; $("cutin")?.remove(); $("party")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; $("cutin")?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1728,18 +1733,51 @@ function fight() {
     const b = document.createElement("button"), words = document.createElement("span");
     words.textContent = plain(trial.parts[n]);
     b.append(words);
-    b.onclick = () => strike(b);
+    b.onclick = () => (trial.down ? turnUp() : strike(b));
     return b;
   }));
+  trial.down = !trial.daily && starsOf(trial.i) === HEARTS; // 星3つのステージでは、札をふせて始める
+  if (trial.down) {
+    $("ways").classList.add("down");
+    $("verdict").className = "tip";
+    $("verdict").textContent = "答えを思い出してから、めくろう";
+  }
   setTimeout(() => {
     if (trial !== mine) return;
     $("ask-area").style.visibility = "";
     $("ask-area").scrollTop = 0;
     $("trial-count").textContent = `あと${trial.parts.length}つ`;
-    bossScene("angry");
-    trial.open = true;
+    bossScene("angry", trial.down ? "思い出せるかな？" : "");
+    if (trial.down) flipButton(); else trial.open = true;
     play("q").catch(() => {});
   }, 1300);
+}
+function flipButton() { // 札の上に重ねる。札が画面からはみ出していても、見える所に出す
+  const area = $("ask-area").getBoundingClientRect(), cards = $("ways").getBoundingClientRect(), all = $("trial").getBoundingClientRect(), b = document.createElement("button");
+  b.id = "flip";
+  b.textContent = "めくる";
+  b.style.top = `${Math.min((Math.max(cards.top, area.top) + Math.min(cards.bottom, area.bottom)) / 2, area.bottom - 40) - all.top}px`;
+  b.onclick = turnUp;
+  $("trial").append(b);
+}
+function turnUp() { // 札を1枚ずつ表にする
+  if (!trial?.down || !$("flip")) return;
+  const mine = trial, still = matchMedia("(prefers-reduced-motion: reduce)").matches, cards = [...$("ways").children], gap = still ? 0 : 80;
+  $("flip").remove();
+  $("verdict").textContent = "";
+  bossScene("angry");
+  cards.forEach((b, k) => {
+    if (!still) b.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)", offset: .4 }, { transform: "scaleX(1.05)", offset: .82 }, { transform: "none" }], { duration: 380, delay: k * gap });
+    setTimeout(() => b.classList.add("up"), still ? 0 : k * gap + 152);
+  });
+  setTimeout(() => {
+    if (trial !== mine) return;
+    $("ways").classList.remove("down");
+    for (const b of cards) b.classList.remove("up");
+    $("verdict").className = "";
+    trial.down = false;
+    trial.open = true;
+  }, still ? 0 : (cards.length - 1) * gap + 390);
 }
 // ---- ボスのいたずら: 4つ以上に区切れる答えで、2つ目を当てたあとに1回だけ。いたずらではハートは減らない ----
 const PRANKS = [
