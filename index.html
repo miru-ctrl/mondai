@@ -1505,7 +1505,7 @@ $("trial-next").onclick = () => {
   at++;
   pose();
 };
-$("trial-back").onclick = () => { stop(); const i = trial.i; trial = null; map(i); };
+$("trial-back").onclick = () => { stop(); trial = null; gate(); };
 
 function goal() {
   const { i, hearts: left, wrong } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length;
