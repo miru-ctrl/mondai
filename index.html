@@ -513,6 +513,14 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #goal-stars span { display: inline-block; animation: pop .45s cubic-bezier(.3, 1.6, .5, 1) backwards; } #goal-stars span:nth-child(2) { animation-delay: .18s; } #goal-stars span:nth-child(3) { animation-delay: .36s; }
 @keyframes pop { from { transform: scale(0) rotate(-40deg); } }
 #goal-text { margin-top: 8px; line-height: 1.8; color: #e9e2ff; } #goal-news { margin-top: 8px; color: var(--yellow); font-size: 1.125rem; line-height: 1.6; }
+#goal-chain { position: relative; flex: none; margin-top: 12px; padding: 8px 16px 10px; border-radius: 16px; background: rgb(15 12 44 / .5); }
+#goal-chain p { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; font-size: .875rem; color: #e9e2ff; } #goal-chain b { margin-left: auto; } #goal-chain b { font: 400 2.125rem/1.1 var(--hand); color: #fff; } #goal-chain.new b { color: var(--yellow); }
+#goal-chain div { position: relative; height: 12px; margin-top: 8px; border-radius: 6px; background: rgb(255 255 255 / .16); }
+#chain-bar { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: #8fd0ff; } #goal-chain.new #chain-bar { background: linear-gradient(90deg, #ffb13b, #ffe27a); box-shadow: 0 0 12px #ffc84a; }
+#chain-line { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: #fff; }
+#goal-chain small { display: block; margin-top: 8px; font-size: .875rem; line-height: 1.4; color: #cfc6f5; }
+#goal-chain em { display: none; padding: 2px 8px; border-radius: 99px; background: var(--yellow); color: #2a2050; font: 400 .9375rem/1.4 var(--hand); transform: rotate(-3deg); box-shadow: 0 2px 0 #b87f1c; }
+#goal-chain.new em { display: block; animation: chain-pop .42s; } @keyframes chain-pop { from { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.25) rotate(7deg); } }
 #goal-pic { position: relative; flex: 1; min-height: 120px; margin: 12px 0; }
 #goal-pic img { position: absolute; left: calc(50% + 40px); bottom: 0; height: 100%; max-height: 405px; transform: translateX(-50%); }
 #goal-boss { position: absolute; left: 0; bottom: 30px; width: min(124px, 34%); } #goal-boss.down { transform: rotate(-10deg); }
@@ -540,6 +548,12 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #look-list em { font-style: normal; color: #ff9b86; }
 #look-again { flex: none; }
 @media (max-height: 640px) { #goal h2 { margin-top: 0; } #goal-pic { min-height: 90px; margin: 8px 0; } #goal .stack { gap: 10px; } #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #road.fight { height: 112px; } #road.fight img { height: 72px; } #road.fight #road-boss { width: 56px; bottom: 10px; } #road-say { font-size: 1.125rem; } #ways.scramble button { min-height: 52px; } #ask-q { font-size: 1.0625rem; line-height: 1.6; } #made { font-size: 1.0625rem; line-height: 1.7; margin-top: 10px; padding: 8px 12px; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
+/* 記録がある結果の画面では、絵を大きくするためにすきまを詰める */
+#goal:has(#goal-chain:not([hidden])) { & h2 { margin-top: 1vh; } & #goal-stars { margin-top: 2px; } & #goal-pic { margin: 8px 0; } & .stack { gap: 10px; } }
+/* 小さい画面に収める */
+@media (max-height: 740px) { #goal-chain:not([hidden]) { margin-top: 8px; padding: 6px 14px 8px; } #goal:has(#goal-chain:not([hidden])) { & h2 { margin-top: 0; } & #goal-stars { font-size: 2.25rem; margin-top: 0; } & #goal-pic { min-height: 90px; margin: 6px 0; } & #goal-boss { width: 78px; } & .stack { gap: 9px; } } }
+@media (max-height: 640px) { #goal-chain:not([hidden]) { margin-top: 8px; padding: 5px 12px 9px; } #goal-chain b { font-size: 1.5rem; } #goal-chain p { font-size: .75rem; gap: 4px; } #goal-chain em { padding: 1px 6px; font-size: .75rem; } #goal-chain small { display: none; } #goal:has(#goal-chain:not([hidden])) { & #goal-stars { font-size: 1.75rem; } & #goal-text { line-height: 1.5; margin-top: 2px; } & #goal-news { margin-top: 2px; font-size: 1rem; } & #goal-pic { min-height: 66px; } & #goal-boss { width: 48px; bottom: 20px; } } }
+@media (prefers-reduced-motion: reduce) { #goal-chain.new em { animation: none; } }
 @media (prefers-reduced-motion: reduce) { #walker, #road img { transition: none; } #road img.hop, #road-boss.hit, #hearts .lost, #goal-stars span { animation: none; } }
 </style>
 </head>
@@ -683,6 +697,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="goal" class="sheet" hidden>
     <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
     <div id="goal-days" hidden><p id="days-all"></p><div id="days-week"></div></div>
+    <div id="goal-chain" role="group" hidden><p><span>まちがえずに続けた字</span><em>新記録！</em><b id="chain-n"></b>字</p><div><i id="chain-bar"></i><u id="chain-line"></u></div><small id="chain-text"></small></div>
     <div id="goal-pic"><span id="goal-boss"></span><img id="goal-who" alt="" hidden><p id="goal-name"></p></div>
     <div class="stack"><button id="goal-go" class="gold"></button><div id="goal-more"><button id="goal-look" class="night">まちがえた所を見る</button><button id="goal-again" class="night">もう一度挑戦する</button></div>
       <div id="goal-links"><button id="goal-map">地図へ</button><button id="goal-gate">スタート画面へ</button></div></div>
@@ -729,7 +744,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -1325,6 +1340,8 @@ $("paste").onclick = async () => {
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
   saved.daily = null; // 今日のボスは選び直す
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
+  const whole0 = (n) => (Number.isInteger(n) && n > 0 ? n : 0), run0 = whole0(from.chain?.now);
+  saved.chain = { now: run0, best: Math.max(run0, whole0(from.chain?.best)) };
   saved.champ = Object.fromEntries(Object.entries(from.champ ?? {}).filter(([book, n]) => (numbers(Number(book)) || book === String(ALL)) && Number.isInteger(n) && n > 0));
   saved.kept = {};
   for (const [book, list] of Object.entries(from.kept ?? {})) {
@@ -1861,12 +1878,24 @@ function aimTile() { // 次に押すパネル。2回ちがったら、光らせ�
     if (trial.slips > 1) b.classList.add("hint");
   }
 }
+// 自分の記録: まちがえずに続けてうめた字の数。ステージや日をまたいで続き、1字まちがえると0から
+function chainUp(ok) {
+  const now = saved.chain, mark = (trial.mark ??= { from: now.now, best: now.best, peak: now.now });
+  if (ok) {
+    now.now++;
+    now.best = Math.max(now.best, now.now);
+    mark.peak = Math.max(mark.peak, now.now);
+  } else now.now = mark.from = 0;
+  mark.now = now.now;
+  save();
+}
 function pressTile(button) {
   if (!trial?.open || button.disabled) return;
   if (trial.pressed === button && Date.now() - trial.pressedAt < 400) return; // 2度押し。もう次の字に変わっている
   const mine = trial, { word, from } = trial.holes[trial.hole];
   if (button.textContent !== word[trial.letters]) {
     trial.n = from[trial.letters]; // あとで見直すとき、赤くする所
+    chainUp(false);
     miss();
     trial.slips++;
     if (!trial.missed) { // ハートが減るのは、1問につき1つまで
@@ -1885,6 +1914,7 @@ function pressTile(button) {
     trial.open = false;
     return void setTimeout(() => trial === mine && complete(), 1000);
   }
+  chainUp(true);
   trial.letters++;
   trial.slips = 0;
   trial.pressed = button;
@@ -2246,7 +2276,7 @@ $("trial-back").onclick = () => { stop(); trial = null; gate(); };
 function goal() {
   if (trial.daily) return dailyGoal();
   if (trial.lord) return lordGoal();
-  const { i, hearts: left, wrong } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length, back = visitor() === i;
+  const { i, hearts: left, wrong, mark } = trial, before = starsOf(i), opened = left && !before && i + 1 < stages.length, back = visitor() === i;
   trial = null;
   stop();
   view("goal");
@@ -2290,6 +2320,8 @@ function goal() {
       $("goal-again").hidden = !more || left === HEARTS;
     }
   }
+  chainCard(mark);
+  $("goal-text").hidden = Boolean(mark && left && !back); // ハートの数は、すぐ上の星で分かる。そのぶん絵を大きくする
   goalFace(stageBoss(i), left);
   if (left && !before) reward(`ステージ${i + 1} クリア！`, "★".repeat(left));
 }
@@ -2362,7 +2394,7 @@ function lordHit() { // 1問できた。半分になったら、本気を出す
   }, 750);
 }
 function lordGoal() {
-  const { hearts: left, wrong } = trial, first = left && !saved.champ[saved.book], name = BOSSES.lord.name;
+  const { hearts: left, wrong, mark } = trial, first = left && !saved.champ[saved.book], name = BOSSES.lord.name;
   trial = null;
   stop();
   view("goal");
@@ -2378,6 +2410,7 @@ function lordGoal() {
   $("goal-stars").hidden = !left;
   $("goal-stars").setAttribute("aria-label", `星${left}`);
   $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
+  $("goal-text").hidden = false;
   $("goal-text").textContent = left ? "全部の答えを、取りもどしました。" : `${name}は、まだ城にいます。何度でも挑戦できます。`;
   $("goal-news").textContent = first ? "城に、朝が来た！" : left ? `${name}に、${saved.champ[saved.book]}回勝ちました。` : "";
   $("goal-days").hidden = true;
@@ -2390,6 +2423,7 @@ function lordGoal() {
   $("look-again").textContent = "もう一度挑戦する";
   $("goal-again").hidden = !left || left === HEARTS;
   $("goal-again").onclick = $("look-again").onclick = lordFight;
+  chainCard(mark);
   goalFace("lord", left);
 }
 // ---- 今日のボス: 1日に1回だけ倒せる。まちがえたことのある問題を、1問並べかえる ----
@@ -2462,6 +2496,8 @@ function dailyGoal() {
     box.setAttribute("aria-label", `${week}曜日 ${on ? "倒した" : ""}`);
     return box;
   }));
+  $("goal-text").hidden = false;
+  chainCard(null); // 今日のボスは並べかえだけなので、字は数えない
   goalFace(kind, left);
   const go = left ? () => { stop(); gate(); } : dailyFight, text = left ? "スタート画面へ" : "もう一度挑戦する";
   $("goal-go").textContent = $("look-again").textContent = text;
@@ -2471,6 +2507,33 @@ function dailyGoal() {
   $("goal-again").hidden = $("goal-map").hidden = true;
   $("goal-links").hidden = !!left;
   if (left && first) reward("今日のボスを倒した！", "");
+}
+// 結果の画面の記録。最高をこえた所で、金色になって「新記録！」が出る
+let chainTurn = 0;
+function chainCard(mark) {
+  const card = $("goal-chain"), mine = ++chainTurn;
+  card.hidden = !mark;
+  if (!mark) return;
+  const { from, best, peak, now } = mark, won = peak > best, to = won ? peak : now, max = Math.max(to, best, 1) * 1.08;
+  const put = (n) => {
+    $("chain-n").textContent = n;
+    $("chain-bar").style.width = `${n / max * 100}%`;
+    card.classList.toggle("new", n > best);
+  };
+  $("chain-line").hidden = !best;
+  $("chain-line").style.left = `${best / max * 100}%`;
+  $("chain-text").textContent = won ? (now === peak ? (best ? `前の最高は${best}字。まだ続いています！` : "まだ続いています！") : best ? `前の最高は${best}字。今は、${now}字から続きます。` : `今は、${now}字から続きます。`)
+    : to === best ? "これまでの最高に、ならびました！" : `これまでの最高 ${best}字まで、あと${best - to}字`;
+  card.setAttribute("aria-label", `まちがえずに続けた字は${to}字。${won ? "新記録！" : ""}${$("chain-text").textContent}`);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return put(to);
+  const start = Math.min(from, to), ms = Math.min(1700, (to - start) * 45), begin = performance.now() + 600;
+  put(start);
+  requestAnimationFrame(function step(time) {
+    if (mine !== chainTurn) return;
+    const done = Math.min(1, Math.max(0, (time - begin) / (ms || 1)));
+    put(Math.round(start + (to - start) * done));
+    if (done < 1) requestAnimationFrame(step);
+  });
 }
 function goalFace(kind, left) { // クリアの画面の、ボスと絵とほめる声
   $("goal-boss").innerHTML = bossPicture(kind, left ? "down" : "grin");
