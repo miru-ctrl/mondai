@@ -329,6 +329,30 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #lord-cut { position: absolute; z-index: 5; left: 0; right: 0; top: 40%; padding: 18px 0; background: linear-gradient(90deg, transparent, #b3182a 18% 82%, transparent); text-align: center; font: 400 1.75rem/1.3 var(--hand); pointer-events: none; animation: lord-say .25s both; }
 #lord-light { position: absolute; inset: 0; z-index: 6; background: #fff; pointer-events: none; animation: lord-light 1s both; } @keyframes lord-light { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #lord-in *, #lord-cut { animation: none; } #lord-light { display: none; } }
+/* 町 */
+#gate-two { display: flex; gap: 10px; } #gate-two .night { position: relative; flex: 1; min-width: 0; padding: 0 4px; font-size: min(1rem, 4.1vw); } #gate-two b { margin-left: 8px; }
+#gate-new { position: absolute; right: -4px; top: -10px; min-width: 26px; padding: 2px 7px; border-radius: 99px; background: var(--yellow); color: #2a2050; font-size: .875rem; font-weight: 700; font-style: normal; line-height: 1.5; box-shadow: 0 0 0 3px #fff; }
+#town { position: absolute; inset: 0; overflow: hidden; background: #1c3f39; }
+#town-land { position: absolute; inset: 0; overflow: auto; transition: transform .8s cubic-bezier(.4, 0, .2, 1); } #town.near #town-land { overflow: hidden; }
+#town-land svg { display: block; width: 100%; height: 100%; min-height: 560px; }
+.pane { cursor: pointer; outline: none; } .pane circle { opacity: 0; transition: opacity .6s; pointer-events: none; } .pane .glass { fill: #120f2c; stroke: #6a5f9c; stroke-width: 1.4; transition: fill .4s; transform-box: fill-box; transform-origin: center; } .pane path { pointer-events: none; }
+.pane.on circle { opacity: 1; } .pane.on .glass { fill: #ffd98a; stroke: #fff0c4; } .pane.pick .glass, .pane:focus-visible .glass { stroke: #ffd23f; stroke-width: 3; }
+#town-warm { transition: opacity 1.4s; } #town-moon { transition: opacity .5s; }
+#town-top { position: absolute; left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 16px); max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+#town-top h2 { font: 400 min(1.375rem, 5.6vw)/1.3 var(--hand); white-space: nowrap; } #town-n { margin: 0 6px 0 12px; font: 400 1.875rem/1 var(--hand); color: var(--yellow); }
+#town-pages { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 66px); display: flex; align-items: center; justify-content: center; gap: 14px; } #town-pages:not([hidden]) ~ #town-fest { top: calc(env(safe-area-inset-top) + 112px); } #town-pages[hidden] { display: none; } #town-pages button:disabled { opacity: .3; }
+.town-who { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 14px); height: min(138px, 15.5vh); pointer-events: none; } #town-zunda { left: max(20px, 50% - 190px); } #town-tsumugi { right: max(16px, 50% - 190px); }
+#town-say { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 14px + min(46px, 5vh)); transform: translateX(-50%); width: max-content; max-width: min(172px, 44vw); padding: 7px 13px; border-radius: 18px; background: #fff; color: #2a2050; text-align: center; white-space: pre-line; font: 400 min(1rem, 4.1vw)/1.4 var(--hand); pointer-events: none; } /* 2人の間。家の窓にかぶらないように */
+#town-voice { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 2px); text-align: center; font-size: .75rem; line-height: 1.2; }
+#town-fest { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 62px); text-align: center; white-space: pre-line; font: 400 min(1.75rem, 4.2vh)/1.35 var(--hand); color: var(--yellow); text-shadow: 0 0 14px #ff9a3c, 0 2px 0 #2a2050; pointer-events: none; }
+#town-ask { position: absolute; z-index: 3; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 14px); max-width: 480px; max-height: 60%; overflow: auto; margin: 0 auto; padding: 14px 18px 20px; border-radius: 20px; background: #231c52; box-shadow: 0 0 0 2px #6a5f9c, 0 12px 40px #000a; }
+#town-ask small { color: var(--yellow); font-size: .9375rem; } #town-q { margin: 6px 0 14px; font-size: 1.0625rem; line-height: 1.6; } #town-go { width: 100%; }
+#town-tale { position: absolute; z-index: 4; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 18px calc(env(safe-area-inset-bottom) + 16px); } #town-tale[hidden] { display: none; }
+#town-text { width: 100%; max-width: 480px; min-height: 92px; display: grid; place-items: center; padding: 12px; border-radius: 20px; background: rgb(12 9 38 / .86); box-shadow: 0 0 0 1.5px #6a5f9c; text-align: center; white-space: pre-line; font: 400 min(1.1875rem, 4.7vw)/1.7 var(--hand); } #town-tale small { color: #cfc6f5; font-size: .8125rem; }
+#town-top, .town-who { transition: opacity .4s; } #town:is(.story, .near) :is(#town-top, #town-pages, .town-who) { opacity: 0; pointer-events: none; }
+.thief { position: absolute; z-index: 2; left: 0; top: 0; width: 112px; filter: brightness(.62) saturate(.8) drop-shadow(0 0 14px #1a0838); pointer-events: none; } .thief svg { display: block; width: 100%; }
+.orb { position: absolute; z-index: 3; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: radial-gradient(#fff, #ffe08a 45%, transparent 72%); box-shadow: 0 0 18px 7px rgb(255 200 74 / .6); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { #town *, #town { transition: none; } }
 /* 飾りと宝箱 */
 #gate-room { position: absolute; right: 20px; top: calc(env(safe-area-inset-top) + 16px); }
 #gate-room[hidden], #gate-news[hidden] { display: none; }
@@ -681,7 +705,17 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="gate-head"><p id="gate-book"></p><h2>ぼうけん</h2><span>わすれんぼう大王たちから、答えを取りもどせ</span></div>
     <button id="gate-zunda" class="reader" hidden><img alt=""></button><button id="gate-tsumugi" class="reader" hidden><img alt=""></button><p id="gate-say" aria-live="polite" hidden></p>
     <button id="daily" hidden><span id="daily-small"></span><strong id="daily-title"></strong></button>
-    <div id="gate-foot"><button id="gate-go" class="gold">ぼうけんに出る<span id="gate-stage"></span></button><button id="gate-map" class="night">地図を見る<b id="gate-stars"></b></button></div>
+    <div id="gate-foot"><button id="gate-go" class="gold">ぼうけんに出る<span id="gate-stage"></span></button><div id="gate-two"><button id="gate-map" class="night">地図<b id="gate-stars"></b></button><button id="gate-town" class="night">町<b id="gate-lamps"></b><i id="gate-new" hidden></i></button></div></div>
+  </div>
+  <div id="town" hidden>
+    <div id="town-land"></div>
+    <div id="town-top"><h2>町の明かり<b id="town-n"></b><span id="town-of"></span></h2><button id="town-back" class="night">‹ もどる</button></div>
+    <div id="town-pages" hidden><button id="town-prev" class="night" aria-label="前の10軒">‹</button><span id="town-which"></span><button id="town-next" class="night" aria-label="次の10軒">›</button></div>
+    <p id="town-fest" aria-live="polite" hidden></p>
+    <img id="town-zunda" class="town-who" alt="" hidden><img id="town-tsumugi" class="town-who" alt="" hidden>
+    <p id="town-say" aria-live="polite" hidden></p><p id="town-voice" hidden></p>
+    <div id="town-ask" hidden><small id="town-no"></small><p id="town-q"></p><button id="town-go" class="gold">この問題に挑戦する</button></div>
+    <div id="town-tale" hidden><p id="town-text" aria-live="polite"></p><small>画面を押すと、飛ばせます</small></div>
   </div>
   <div id="map" class="sheet" hidden>
     <div class="bar-top"><h2>ぼうけんの地図</h2><button id="map-back" class="night">‹ もどる</button></div>
@@ -744,7 +778,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, fest: {}, tale: false, daily: null, found: [], wear: {}, mute: {}, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -1340,6 +1374,9 @@ $("paste").onclick = async () => {
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
   saved.daily = null; // 今日のボスは選び直す
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
+  saved.lamps = Object.fromEntries(Object.entries(from.lamps ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
+  saved.fest = Object.fromEntries(Object.entries(from.fest ?? {}).filter(([book, n]) => (/^\d+$/.test(book) || book === String(ALL)) && Number.isInteger(n) && n > 0));
+  saved.tale = from.tale === true;
   const whole0 = (n) => (Number.isInteger(n) && n > 0 ? n : 0), run0 = whole0(from.chain?.now);
   saved.chain = { now: run0, best: Math.max(run0, whole0(from.chain?.best)) };
   saved.champ = Object.fromEntries(Object.entries(from.champ ?? {}).filter(([book, n]) => (numbers(Number(book)) || book === String(ALL)) && Number.isInteger(n) && n > 0));
@@ -1383,7 +1420,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room"]) $(id).hidden = id !== name; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town"]) $(id).hidden = id !== name; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1496,6 +1533,11 @@ function gate() {
   const back = visitor();
   $("gate-map").classList.toggle("news", back >= 0);
   $("gate-map").setAttribute("aria-label", `地図を見る。${$("gate-stars").textContent}${back < 0 ? "" : `。ステージ${back + 1}にボスがもどってきました`}`);
+  const [on, of] = lampCount(), fresh = stages.flat().filter((p) => newLamps.has(p.number)).length;
+  $("gate-lamps").textContent = `${on} / ${of}`;
+  $("gate-new").hidden = !fresh;
+  $("gate-new").textContent = `+${fresh}`;
+  $("gate-town").setAttribute("aria-label", `町を見る。明かりは${of}個のうち${on}個${fresh ? `。新しく${fresh}個もどりました` : ""}`);
   drawDaily();
   drawScene();
 }
@@ -1738,6 +1780,7 @@ async function begin(i) {
 }
 const roadX = (n) => 9 + n * 62 / Math.max(1, (trial?.total ?? STEP) - 1);
 function hearts(lost) {
+  $("hearts").style.visibility = trial.town ? "hidden" : ""; // 町からの1問には、勝ち負けがない
   $("hearts").setAttribute("aria-label", `ハート ${trial.hearts}`);
   $("hearts").innerHTML = Array.from({ length: HEARTS }, (_, n) => `<svg viewBox="0 0 24 24" class="${lost && n === trial.hearts ? "lost" : ""}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A4.800 4.800 0 0 1 12 6.700 4.800 4.800 0 0 1 21.500 8.300C21.500 12 19 15.500 12 21z" fill="${n < trial.hearts ? "#ff8272" : "none"}" stroke="${n < trial.hearts ? "#ff8272" : "#8f84bd"}" stroke-width="2"/></svg>`).join("");
 }
@@ -2009,7 +2052,11 @@ function complete() { // 答えを全部見せて、次へ進む
   $("trial-next").textContent = fell ? "けっかを見る" : trial.done < trial.total ? "次へ" : trial.last ? (trial.lord ? "最後の1問へ" : "ボスと戦う") : "けっかを見る";
   $("trial-next").hidden = false;
   play("a").catch(() => {});
-  if (!fell && !trial.missed) revenge(p);
+  if (trial.town) $("trial-next").textContent = "町へもどる";
+  if (!fell && !trial.missed) {
+    lampOn(p);
+    revenge(p);
+  }
 }
 // ---- リベンジ: 前にまちがえた問題に印をつける。今度まちがえずに答えられたら、お祝いして印を外す ----
 const FLAME = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C19 8 22 13 20 19A9 9 0 0 1 4 19C3 14 7 12 8 7 10 9 11 10 11 12 13 9 13 5 12 1z" fill="#ffd75e"/><path d="M12 14C16 18 16 21 14 24A4 4 0 0 1 9 23C8 20 11 18 12 14z" fill="#fff"/></svg>リベンジ';
@@ -2266,12 +2313,13 @@ function showAnswer(p) { // 答えを全部、はじめから見せる
   $("ask-area").scrollTop += $("made").getBoundingClientRect().top - $("ask-area").getBoundingClientRect().top - 8;
 }
 $("trial-next").onclick = () => {
+  if (trial.town) return town(queue[at], !trial.missed);
   if (!trial.hearts || trial.over) return goal();
   if (trial.done === trial.total) return trial.last ? fight() : goal();
   at++;
   pose();
 };
-$("trial-back").onclick = () => { stop(); trial = null; gate(); };
+$("trial-back").onclick = () => { const back = trial?.town; stop(); trial = null; if (back) town(); else gate(); };
 
 function goal() {
   if (trial.daily) return dailyGoal();
@@ -2765,6 +2813,254 @@ function look(wrong) { // まちがえた問題と、正しい答え。まちが
   $("look-list").scrollTop = 0;
 }
 $("look-back").onclick = () => view("goal");
+// ---- 町: 1つの窓が1問。わすれんぼう大王たちが答えを持っていったので暗い。まちがえずに答えると、答えが光の玉になってもどる ----
+const newLamps = new Set(); // ついたけれど、まだ町で見ていない明かり
+let townTurn = 0, townPage = 0;
+const lampCount = () => { const all = stages.flat(); return [all.filter((p) => saved.lamps[p.number]).length, all.length]; };
+function lampOn(p) {
+  if (saved.lamps[p.number]) return;
+  saved.lamps[p.number] = true;
+  newLamps.add(p.number);
+  save();
+}
+const HOUSES = [[75, 322, 0], [195, 312, 3], [315, 324, 1], [50, 482, 2], [147, 474, 0], [243, 480, 1], [340, 474, 2], [75, 636, 3], [195, 644, 2], [315, 636, 0]]; // 右・下・屋根の形
+const PANES = [[-40, -67], [-13, -67], [14, -67], [-40, -35], [14, -35]];
+const WALLS = ["#3d3272", "#4a3a78", "#35305f"], ROOFS = ["#6b3f6e", "#3f4a86", "#7a4a58", "#46407c"];
+const houseArt = ([x, y, k], h, n, on) => `<g><rect x="${x - 46}" y="${y - 74}" width="92" height="78" fill="${WALLS[h % 3]}"/><path fill="${ROOFS[k]}" d="${[
+  `M${x - 52} ${y - 73}L${x} ${y - 112}L${x + 52} ${y - 73}z`,
+  `M${x - 50} ${y - 82}H${x + 50}V${y - 72}H${x - 50}zM${x - 14} ${y - 81}V${y - 112}L${x} ${y - 128}L${x + 14} ${y - 112}V${y - 81}z`,
+  `M${x + 20} ${y - 116}h13v24h-13zM${x - 52} ${y - 73}L${x - 34} ${y - 102}H${x + 34}L${x + 52} ${y - 73}z`,
+  `M${x - 48} ${y - 73}A48 40 0 0 1 ${x + 48} ${y - 73}zM${x - 1.5} ${y - 126}h3v16h-3zM${x} ${y - 126}l14 5l-14 5z`][k]}"/><path d="M${x - 10} ${y + 4}V${y - 22}A10 10 0 0 1 ${x + 10} ${y - 22}V${y + 4}z" fill="#1d1740"/><text x="${x}" y="${y - 8}" text-anchor="middle" font-size="12" fill="#cfc6f5">${n + 1}</text>${stages[n].map((p, w) => {
+  const [a, b] = PANES[w];
+  return `<g class="pane${on.has(p.number) ? " on" : ""}" data-n="${p.number}" role="button" tabindex="0"><circle cx="${x + a + 13}" cy="${y + b + 12}" r="30" fill="url(#tw-glow)"/><rect class="tap" x="${x + a - 1}" y="${y + b - 5}" width="28" height="33" fill="transparent"/><rect class="glass" x="${x + a}" y="${y + b}" width="26" height="24" rx="4"/><path d="M${x + a + 13} ${y + b}v24M${x + a} ${y + b + 12}h26" stroke="#2b2148" stroke-width="1.6" opacity=".55"/></g>`;
+}).join("")}</g>`;
+const TOWN_SKY = Array.from({ length: 70 }, (_, i) => { const a = Math.abs(Math.sin(i * 12.99) * 43758.5) % 1, b = Math.abs(Math.sin(i * 78.23) * 12543.7) % 1; return `<circle cx="${Math.round(a * 1190 - 400)}" cy="${Math.round(b * 240 + 5)}" r="${(.6 + i % 3 * .45).toFixed(2)}" fill="#fff" opacity="${(.45 + i % 4 * .15).toFixed(2)}"/>`; }).join("");
+const paneOf = (number) => $("town-land").querySelector(`[data-n="${number}"]`);
+const nameOf = (number) => number.split("-").map(Number).join("-");
+function townDraw(on) { // on: 明かりのついている窓
+  const from = townPage * HOUSES.length, slots = stages.slice(from, from + HOUSES.length), wide = innerHeight / innerWidth < 1.6;
+  const row = (a, b) => slots.slice(a, b).map((_, k) => houseArt(HOUSES[a + k], a + k, from + a + k, on)).join("");
+  $("town-land").innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid ${wide ? "meet" : "slice"}"><defs><linearGradient id="tw-sky" x2="0" y2="1"><stop stop-color="#0b0922"/><stop offset=".45" stop-color="#2a2260"/><stop offset="1" stop-color="#1a1740"/></linearGradient><linearGradient id="tw-warm" x2="0" y2="1"><stop stop-color="#4a2a78"/><stop offset=".45" stop-color="#e0785a"/><stop offset="1" stop-color="#7a4a5a"/></linearGradient><radialGradient id="tw-glow"><stop stop-color="#ffd27a" stop-opacity=".62"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
+<rect x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-sky)"/><rect id="town-warm" x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-warm)"/>${TOWN_SKY}<circle id="town-moon" cx="122" cy="176" r="20" fill="#ffe9ae"/>
+<path d="M-1000 290L0 300Q120 262 230 292T390 280L1400 290V1300H-1000z" fill="#26305a"/>${row(0, 3)}<path d="M-1000 330L0 340Q100 312 210 330T390 330L1400 340V1300H-1000z" fill="#244452"/>${row(3, 7)}<path d="M-1000 490L0 496Q130 470 240 490T390 482L1400 490V1300H-1000z" fill="#234a48"/>${row(7, 10)}<path d="M-1000 650L0 652Q120 628 220 648T390 640L1400 650V1300H-1000z" fill="#1c3f39"/><g id="town-fire"></g></svg>`;
+  for (const pane of $("town-land").querySelectorAll(".pane")) {
+    pane.onclick = () => townAsk(pane.dataset.n);
+    pane.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); townAsk(pane.dataset.n); } };
+    paneName(pane);
+  }
+  const pages = Math.ceil(stages.length / HOUSES.length);
+  $("town-pages").hidden = pages < 2;
+  $("town-which").textContent = `${from + 1}〜${from + slots.length}軒目`;
+  $("town-prev").disabled = !townPage;
+  $("town-next").disabled = townPage === pages - 1;
+  townCount(on);
+}
+const paneName = (pane) => pane.setAttribute("aria-label", `${nameOf(pane.dataset.n)}　${pane.classList.contains("on") ? "明かりのついた窓" : "暗い窓"}`);
+function townCount(on) {
+  const all = stages.flat(), n = all.filter((p) => on.has(p.number)).length;
+  $("town-n").textContent = n;
+  $("town-of").textContent = `/ ${all.length}`;
+  $("town-warm").style.opacity = n === all.length ? .85 : n / all.length * .35;
+}
+function paneSet(on, number, lit) {
+  if (lit) on.add(number); else on.delete(number);
+  const pane = paneOf(number);
+  if (pane) { pane.classList.toggle("on", lit); paneName(pane); }
+  townCount(on);
+}
+const calmTown = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const nap = (ms) => new Promise((done) => setTimeout(done, ms));
+const middleOf = (number) => { const g = paneOf(number).querySelector(".glass").getBoundingClientRect(), o = $("town").getBoundingClientRect(); return [g.x + g.width / 2 - o.x, g.y + g.height / 2 - o.y]; };
+function orbFly([x0, y0], [x1, y1], ms, size = 1) { // 光の玉が、弧をえがいて飛ぶ
+  const orb = document.createElement("div"), mx = (x0 + x1) / 2 + (x1 > x0 ? -40 : 40), my = Math.min(y0, y1) - 50;
+  orb.className = "orb";
+  $("town").append(orb);
+  return orb.animate(Array.from({ length: 13 }, (_, n) => { const a = n / 12, b = 1 - a; return { transform: `translate(${b * b * x0 + 2 * a * b * mx + a * a * x1}px, ${b * b * y0 + 2 * a * b * my + a * a * y1}px) scale(${size})` }; }), { duration: ms, easing: "ease-in-out", fill: "forwards" }).finished.catch(() => {}).then(() => orb.remove());
+}
+function townSay(text) { $("town-say").textContent = text; $("town-say").hidden = !text; }
+function townFaces(mood) { for (const who of Object.keys(CHEERS)) picture($(`town-${who}`), `cheer-${who}-${mood}`).catch(() => {}); }
+function townClean() { // 途中でやめても、動きのあとが残らないように
+  for (const e of $("town").querySelectorAll(".orb, .thief")) e.remove();
+  $("town").classList.remove("near", "story");
+  $("town-land").style.transform = "";
+  for (const id of ["town-ask", "town-tale", "town-fest", "town-say", "town-voice"]) $(id).hidden = true;
+}
+// back: 町から挑戦してもどったときの問題。well: まちがえずに答えられたか
+async function town(back = null, well = false) {
+  stop();
+  trial = null;
+  view("town");
+  townClean();
+  const mine = townTurn, all = stages.flat(), fresh = all.filter((p) => newLamps.has(p.number)), on = new Set(all.filter((p) => saved.lamps[p.number] && !newLamps.has(p.number)).map((p) => p.number));
+  const first = back ?? fresh[0] ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
+  townPage = Math.floor(stages.findIndex((s) => s.includes(first)) / HOUSES.length);
+  townDraw(on);
+  townFaces("good");
+  if (!saved.tale) {
+    await townStory(mine, on);
+    if (mine !== townTurn) return;
+  }
+  for (const p of fresh) newLamps.delete(p.number);
+  const here = fresh.filter((p) => paneOf(p.number));
+  for (const p of fresh) if (!here.includes(p)) paneSet(on, p.number, true);
+  if (here.length) {
+    if (!(await townLight(mine, on, here, back && here.length === 1))) return;
+  }
+  const dark = all.length - on.size;
+  if (!dark && saved.fest[saved.book] !== all.length) return townFest(mine, all.length);
+  townSay(!dark ? "答えは全部、町にあるよ！" : back && !well ? "おしい！\nもう一度やってみよう" : fresh.length ? `あと${dark}個！` : "暗い窓を押してみよう");
+}
+async function townLight(mine, on, list, near) {
+  const start = () => [$("town").clientWidth / 2, $("town").clientHeight - 30];
+  if (calmTown()) { for (const p of list) paneSet(on, p.number, true); return true; }
+  if (near) { // 1つだけのときは、その窓に近づいて見せる
+    const [x, y] = middleOf(list[0].number);
+    $("town-land").style.transformOrigin = `${x}px ${y}px`;
+    $("town").classList.add("near");
+    $("town-land").style.transform = "scale(2.3)";
+    await nap(950);
+    if (mine !== townTurn) return false;
+  }
+  const gap = Math.min(260, 2200 / list.length);
+  await Promise.all(list.map(async (p, n) => {
+    await nap(n * gap + 150);
+    if (mine !== townTurn) return;
+    await orbFly(start(), middleOf(p.number), near ? 1000 : 750, near ? 1.7 : 1);
+    if (mine !== townTurn) return;
+    paneSet(on, p.number, true);
+    paneOf(p.number).querySelector(".glass").animate([{ transform: "scale(1)" }, { transform: "scale(1.25)" }, { transform: "scale(1)" }], 420);
+  }));
+  if (mine !== townTurn) return false;
+  if (near) {
+    await nap(1100);
+    if (mine !== townTurn) return false;
+    $("town-land").style.transform = "";
+    $("town").classList.remove("near");
+    await nap(800);
+  }
+  return mine === townTurn;
+}
+// はじめて町を開いたときのお話。大王たちが答えを持っていって、窓が消える
+async function townStory(mine, on) {
+  const real = new Set(on), numbers = [...$("town-land").querySelectorAll(".pane")].map((e) => e.dataset.n), order = mix(numbers), still = calmTown(), began = Date.now();
+  let skip = false, wake = null;
+  const wait = (ms) => (skip ? null : new Promise((done) => { wake = done; setTimeout(done, ms); }));
+  const gone = () => mine !== townTurn;
+  const tell = (text) => { $("town-text").textContent = text; if (!still) $("town-text").animate([{ opacity: 0 }, { opacity: 1 }], 350); };
+  $("town").classList.add("story");
+  $("town-tale").hidden = false;
+  $("town-tale").onclick = () => { if (Date.now() - began > 700) { skip = true; wake?.(); } };
+  for (const p of stages.flat()) paneSet(on, p.number, true);
+  tell("この町の明かりは、みんなが覚えた\n「答え」でともっていました。");
+  await wait(2900);
+  if (gone()) return;
+  let thieves = [];
+  if (!skip) {
+    tell("ある夜、わすれんぼう大王たちが\nやって来て…");
+    const w = $("town").clientWidth, h = $("town").clientHeight;
+    if (!still) thieves = [[.12, .18], [.62, .34], [.16, .52], [.64, .08]].map(([x, y], n) => {
+      const e = document.createElement("div"), at = [w * x, h * y];
+      e.className = "thief";
+      e.innerHTML = bossPicture(n, "grin");
+      $("town").append(e);
+      e.animate([{ transform: `translate(${n % 2 ? w + 40 : -150}px, ${at[1] - 120}px) scale(.6)` }, { transform: `translate(${at[0]}px, ${at[1]}px)` }], { duration: 900, delay: n * 170, easing: "ease-out", fill: "both" });
+      e.firstChild.animate([{ transform: "none" }, { transform: "translateY(-9px)" }], { duration: 320 + n * 30, iterations: Infinity, direction: "alternate" });
+      return { e, at };
+    });
+    await wait(1700);
+    if (gone()) return;
+  }
+  if (!skip) tell("答えを、全部\n持っていってしまいました。");
+  for (const [n, number] of order.entries()) {
+    if (skip) break;
+    const who = thieves[n % 4];
+    if (who && n % 2 === 0) orbFly(middleOf(number), [who.at[0] + 56, who.at[1] + 50], 520, .8);
+    paneSet(on, number, false);
+    await wait(still ? 0 : 3100 / order.length);
+    if (gone()) return;
+  }
+  on.clear();
+  for (const number of numbers) paneOf(number)?.classList.remove("on");
+  townCount(on);
+  if (!skip) await wait(500);
+  if (gone()) return;
+  if (!skip) for (const [n, { e, at }] of thieves.entries()) e.animate([{ transform: `translate(${at[0]}px, ${at[1]}px)` }, { transform: `translate(${n % 2 ? $("town").clientWidth + 80 : -190}px, ${n * 30 - 190}px) scale(.5)` }], { duration: 850, delay: n * 90, easing: "ease-in", fill: "forwards" });
+  if (!skip) await wait(1250);
+  if (gone()) return;
+  for (const { e } of thieves) e.remove();
+  if (!skip) {
+    tell("答えを1つ取りもどすたびに、\n窓に、明かりが1つもどります。");
+    await wait(3400);
+    if (gone()) return;
+  }
+  for (const number of real) paneSet(on, number, true);
+  for (const e of $("town").querySelectorAll(".orb")) e.remove();
+  saved.tale = true;
+  save();
+  $("town-tale").hidden = true;
+  $("town").classList.remove("story");
+}
+async function townFest(mine, n) { // 全部の答えがもどった
+  saved.fest[saved.book] = n;
+  save();
+  $("town-moon").style.opacity = 0;
+  $("town-fest").textContent = "答えが全部、\n町にもどった！";
+  $("town-fest").hidden = false;
+  townFaces("happy");
+  const who = Object.keys(CHEERS)[Math.floor(Math.random() * 2)];
+  $("town-voice").textContent = `VOICEVOX：${CHEERS[who].name}`;
+  $("town-voice").hidden = false;
+  speak(`${who}-all`);
+  if (calmTown()) return;
+  $("town-fest").animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .7 }, { transform: "none" }], 480);
+  for (let k = 0; k < 16 && mine === townTurn; k++) {
+    const spark = document.createElementNS("http://www.w3.org/2000/svg", "g"), color = ["#ff7a9a", "#7ad8ff", "#ffd23f", "#a6f08a", "#d59aff"][k % 5];
+    spark.setAttribute("transform", `translate(${50 + k * 113 % 300} ${200 + k * 47 % 110})`);
+    spark.innerHTML = `<g>${Array.from({ length: 16 }, (_, i) => `<circle r="3" cx="${Math.cos(i * Math.PI / 8) * (i % 2 ? 44 : 28)}" cy="${Math.sin(i * Math.PI / 8) * (i % 2 ? 44 : 28)}" fill="${i % 2 ? color : "#fff2c4"}"/>`).join("")}</g>`;
+    $("town-fire").append(spark);
+    spark.firstChild.animate([{ transform: "scale(.05)", opacity: 1 }, { transform: "scale(1.15)", opacity: 1, offset: .55 }, { transform: "scale(1.3) translateY(12px)", opacity: 0 }], { duration: 1150, easing: "ease-out", fill: "forwards" }).finished.then(() => spark.remove()).catch(() => {});
+    await nap(360);
+  }
+}
+let asked = null;
+function townAsk(number) {
+  if ($("town").matches(".story, .near")) return;
+  asked = stages.flat().find((p) => p.number === number);
+  for (const pane of $("town-land").querySelectorAll(".pick")) pane.classList.remove("pick");
+  paneOf(number).classList.add("pick");
+  const on = saved.lamps[number];
+  $("town-no").textContent = `${nameOf(number)}　${on ? "明かりがついています" : "まだ暗い窓"}`;
+  $("town-q").textContent = asked.question;
+  $("town-go").textContent = on ? "もう一度解く" : "この問題に挑戦する";
+  $("town-ask").hidden = false;
+  if (!calmTown()) $("town-ask").animate([{ transform: "translateY(120%)" }, { transform: "none" }], { duration: 240, easing: "ease-out" });
+}
+$("town").onclick = (e) => { // 窓でもカードでもない所を押すと、カードをしまう
+  if (e.target.closest(".pane, #town-ask")) return;
+  $("town-ask").hidden = true;
+  $("town-land").querySelector(".pick")?.classList.remove("pick");
+};
+$("town-go").onclick = () => {
+  const i = stages.findIndex((s) => s.includes(asked));
+  sound(HUSH, 1);
+  queue = [asked]; at = 0;
+  trial = { town: true, i, kind: stageBoss(i), hearts: HEARTS, done: 0, total: 1, open: false, last: null, pranked: true, wrong: new Map() };
+  view("trial");
+  $("road").className = $("ways").className = $("ask-area").style.visibility = "";
+  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${bossPicture(stageBoss(i), "angry")}</span>`;
+  picture($("hero"), "cheer-zunda-good").catch(() => {});
+  forget();
+  pose();
+};
+for (const [id, step] of [["town-prev", -1], ["town-next", 1]]) $(id).onclick = () => {
+  if ($("town").matches(".story, .near")) return;
+  townPage += step;
+  townTurn++;
+  townClean();
+  townDraw(new Set(stages.flat().filter((p) => saved.lamps[p.number]).map((p) => p.number)));
+};
+$("town-back").onclick = () => { stop(); gate(); };
+$("gate-town").onclick = () => town();
 $("goal-gate").onclick = () => { stop(); gate(); };
 
 // ---- はじめの画面 ----
