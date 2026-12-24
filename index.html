@@ -227,7 +227,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #boss svg { display: block; width: 92px; height: 88px; }
 #boss > div { flex: 1; min-width: 0; }
 #boss b { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; font: 400 min(1.0625rem, 4.3vw)/1.4 var(--hand); }
-#boss b span { color: var(--dust); font: 700 .875rem var(--plain); }
+#boss-left { color: var(--dust); font: 700 .875rem var(--plain); }
 #hp { display: flex; gap: 5px; margin-top: 8px; }
 #hp i { flex: 1; height: 14px; border-radius: 4px; background: var(--line); }
 #hp i.on { background: var(--red); }
@@ -239,8 +239,15 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 @keyframes hit { 0% { transform: none; } 20% { transform: translateX(16px) rotate(20deg); } 45% { transform: translateX(-6px) rotate(-4deg); } 70% { transform: translateX(5px) rotate(12deg); } }
 @keyframes grin { 30%, 80% { transform: translateY(-7px); } 55% { transform: none; } }
 #study.typing #boss { display: none; }
+#intro { position: absolute; inset: 0; z-index: 5; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12vh; }
+#intro i { position: absolute; inset: 0; background: #0b1613; }
+#intro svg { position: relative; display: block; width: min(250px, 34vh); }
+#intro p { position: relative; margin-top: 20px; text-align: center; color: var(--yellow); font: 400 min(1.75rem, 7.2vw)/1.5 var(--hand); }
+#study.entering #boss-face { visibility: hidden; }
 #boss-end { position: absolute; left: 0; bottom: 34px; width: min(128px, 36%); }
 #boss-end.down { transform: rotate(-10deg); }
+#boss-end.shade { width: min(136px, 38%); filter: drop-shadow(0 0 5px var(--yellow)); }
+#boss-end.shade * { fill: #0f1c18; stroke: #0f1c18; }
 #stage.empty #boss-end { display: none; }
 @media (max-height: 640px) { #boss { margin-top: 8px; padding: 16px 12px 6px; } #boss svg { width: 62px; height: 60px; } #boss-say { left: 86px; top: 3px; font-size: 1rem; } }
 @media (max-height: 480px) { #question { font-size: 1.375rem; } .sound { margin: 0 auto 4px; } }
@@ -328,7 +335,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>
     </button>
   </div>
-  <div id="boss" hidden><span id="boss-face"></span><div><b>わすれんぼう大王<span id="boss-left"></span></b><p id="hp" aria-hidden="true"></p></div><p id="boss-say"></p></div>
+  <div id="boss" hidden><span id="boss-face"></span><div><b><span id="boss-name"></span><span id="boss-left"></span></b><p id="hp" aria-hidden="true"></p></div><p id="boss-say"></p></div>
   <div class="paper"><div>
     <p id="question"></p>
     <div id="wait" aria-hidden="true" hidden><i></i></div>
@@ -423,19 +430,61 @@ let golds = 0; // この回で金色になった数
 
 // ---- ボス戦 ----
 // まちがえた問題を見直すときの相手。体力は、まだできていない問題の数
-let boss = null; // { list: この戦いの問題, left: まだできていない問題 }
+let boss = null; // { list: この戦いの問題, left: まだできていない問題, kind: ボスの番号 }
 const FACES = {
   angry: '<path d="M62 70l30 12M158 70l-30 12" stroke="#2b1d18" stroke-width="7" stroke-linecap="round"/><ellipse cx="82" cy="94" rx="13" ry="14" fill="#fff"/><ellipse cx="138" cy="94" rx="13" ry="14" fill="#fff"/><circle cx="85" cy="96" r="6" fill="#2b1d18"/><circle cx="135" cy="96" r="6" fill="#2b1d18"/><path d="M72 124h76l-9 18-10-12-10 12-9-12-10 12-9-12-10 12z" fill="#fff" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/>',
   grin: '<path d="M62 72l30 8M158 72l-30 8M68 98q14-16 28 0M124 98q14-16 28 0" fill="none" stroke="#2b1d18" stroke-width="7" stroke-linecap="round"/><path d="M66 114q44 14 88 0-6 32-44 32t-44-32z" fill="#fff" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/><path d="M88 120v22M110 121v24M132 120v22" stroke="#2b1d18" stroke-width="4"/>',
   hit: '<path d="M70 82l22 12-22 12M150 82l-22 12 22 12" fill="none" stroke="#2b1d18" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="110" cy="130" rx="15" ry="12" fill="#2b1d18"/>',
   down: '<path d="M70 82l22 22M92 82l-22 22M128 82l22 22M150 82l-22 22" stroke="#2b1d18" stroke-width="7" stroke-linecap="round"/><path d="M84 134q13-14 26 0t26 0" fill="none" stroke="#2b1d18" stroke-width="6" stroke-linecap="round"/><path d="M118 136v12a8 8 0 0 0 16 0v-12z" fill="#ff8272"/>',
 };
-const bossPicture = (face) => `<svg viewBox="0 0 220 210" aria-hidden="true"><g fill="#f1f3ea" opacity=".35"><circle cx="22" cy="186" r="13"/><circle cx="42" cy="194" r="10"/><circle cx="196" cy="188" r="14"/><circle cx="174" cy="196" r="9"/></g><path d="M50 52L38 14l34 26zM170 52l12-38-34 26z" fill="#ffdc6b" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/><path d="M22 112L4 128l12 16 14-12zM198 112l18 16-12 16-14-12z" fill="#c99a62" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/><rect x="26" y="42" width="168" height="112" rx="26" fill="#d9ab70" stroke="#2b1d18" stroke-width="6"/><path d="M44 56h110" stroke="#f0cf9d" stroke-width="7" stroke-linecap="round"/><path d="M22 150h176v26q0 14-14 14H36q-14 0-14-14z" fill="#5b7fb5" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M52 153v34M81 153v34M110 153v34M139 153v34M168 153v34" stroke="#41608f" stroke-width="5"/>${FACES[face]}</svg>`;
+// 倒した数がEACHを超えるたびに、次のボスになる。全種類を倒したあとは、どれが出るか分からない
+const EACH = 5;
+const BOSSES = [
+  { name: "わすれんぼう大王", body: '<g fill="#f1f3ea" opacity=".35"><circle cx="22" cy="186" r="13"/><circle cx="42" cy="194" r="10"/><circle cx="196" cy="188" r="14"/><circle cx="174" cy="196" r="9"/></g><path d="M50 52L38 14l34 26zM170 52l12-38-34 26z" fill="#ffdc6b" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/><path d="M22 112L4 128l12 16 14-12zM198 112l18 16-12 16-14-12z" fill="#c99a62" stroke="#2b1d18" stroke-width="5" stroke-linejoin="round"/><rect x="26" y="42" width="168" height="112" rx="26" fill="#d9ab70" stroke="#2b1d18" stroke-width="6"/><path d="M44 56h110" stroke="#f0cf9d" stroke-width="7" stroke-linecap="round"/><path d="M22 150h176v26q0 14-14 14H36q-14 0-14-14z" fill="#5b7fb5" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M52 153v34M81 153v34M110 153v34M139 153v34M168 153v34" stroke="#41608f" stroke-width="5"/>' },
+  { name: "ねむねむ男爵", body: '<path d="M30 44q-22-16-20 4 4 8 10 12-12 50 0 96-8 6-10 14 2 18 22 4 78 16 156 0 20 14 22-4-2-8-10-14 12-46 0-96 8-4 10-12 2-20-20-4-80-14-160 0z" fill="#b9b4e6" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M48 62q60-10 116 0" fill="none" stroke="#dedbf7" stroke-width="7" stroke-linecap="round"/><path d="M62 40Q92-4 150 10q28 8 38 34-12-4-20 0 0-10-8-12 2 8-2 14z" fill="#5b7fb5" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><circle cx="190" cy="50" r="11" fill="#f1f3ea" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M60 40q50-12 100 6" fill="none" stroke="#f1f3ea" stroke-width="12" stroke-linecap="round"/>' },
+  { name: "あとまわし伯爵", body: '<path d="M66 178l-16 22M154 178l16 22" stroke="#2b1d18" stroke-width="14" stroke-linecap="round"/><path d="M26 62a30 30 0 0 1 50-32zM194 62a30 30 0 0 0-50-32z" fill="#ffdc6b" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M110 26V12M96 10h28" stroke="#2b1d18" stroke-width="9" stroke-linecap="round"/><circle cx="110" cy="108" r="82" fill="#ff8272" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><circle cx="110" cy="108" r="65" fill="#f8f1dd" stroke="#2b1d18" stroke-width="5"/><path d="M110 47v8M110 161v8M49 108h8M163 108h8" stroke="#2b1d18" stroke-width="5" stroke-linecap="round"/>' },
+  { name: "うっかりインク", body: '<path d="M82 14h56v34H82z" fill="#ffdc6b" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M74 44h72v16q48 10 48 62v44q0 24-24 24H50q-24 0-24-24v-44q0-52 48-62z" fill="#6fa3a8" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M29 112q20 14 40 0t41 0 41 0 40 0v52q0 23-23 23H52q-23 0-23-23z" fill="#5d86ab"/><path d="M42 112q6-26 26-34" fill="none" stroke="#b9dcdc" stroke-width="7" stroke-linecap="round"/><path d="M26 122v44q0 24 24 24h120q24 0 24-24v-44" fill="none" stroke="#2b1d18" stroke-width="6" stroke-linejoin="round"/><path d="M186 40q-12 16 0 22 12-6 0-22z" fill="#5d86ab" stroke="#2b1d18" stroke-width="4"/>' },
+];
+const nextBoss = () => (saved.beaten < EACH * BOSSES.length ? Math.floor(saved.beaten / EACH) : Math.floor(Math.random() * BOSSES.length));
+const bossPicture = (kind, face) => `<svg viewBox="0 0 220 210" aria-hidden="true">${BOSSES[kind].body}${FACES[face]}</svg>`;
+// 登場シーン。真ん中に現れて、上のいつもの場所へ移る。画面を押すと飛ばせる
+const ENTER = 2000;
+let entering = false;
+function enter(again) {
+  const view = document.createElement("div");
+  view.id = "intro";
+  view.innerHTML = `<i></i>${bossPicture(boss.kind, "angry")}<p>${BOSSES[boss.kind].name}が<br>${again ? "また" : ""}現れた！</p>`;
+  $("study").append(view);
+  $("study").classList.add("entering");
+  const [dim, body, text] = view.children;
+  const from = body.getBoundingClientRect(), to = $("boss-face").firstChild.getBoundingClientRect();
+  const home = `translate(${to.x + to.width / 2 - from.x - from.width / 2}px, ${to.y + to.height / 2 - from.y - from.height / 2}px) scale(${to.width / from.width})`;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches; // 動きを減らす設定なら、その場に出すだけ
+  const move = (what, steps) => what.animate(steps.map(([ms, opacity, transform = "none", easing = "linear"]) =>
+    ({ offset: ms / ENTER, opacity, transform: still ? "none" : transform, easing })), { duration: ENTER, fill: "both" });
+  move(dim, [[0, 0], [150, .92], [1500, .92], [1900, 0], [ENTER, 0]]);
+  move(text, [[0, 0, "translateY(14px)"], [380, 0, "translateY(14px)"], [520, 1], [1400, 1], [1550, 0], [ENTER, 0]]);
+  const last = move(body, [[0, 0, "translateY(90px) scale(.2)", "ease-out"], [260, 1, "translateY(-14px) scale(1.15)"], [400, 1], [800, 1],
+    [870, 1, "translateX(-9px) rotate(-4deg)"], [940, 1, "translateX(9px) rotate(4deg)"], [1010, 1, "translateX(-6px) rotate(-3deg)"], [1080, 1],
+    [1500, 1, "none", "ease-in-out"], [1900, 1, home], [ENTER, 1, home]]);
+  const done = () => {
+    if (!view.isConnected) return;
+    view.remove();
+    $("study").classList.remove("entering");
+    entering = false;
+    if ($("study").hidden) return;
+    if (!listening) play("q");
+    else if (audio.currentTime < cues[0].time) audio.currentTime = cues[0].time;
+  };
+  view.onclick = done;
+  last.onfinish = done;
+}
 function drawBoss(face, say = "") {
   $("boss").hidden = !boss;
   if (!boss) return;
   $("boss").className = face;
-  $("boss-face").innerHTML = bossPicture(face);
+  $("boss-face").innerHTML = bossPicture(boss.kind, face);
+  $("boss-name").textContent = BOSSES[boss.kind].name;
   $("boss-say").textContent = say;
   $("boss-left").textContent = `のこり ${boss.left.size}`;
   $("hp").classList.toggle("many", boss.list.length > 15);
@@ -760,7 +809,7 @@ function join(rate, stsd, sizes, parts) {
 
 // 選んだ問題を1本につなぎ、どこで何が始まるか（cues）を覚える。cuesのpartは、0が問題、1が答え
 // foundがなければ音なし。音声の代わりに、文章を読むのにかかる時間だけ無音を入れる（formは音声の形の見本）
-function build(list, found, form) {
+function build(list, found, form, lead = 0) {
   const sizes = [], parts = [], marks = [];
   let first = form ?? null;
   const files = list.map((p) => ["_q", "_a"].map((part) => {
@@ -783,6 +832,7 @@ function build(list, found, form) {
     parts.push(body);
   };
   const read = (text) => quiet(Math.max(2, text.length / READ) / saved.speed); // こちらは速さに合わせて縮む
+  if (lead) quiet(lead); // ボスが登場するあいだ
   files.forEach(([q, a], i) => {
     const time = () => sizes.length * FRAME / first.rate;
     marks.push({ i, part: 0, time: time() });
@@ -1084,7 +1134,7 @@ async function start(list, keep = true, fight = false) {
   forget();
   if (saved.voice !== "音なし" || silent) sound(HUSH, 1);
   queue = saved.limit ? list.slice(0, saved.limit) : list; at = 0; session = []; keepPlace = keep;
-  boss = fight ? { list: queue, left: new Set(queue) } : null;
+  boss = fight ? { list: queue, left: new Set(queue), kind: fight.kind ?? nextBoss() } : null;
   longest = golds = 0; record = saved.best;
   try {
     if (saved.listen) {
@@ -1094,7 +1144,7 @@ async function start(list, keep = true, fight = false) {
         if (!some) throw new Error("音声が1つも入っていません");
         [found, form] = [null, frames(new Uint8Array(some))];
       }
-      const [blob, marks] = build(queue, found, form);
+      const [blob, marks] = build(queue, found, form, boss ? ENTER / 1000 : 0);
       cues = marks;
       URL.revokeObjectURL(track);
       track = URL.createObjectURL(blob);
@@ -1108,7 +1158,9 @@ async function start(list, keep = true, fight = false) {
     return notice(`始められませんでした。${e.message}。`);
   } finally { starting = false; }
   screen("study");
+  entering = !!boss;
   question();
+  if (boss) enter(fight.kind !== undefined);
 }
 function question() {
   const p = queue[at];
@@ -1129,7 +1181,7 @@ function question() {
   $("wait").firstChild.style.transform = "none";
   $("show").textContent = "答えを見る";
   document.querySelector(".paper").scrollTop = 0;
-  if (!listening) play("q");
+  if (!listening && !entering) play("q");
 }
 function reveal() {
   const p = queue[at];
@@ -1288,8 +1340,9 @@ function result() {
   const won = boss && !boss.left.size;
   if (boss) {
     if (won) { saved.beaten++; save(); }
-    $("boss-end").innerHTML = bossPicture(won ? "down" : "grin");
-    $("boss-end").className = won ? "down" : "";
+    const fresh = won && saved.beaten % EACH === 0 && saved.beaten / EACH < BOSSES.length; // 次は新しいボス。影だけ見せる
+    $("boss-end").innerHTML = bossPicture(fresh ? saved.beaten / EACH : boss.kind, won && !fresh ? "down" : "grin");
+    $("boss-end").className = fresh ? "shade" : won ? "down" : "";
     $("score").textContent = won ? "ボスを倒した！" : "ボスは逃げた！";
     $("comment").textContent = won ? `まちがえた問題を${boss.list.length}問、ぜんぶ克服しました。`
       : `のこり${boss.left.size}問: ${[...boss.left].map(label).join("、")}`;
@@ -1297,10 +1350,12 @@ function result() {
   $("best").hidden = longest < 2;
   $("best").textContent = longest > record ? `新記録！ ${longest}問連続` : `${longest}問連続（最高は${saved.best}問）`;
   if (won) {
-    $("best").textContent = `倒したボス ${saved.beaten}体目${longest > 1 && longest > record ? `\n${$("best").textContent}` : ""}`;
+    const news = saved.beaten % EACH || saved.beaten / EACH > BOSSES.length ? ""
+      : saved.beaten / EACH === BOSSES.length ? `\n${BOSSES.length}種類のボスを、ぜんぶ倒した！` : "\n新しいボスの気配がする…";
+    $("best").textContent = `倒したボス ${saved.beaten}体目${news}${longest > 1 && longest > record ? `\n${$("best").textContent}` : ""}`;
     $("best").hidden = false;
   }
-  const rest = boss ? boss.list.filter((p) => boss.left.has(p)) : ng, fight = !!boss;
+  const rest = boss ? boss.list.filter((p) => boss.left.has(p)) : ng, fight = boss ?? false; // 逃げたボスは、同じボスのまま
   $("again").hidden = !rest.length;
   $("again").textContent = fight ? "のこりの問題でもう一度戦う" : "まちがえた問題をもう一度";
   $("again").onclick = () => start(rest, false, fight);
