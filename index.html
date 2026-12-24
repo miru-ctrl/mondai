@@ -1382,7 +1382,7 @@ function speak(name) {
   URL.revokeObjectURL(cheer.url);
   sound(cheer.url = builtIn(name), 1);
 }
-// スタート画面にいる間だけ、音の出口を開けたままにして、押した瞬間に声を出す
+// スタート画面にいる間だけ、音の出口を開けたままにして、決めた間で声を出す
 function openMouth() {
   const Context = window.AudioContext ?? window.webkitAudioContext;
   if (!Context) return;
@@ -1409,6 +1409,7 @@ function shutMouth() {
   mouth.suspend().catch(() => {});
   if (navigator.audioSession) navigator.audioSession.type = "auto";
 }
+const BREATH = 0.12; // 指をはなしてから話し始めるまでの間（秒）。すぐすぎると落ち着かない
 const mouthOpen = () => mouth?.state === "running" && Object.keys(shouts).length === 4;
 document.addEventListener("visibilitychange", () => { // ほかのアプリから戻ると、開いているように見えて鳴らないことがあるので、開け直す
   if ($("quest").hidden || $("gate").hidden) return;
@@ -1421,7 +1422,7 @@ function call(name) {
     voice.connect(mouth.destination);
     shouting?.stop();
     shouting = null;
-    voice.start();
+    voice.start(mouth.currentTime + BREATH);
     stop();
     shouting = voice;
     return;
@@ -1457,12 +1458,7 @@ for (const who of Object.keys(READERS)) {
     say.style.animation = "";
     button.classList.add("hop");
   };
-  let touched = false;
-  $(`gate-${who}`).onpointerdown = (e) => { // 指がふれた瞬間に話す。はなすまで待たない
-    touched = e.isPrimary && e.button === 0 && mouthOpen();
-    if (touched) toggle();
-  };
-  $(`gate-${who}`).onclick = (e) => { if (!touched || !e.detail) toggle(); touched = false; };
+  $(`gate-${who}`).onclick = toggle;
 }
 $("gate-say").onanimationend = () => { $("gate-say").hidden = true; };
 $("gate").addEventListener("pointerdown", finishOpening, true);
