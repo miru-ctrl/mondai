@@ -38,6 +38,9 @@ document.getElementById("touch-icon").href = ICONS[icon][1];
 }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; background: var(--board); overscroll-behavior: none; }
+/* iPhoneのホーム画面から開くと、画面が時計の帯のぶん短く数えられ、押した所と反応する所がずれることがある。100vhにすると、本当の高さに直る */
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
+html.short, html.short body { height: 100% !important; }
 body { color: var(--chalk); font-family: var(--plain); -webkit-text-size-adjust: 100%; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
@@ -60,9 +63,9 @@ button:disabled { opacity: .4; cursor: default; }
   height: 100dvh; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px);
 }
+@media (display-mode: standalone), (display-mode: fullscreen) { .screen { height: 100%; } } /* 高さの数え方を、画面全体と1つにそろえる */
 
 /* はじめの画面 */
-#home { overflow-y: auto; gap: 14px; }
 #install { overflow-y: auto; gap: 24px; }
 .icons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; }
 .icons button { padding: 10px 0 8px; border-radius: 16px; font-size: .9375rem; color: var(--dust); }
@@ -116,9 +119,10 @@ summary .arrow { width: 20px; stroke: var(--dust); }
 .fold summary { min-height: 44px; font-weight: 400; color: var(--dust); }
 .fold .quiet { width: 100%; margin: 4px 0 16px; }
 /* 「始める」は、いつも画面の下に出しておく */
-#home { padding-bottom: 0; }
-#home > * { flex: none; }
-.bar { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 calc(env(safe-area-inset-bottom) + 16px); background: var(--board); box-shadow: 0 -1.5px 0 var(--line); }
+#home { padding: 0; } /* 動くのは上の中身だけ。ボタンは外に置くので、画面を回してもゆれない */
+#home-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: calc(env(safe-area-inset-top) + 20px) 24px 14px; }
+#home-list > * { flex: none; }
+.bar { flex: none; margin: 0 24px; padding: 12px 0 calc(env(safe-area-inset-bottom) + 16px); background: var(--board); box-shadow: 0 -1.5px 0 var(--line); }
 fieldset { border: 0; padding: 0; min-width: 0; }
 legend { font-size: 1.125rem; font-weight: 700; margin-bottom: 10px; padding: 0; }
 legend span { display: flex; align-items: center; gap: 8px; }
@@ -268,7 +272,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   flex: none; display: flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px 0 8px; border-radius: 11px;
   background: linear-gradient(160deg, #3f3a63, #7a4f48); color: #e9e4da; font: 400 .9375rem/1 var(--hand);
 }
-#quest { position: fixed; inset: 0; z-index: 8; background: #2a2354; overflow: hidden; }
+#quest { position: fixed; inset: 0; z-index: 8; background: #2a2354; overflow: hidden; overflow: clip; } /* touch-action: none は入れない。なぞった直後のタップが効かなくなる */
 #quest > div { position: absolute; inset: 0; }
 #quest .night { white-space: nowrap; border-radius: 12px; min-height: 44px; padding: 0 16px; background: rgb(20 16 50 / .62); font-size: .9375rem; }
 #quest .gold { border-radius: 18px; min-height: 64px; padding: 8px 16px; background: var(--yellow); color: #2a2050; box-shadow: 0 5px 0 #c98f3c; font-weight: 700; font-size: 1.1875rem; line-height: 1.35; }
@@ -639,6 +643,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 </main>
 
 <main id="home" class="screen" hidden>
+  <div id="home-list">
   <header>
     <p class="online" id="online" role="status" hidden>機内モードがオフのようです。<span>ネットにつながっています。機内モードをオンに、Wi-Fiをオフにすると消えます。</span></p>
     <div class="head"><h1 id="title"></h1><button id="quest-open"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 22V3" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6 4c4-2.500 7 2.500 13 0v9c-6 2.500-9-2.500-13 0z" fill="#ffdc6b"/></svg>ぼうけん</button></div>
@@ -682,6 +687,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <button class="remove" id="paste">コピーした記録を入れる</button>
   </div>
   </details>
+  </div>
   <div class="bar"><button class="main-button" id="continue"></button></div>
 </main>
 
@@ -1379,7 +1385,7 @@ $("ask").oncancel = () => answered(false);
 const solved = (results) => `解いた問題 ${Object.keys(results).length}問`;
 document.querySelector(".fold").addEventListener("toggle", (e) => { // 「その他」を開いたら、いちばん下のボタンまで見せる
   if (!e.target.open) return;
-  $("home").scrollTo({ top: $("home").scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("home-list").scrollTo({ top: $("home-list").scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 });
 $("copy").onclick = async () => {
   if (!await ask("記録をコピーしますか？", `いまの記録: ${solved(saved.results)}\n前にコピーしたものは、これに変わります。`, "コピーする")) return;
@@ -1471,7 +1477,7 @@ async function picture(img, key) {
   img.hidden = !pictures[key];
   if (pictures[key]) { img.src = pictures[key]; await img.decode().catch(() => {}); }
 }
-function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); }
+function view(name) { for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); settle(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -1513,8 +1519,34 @@ function spaceOut() { // 題名の下の文と「今日のボス」のふき出�
   const space = below - head.offsetTop - line.offsetTop - line.offsetHeight;
   if (space < 14) head.style.marginTop = `${Math.max(-34, space - 14)}px`;
 }
-addEventListener("resize", () => {
+// 100vhにしても本当の高さに広がらなかったら、はみ出したぶん画面が動いてしまうので、見えている高さに合わせる
+let growing;
+function fitRoot() {
+  clearTimeout(growing);
+  growing = setTimeout(() => {
+    const root = document.documentElement;
+    if (root.getBoundingClientRect().height <= innerHeight + 1 || document.activeElement?.matches("input, textarea")) return;
+    root.classList.add("short");
+    scrollTo(0, 0);
+    stretch();
+  }, 2000);
+}
+fitRoot();
+addEventListener("resize", fitRoot);
+// 画面ごと少し動いていたら、もとの位置にもどす。動いたままだと、押した所の少し上が反応してしまう
+function settle() {
   if ($("quest").hidden) return;
+  if (scrollY || window.visualViewport?.offsetTop) scrollTo(0, 0);
+  stretch();
+}
+addEventListener("scroll", () => { if (!$("quest").hidden && scrollY) scrollTo(0, 0); });
+window.visualViewport?.addEventListener("scroll", settle);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) settle(); });
+addEventListener("resize", () => {
+  if ($("quest").hidden) { // 画面を回したあとに、画面ごと少し動いたままにしない。文字を打っている間はさわらない
+    if (scrollY && !document.activeElement?.matches("input, textarea")) scrollTo(0, 0);
+    return;
+  }
   stretch();
   if (!$("gate").hidden) drawScene();
 });
