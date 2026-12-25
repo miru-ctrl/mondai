@@ -494,7 +494,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .box { display: inline-grid; place-items: center; width: 1.4em; height: 1.55em; margin: 2px 1px; border-radius: 7px; background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1.5px rgb(255 220 107 / .5); color: var(--yellow); vertical-align: middle; line-height: 1; }
 .box.now { box-shadow: inset 0 0 0 2.5px var(--yellow); animation: box-now .8s ease-in-out infinite alternate; }
 @keyframes box-now { to { background: rgb(255 220 107 / .3); } }
-.box.in { box-shadow: none; background: rgb(255 220 107 / .2); } .box.new { animation: box-in .3s cubic-bezier(.3, 1.7, .4, 1); }
+.box.in { box-shadow: none; background: rgb(255 220 107 / .2); } .box.new { animation: box-in .3s cubic-bezier(.3, 1.7, .4, 1) backwards; } .box.mate { box-shadow: inset 0 0 0 2.5px var(--yellow); }
 @keyframes box-in { from { transform: scale(1.8); } }
 .box.fin { background: var(--yellow); color: #3a2208; box-shadow: none; animation: box-fin .5s; }
 @keyframes box-fin { 40% { transform: translateY(-7px) scale(1.12); } }
@@ -1891,7 +1891,7 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
   const { parts, n } = trial, part = (text, k) => (k === hot ? Object.assign(document.createElement("em"), { textContent: text }) : document.createTextNode(text));
   $("made").replaceChildren(...parts.slice(0, n).map(part), ...(n < parts.length ? [document.createElement("u")] : []));
 }
-// 文字パネル: 答えの大事な言葉を穴あきにして、1文字ずつ組み立てる。ちがう字は入らないので、まちがった言葉は画面に出ない
+// 文字パネル: 答えの大事な言葉を穴あきにして、言葉の1文字目を押すと、その言葉が全部入る。ちがう字は入らないので、まちがった言葉は画面に出ない
 // 漢字と、カタカナの言葉は全部穴にする。見えているのは、ほとんどひらがなだけ
 const RUN = 15; // 一度に出す穴は15個まで
 const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].map((m) => ({ word: m[0], at: m.index }));
@@ -1902,7 +1902,8 @@ function holesFor(parts) { // 部分をまたいで、15個までまとめる。
     const words = wordsIn(text), size = words.reduce((n, w) => n + w.word.length, 0);
     if (now && now.word.length + size > RUN) now = null; // 部分の途中では、なるべく切らない
     for (const { word, at } of words) {
-      if (!now || now.word.length + word.length > RUN) holes.push(now = { word: "", spots: [], from: [] });
+      if (!now || now.word.length + word.length > RUN) holes.push(now = { word: "", heads: [], spots: [], from: [] });
+      for (let k = 0; k < word.length; k += 4) if (!k || word.length - k > 1) now.heads.push(now.word.length + k); // 押すのは言葉の1文字目だけ。長い言葉は4文字ごと
       now.word += word;
       now.spots.push(...[...word].map((_, k) => start + at + k));
       now.from.push(...[...word].map(() => part));
@@ -1914,11 +1915,11 @@ function holesFor(parts) { // 部分をまたいで、15個までまとめる。
 }
 // パネルはいつも8枚。押すと2枚（押した札と、使わない札1枚）だけ入れかわり、残りは動かない
 // 押した札だけを変えると、変わった札が先の答えだと分かってしまう
-const SHOWN = 8, AHEAD = 3; // 先の3文字までは、必ず8枚の中にある
+const SHOWN = 8, AHEAD = 3; // 先の3つまでは、必ず8枚の中にある
 const isKana = (c) => /[ァ-ヴー]/.test(c);
-function dealTiles(word) {
+function dealTiles(word, avoid = word) {
   const others = new Set();
-  for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (!word.includes(c)) others.add(c);
+  for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (!avoid.includes(c)) others.add(c);
   const deck = { word, next: Math.min(AHEAD, word.length), pool: mix([...others]), shown: [] };
   deck.shown = [...word.slice(0, deck.next)];
   while (deck.shown.length < SHOWN) {
@@ -1952,14 +1953,15 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
   return two;
 }
 function drawHoles(done) {
-  const { parts, holes, hole, letters } = trial, text = parts.join(""), end = holes[hole].end, made = [];
+  const { parts, holes, hole, letters, since } = trial, next = holes[hole].heads.find((k) => k > letters) ?? holes[hole].word.length, text = parts.join(""), end = holes[hole].end, made = [];
   let from = 0;
   holes.forEach(({ word, spots }, n) => {
     if (n < hole || spots[0] >= end) return;
     spots.forEach((at, k) => {
       const box = document.createElement("span"), now = n === hole;
       if (at > from) made.push(text.slice(from, at));
-      box.className = `box ${!now ? "" : done ? "fin" : k < letters ? (k === letters - 1 ? "in new" : "in") : k === letters ? "now" : ""}`;
+      box.className = `box ${!now ? "" : done ? "fin" : k < letters ? (k >= since ? "in new" : "in") : k === letters ? "now" : k < next ? "mate" : ""}`;
+      if (now && !done && k >= since && k < letters) box.style.animationDelay = `${(k - since) * .09}s`;
       if (done && now) box.style.animationDelay = `${k * .04}s`;
       if (now && k < letters) box.textContent = word[k];
       made.push(box);
@@ -1978,14 +1980,14 @@ function showHole() { // 画面が小さいときは、パネルを下に置い�
   else if (b.top < a.top + 6) area.scrollTop -= a.top + 6 - b.top;
 }
 function askWord() {
-  const { word } = trial.holes[trial.hole];
-  trial.letters = trial.slips = 0;
+  const { word, heads } = trial.holes[trial.hole];
+  trial.letters = trial.since = trial.slips = 0;
   trial.open = true;
   $("trial-count").textContent = trial.holes.length > 1 ? `${trial.hole + 1} / ${trial.holes.length}` : "";
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = "tiles";
-  trial.deck = dealTiles(word);
+  trial.deck = dealTiles(heads.map((k) => word[k]).join(""), word);
   trial.pressed = null;
   $("ways").replaceChildren(...trial.deck.shown.map((c) => {
     const b = document.createElement("button");
@@ -2022,7 +2024,7 @@ function chainUp(ok) {
 function pressTile(button) {
   if (!trial?.open || button.disabled) return;
   if (trial.pressed === button && Date.now() - trial.pressedAt < 400) return; // 2度押し。もう次の字に変わっている
-  const mine = trial, { word, from } = trial.holes[trial.hole];
+  const mine = trial, { word, heads, from } = trial.holes[trial.hole];
   if (button.textContent !== word[trial.letters]) {
     trial.n = from[trial.letters]; // あとで見直すとき、赤くする所
     chainUp(false);
@@ -2044,8 +2046,10 @@ function pressTile(button) {
     trial.open = false;
     return void setTimeout(() => trial === mine && complete(), 1000);
   }
-  chainUp(true);
-  trial.letters++;
+  const step = heads.indexOf(trial.letters) + 1;
+  trial.since = trial.letters;
+  trial.letters = heads[step] ?? word.length;
+  for (let k = trial.since; k < trial.letters; k++) chainUp(true);
   trial.slips = 0;
   trial.pressed = button;
   trial.pressedAt = Date.now();
@@ -2054,7 +2058,7 @@ function pressTile(button) {
   if (done) {
     button.disabled = true;
     button.classList.add("used");
-  } else for (const n of swapTiles(trial.deck, tiles.indexOf(button), trial.letters)) {
+  } else for (const n of swapTiles(trial.deck, tiles.indexOf(button), step)) {
     tiles[n].textContent = trial.deck.shown[n];
     tiles[n].classList.remove("fresh", "wrong");
     void tiles[n].offsetWidth;
