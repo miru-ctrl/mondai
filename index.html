@@ -777,6 +777,18 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #quest[data-sky="day"] #map { --k1: #a6d277; --k2: #98c868; --k3: #8bbd5a; --k4: #9fcd70; }
 #quest[data-sky="day"] #trial #road:not(.lord) { --h1: #7cc643; --h2b: #38941b; }
 #quest { --fly: color-mix(in srgb, var(--cast) 42%, #12394c); --fly2: color-mix(in srgb, var(--cast) 74%, #12394c); } #quest[data-sky="night"] { --fly2: #2a5a6c; } #quest[data-sky="day"] { --fly2: color-mix(in srgb, var(--cast) 52%, #12394c); } .fill-fly { fill: var(--fly); } .fill-fly2 { fill: var(--fly2); }
+#map-again { position: absolute; width: 124px; height: 74px; margin: -37px 0 0 -62px; padding: 0; background: none; border: 0; box-shadow: none; color: #3b2716; }
+#map-again span { position: absolute; left: 14px; right: 0; top: 13px; text-align: center; font: 400 17px/1.4 var(--hand); white-space: nowrap; } #map-again:active { transform: translateY(2px); }
+#map-trip { position: absolute; margin: 0; transform: translate(-50%, -50%); padding: 5px 10px; border-radius: 12px; background: rgb(12 52 70 / .82); color: #fff; text-align: center; white-space: nowrap; font-size: .8125rem; line-height: 1.4; }
+#quest .spot:not(:disabled):not(.done):not(.on) { background: #1f6480; color: #fff; box-shadow: 0 0 0 3px #e4f1f2; }
+#retrip { box-sizing: border-box; width: min(480px, calc(100% - 32px)); max-width: none; max-height: none; margin: auto auto calc(env(safe-area-inset-bottom) + 16px); padding: 20px 20px 12px; border: 0; border-radius: 24px; overflow: visible; background: #fdf8ea; color: #0e3547; line-height: 1.5; }
+#retrip::backdrop { background: rgb(8 34 48 / .6); }
+#retrip-who { display: flex; justify-content: center; align-items: flex-end; gap: 26px; height: 122px; margin: -90px 0 10px; } #retrip-who img { height: 122px; } #retrip-who img:first-child { transform: scaleX(-1); }
+#retrip h2 { margin: 0 0 4px; text-align: center; font: 400 min(1.5rem, 6.2vw)/1.35 var(--hand); color: inherit; } #retrip > p { margin: 0 0 12px; text-align: center; font-size: min(1rem, 4.4vw); }
+#retrip dl { margin: 0; } #retrip dl div { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid rgb(14 53 71 / .14); } #retrip dt { flex: none; width: 6.1em; font-weight: 700; color: #2c6a74; } #retrip dd { margin: 0; }
+#retrip-go { width: 100%; margin-top: 12px; } #retrip-no { width: 100%; min-height: 48px; margin-top: 8px; background: none; border: 0; box-shadow: none; color: #0e3547; font-size: 1.0625rem; }
+@media (max-height: 640px) { #retrip-who { display: none; } }
+@media (max-width: 350px) { #map-trip { font-size: .75rem; padding: 5px 7px; } #retrip dl { font-size: .9375rem; } }
 </style>
 </head>
 <body>
@@ -935,6 +947,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="land"></div>
     <button id="map-go" class="gold"></button>
   </div>
+  <dialog id="retrip" aria-labelledby="retrip-title"><div id="retrip-who" aria-hidden="true"><img id="retrip-tomo" alt=""><img id="retrip-shiori" alt=""></div><h2 id="retrip-title">はじめから旅に出ますか？</h2><p>わすれんぼう大王たちが、また現れます。</p><dl><div><dt>最初に戻る</dt><dd>ステージの進み具合と★</dd></div><div><dt>そのまま残る</dt><dd>町の明かり、集めた飾り、今日のボスを倒した日</dd></div><div><dt>記録に残る</dt><dd id="retrip-stars"></dd></div></dl><button id="retrip-go" class="gold">はじめから旅に出る</button><button id="retrip-no">やめる</button></dialog>
   <div id="trial" class="sheet" hidden>
     <div class="bar-top"><div id="hearts" role="img"></div><span id="trial-count"></span><button id="trial-back" class="night">やめる</button></div>
     <div id="road" aria-hidden="true"></div>
@@ -991,7 +1004,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, fest: {}, tale: false, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
 
@@ -1591,6 +1604,7 @@ $("paste").onclick = async () => {
   saved.lamps = Object.fromEntries(Object.entries(from.lamps ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.fest = Object.fromEntries(Object.entries(from.fest ?? {}).filter(([book, n]) => (/^\d+$/.test(book) || book === String(ALL)) && Number.isInteger(n) && n > 0));
   saved.tale = from.tale === true;
+  saved.trips = Object.fromEntries(Object.entries(from.trips ?? {}).filter(([book, v]) => (numbers(Number(book)) || book === String(ALL)) && v && Number.isInteger(v.count) && v.count > 1).map(([book, v]) => [book, { count: v.count, stars: size(v.stars), clears: size(v.clears), beat: size(v.beat) }]));
   const whole0 = (n) => (Number.isInteger(n) && n > 0 ? n : 0), run0 = whole0(from.chain?.now);
   saved.chain = { now: run0, best: Math.max(run0, whole0(from.chain?.best)) };
   saved.champ = Object.fromEntries(Object.entries(from.champ ?? {}).filter(([book, n]) => (numbers(Number(book)) || book === String(ALL)) && Number.isInteger(n) && n > 0));
@@ -1783,7 +1797,7 @@ function keepClear(i, back) { // クリアした日を覚える
 }
 // 全部のステージをクリアすると、城にラスボスが現れて空が暗くなる。倒すと朝が来る
 const allClear = () => stages.length > 0 && stages.every((_, i) => starsOf(i));
-const skyMood = () => (!allClear() ? "" : saved.champ[saved.book] ? "morning" : "dark");
+const skyMood = () => (!allClear() ? "" : (saved.champ[saved.book] ?? 0) > (saved.trips[saved.book]?.beat ?? 0) ? "morning" : "dark");
 const CROWN = '<svg class="crown" viewBox="56 -2 108 54" role="img" aria-label="制覇"><path d="M68 48L58 8l27 17L110 1l25 24 27-17-10 40q-42-15-84 0z" fill="#ffd23f" stroke="#9e7c2a" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 let calmed = -1; // 追いはらったばかりのステージ。地図で1回だけ光らせる
 function gate() {
@@ -1927,7 +1941,7 @@ $("gate-map").onclick = () => { const back = visitor(); map(back < 0 ? goingTo()
 const SPOT_X = [104, 276, 126, 288, 110];
 function map(i) {
   view("map");
-  const gap = 112, H = stages.length * gap + 210, X = (n) => SPOT_X[n % SPOT_X.length], Y = (n) => H - 74 - n * gap;
+  const gap = 112, H = stages.length * gap + 270, X = (n) => SPOT_X[n % SPOT_X.length], Y = (n) => H - 134 - n * gap;
   const put = (what, x, y) => { what.style.left = `${x / 3.9}%`; what.style.top = `${100 * y / H}%`; };
   const land = document.createElement("div");
   land.style.aspectRatio = `390 / ${H}`;
@@ -1991,6 +2005,23 @@ function map(i) {
       });
     }
   });
+  const trip = saved.trips[saved.book];
+  if (starsOf(0)) {
+    const sign = document.createElement("button");
+    sign.id = "map-again";
+    sign.setAttribute("aria-label", "はじめから旅に出る");
+    sign.innerHTML = '<svg viewBox="0 0 124 74" width="124" height="74" aria-hidden="true"><ellipse cx="60" cy="69" rx="30" ry="4" fill="#0c3346" opacity=".22"/><path d="M56 30h8v39h-8z" fill="#8a6242"/><path d="M116 8H24L6 25L24 42H116Q120 42 120 38V12Q120 8 116 8z" fill="#c79a66"/><path d="M116 8H24L6 25H120V12Q120 8 116 8z" fill="#d8b07c"/></svg><span>はじめから</span>';
+    sign.onclick = againAsk;
+    put(sign, 204, H - 42);
+    land.append(sign);
+  }
+  if (trip) {
+    const past = document.createElement("p");
+    past.id = "map-trip";
+    past.innerHTML = `${trip.count}回目の旅<br>前の旅 ★${trip.stars}`;
+    put(past, starsOf(0) ? 332 : 214, H - 48);
+    land.append(past);
+  }
   const walker = document.createElement("img");
   walker.id = "walker"; walker.alt = "";
   land.append(walker);
@@ -2008,6 +2039,28 @@ function map(i) {
   $("land").scrollTop = land.offsetHeight * Y(i) / H - $("land").offsetHeight * .6;
 }
 $("map-back").onclick = gate;
+// ---- はじめから: 今の号の星と進み具合だけを最初に戻す。町の明かり・飾り・倒した日は残す ----
+const starsNow = () => stages.reduce((n, _, i) => n + starsOf(i), 0);
+const clearsOf = (book) => Math.max(Object.keys(saved.quest[book] ?? {}).length, saved.trips[book]?.clears ?? 0); // 宝箱の数。二度目の旅で、同じ所からもう一度は出ない
+$("retrip-no").onclick = () => $("retrip").close();
+$("retrip").onclick = (e) => { if (e.target === $("retrip")) $("retrip").close(); };
+function againAsk() {
+  $("retrip-stars").textContent = `前の旅 ★${starsNow()} / ${stages.length * HEARTS}`;
+  $("retrip-tomo").src = $("gate-tomo").querySelector("img").src;
+  $("retrip-shiori").src = $("gate-shiori").querySelector("img").src;
+  $("retrip").showModal();
+  $("retrip-no").focus({ preventScroll: true });
+}
+$("retrip-go").onclick = () => {
+  if (!$("retrip").open) return;
+  const book = saved.book;
+  saved.trips[book] = { count: (saved.trips[book]?.count ?? 1) + 1, stars: starsNow(), clears: clearsOf(book), beat: saved.champ[book] ?? 0 };
+  delete saved.quest[book];
+  delete saved.kept[book];
+  save();
+  $("retrip").close();
+  gate();
+};
 $("map-go").onclick = () => begin(picked);
 
 // 3択
@@ -2723,7 +2776,7 @@ function lordHit() { // 1問できた。半分になったら、本気を出す
   }, 750);
 }
 function lordGoal() {
-  const { hearts: left, wrong, mark } = trial, first = left && !saved.champ[saved.book], name = BOSSES.lord.name;
+  const { hearts: left, wrong, mark } = trial, first = left && skyMood() !== "morning", name = BOSSES.lord.name;
   trial = null;
   stop();
   view("goal");
@@ -3042,7 +3095,7 @@ const TREASURES = [
 const STEPS = [[5, "道に青い花が咲いた"], [10, "村に明かりがともった"], [15, "空にオーロラが出た"]];
 const treasure = (id) => TREASURES.find((t) => t.id === id);
 const boxes = () => { // まだ開けていない宝箱の数
-  const got = Object.values(saved.quest).reduce((n, stars) => n + Object.keys(stars).length, 0) + Object.keys(saved.days).length;
+  const got = [...new Set([...Object.keys(saved.quest), ...Object.keys(saved.trips)])].reduce((n, book) => n + clearsOf(book), 0) + Object.keys(saved.days).length;
   return Math.max(0, Math.min(got, TREASURES.length) - saved.found.length);
 };
 const portrait = (t) => `<g transform="scale(${t.size}) translate(${-t.mid[0]} ${-t.mid[1]})">${t.body}</g>`;
