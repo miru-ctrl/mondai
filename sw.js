@@ -1,5 +1,5 @@
 // 一度開いたあとは、この端末に残した画面だけで動く（オフライン用）
-const NAME = "mondai-5ac37852725c";
+const NAME = "mondai-75726873384e";
 const FILES = ["./", "manifest.webmanifest", "icon-180.png", "icon-512.png", "icon-mon.png", "icon-book.png", "icon-pen.png", "icon-ring.png", "icon-check.png"];
 addEventListener("install", (e) => {
   e.waitUntil(caches.open(NAME)

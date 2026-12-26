@@ -1006,7 +1006,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1604,6 +1604,7 @@ $("paste").onclick = async () => {
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
   saved.daily = null; // 今日のボスは選び直す
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
+  saved.deep = Object.fromEntries(Object.entries(from.deep ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.lamps = Object.fromEntries(Object.entries(from.lamps ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.fest = Object.fromEntries(Object.entries(from.fest ?? {}).filter(([book, n]) => (/^\d+$/.test(book) || book === String(ALL)) && Number.isInteger(n) && n > 0));
   saved.tale = from.tale === true;
@@ -2118,8 +2119,9 @@ function hearts(lost) {
   $("hearts").setAttribute("aria-label", `ハート ${trial.hearts}`);
   $("hearts").innerHTML = Array.from({ length: HEARTS }, (_, n) => `<svg viewBox="0 0 24 24" class="${lost && n === trial.hearts ? "lost" : ""}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A4.800 4.800 0 0 1 12 6.700 4.800 4.800 0 0 1 21.500 8.300C21.500 12 19 15.500 12 21z" fill="${n < trial.hearts ? "#ff8272" : "none"}" stroke="${n < trial.hearts ? "#ff8272" : "#8f84bd"}" stroke-width="2"/></svg>`).join("");
 }
-// 文の隠れ方。1: 今のまとまりだけ見える　2: 今当てた言葉だけ見える（まちがえずに正解したことのある問題。またまちがえたら1にもどる）
-const veilOf = (p) => (saved.lamps[p.number] && !saved.weak[p.number] ? 2 : 1);
+// 文の隠れ方。1: 今のまとまりだけ見える　2: 今当てた言葉だけ見える（まちがえずに正解したことのある問題）
+// 3: 当てた言葉も、少しすると隠れる。2回まちがえても光らない（2もまちがえずに正解した問題）。どれも、まちがえたら1にもどる
+const veilOf = (p) => (saved.weak[p.number] || !saved.lamps[p.number] ? 1 : saved.deep[p.number] ? 3 : 2);
 function pose() {
   const p = queue[at];
   trial.parts = pieces(whole(p));
@@ -2136,7 +2138,7 @@ function pose() {
     askWord();
     if (trial.veil > 1) {
       $("verdict").className = "tip";
-      $("verdict").textContent = "覚えた問題。今の言葉だけ見えるよ";
+      $("verdict").textContent = trial.veil > 2 ? "得意な問題。当てた言葉も隠れるよ" : "覚えた問題。今の言葉だけ見えるよ";
     }
   } else askNext(); // 穴にできる言葉がない答えだけ、3択にする
   $("ask-area").scrollTop = 0;
@@ -2253,9 +2255,10 @@ function drawHoles(done) {
   }
   const made = [...Array.from({ length: part }, (_, k) => forgotBox(k < trial.hid)), text.slice(start, from)];
   trial.hid = part;
+  const turn = trial.turn = (trial.turn ?? 0) + 1;
   if (trial.veil > 2 && to > from) {
-    const mine = trial, hit = trial.hit;
-    setTimeout(() => trial === mine && !trial.over && trial.hit === hit + 1 && $("made").querySelector(".got") && hideMade(), 1100);
+    const mine = trial;
+    setTimeout(() => trial === mine && !trial.over && trial.turn === turn && !done && $("made").querySelector(".got") && hideMade(), 1100);
   }
   if (to > from) made.push(Object.assign(document.createElement("em"), { className: done ? "got end" : "got", textContent: text.slice(from, to) }));
   if (!done) made.push(Object.assign(document.createElement("span"), { className: "box now" }));
@@ -2299,7 +2302,7 @@ function aimTile() { // 次に押すパネル。2回ちがったら、光らせ�
     if (found || b.disabled || letterOn(b) !== c) continue;
     found = true;
     b.dataset.right = "";
-    if (trial.slips > 1 && !trial.real) b.classList.add("hint"); // 本気の魔王は、教えない
+    if (trial.slips > 1 && !trial.real && trial.veil < 3) b.classList.add("hint"); // 本気の魔王と、得意な問題では教えない
   }
 }
 // 自分の記録: まちがえずに続けてうめた字の数。ステージや日をまたいで続き、1字まちがえると0から
@@ -2421,6 +2424,7 @@ function miss() { // あとで見直せるように、まちがえた所を覚�
   if (!trial.wrong.has(p)) trial.wrong.set(p, new Set());
   trial.wrong.get(p).add(trial.n);
   saved.weak[p.number] = true; // 「今日のボス」に出す
+  delete saved.deep[p.number];
   save();
 }
 function choose(button, ok) {
@@ -2468,8 +2472,10 @@ function complete() { // 答えを全部見せて、次へ進む
   play("a").catch(() => {});
   if (trial.town) $("trial-next").textContent = "町へもどる";
   if (!fell && !trial.missed) {
+    if (trial.veil > 1) saved.deep[p.number] = true; // 次からは3段目
     lampOn(p);
     revenge(p);
+    save();
   }
 }
 // ---- リベンジ: 前にまちがえた問題に印をつける。今度まちがえずに答えられたら、お祝いして印を外す ----
@@ -2535,13 +2541,13 @@ function fight() {
   $("ask-q").textContent = p.question;
   drawMade(-1);
   trial.fight = true;
-  trial.veil = trial.real ? 3 : 2; // 3: 当てた言葉も、少しすると隠れる
+  trial.veil = Math.max(trial.real ? 3 : 2, veilOf(p)); // ボスが、同じ問題のふつうの時よりやさしくならないように
   trial.holes = holesFor(trial.parts);
   trial.hole = trial.hit = trial.hid = trial.last1 = 0;
   trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
   $("ways").replaceChildren();
   $("verdict").className = "tip";
-  $("verdict").textContent = trial.real ? "当てた言葉も隠れるよ。一文字目は？" : "答えの始まりの一文字目は？";
+  $("verdict").textContent = trial.veil > 2 ? "当てた言葉も隠れるよ。一文字目は？" : "答えの始まりの一文字目は？";
   setTimeout(() => {
     if (trial !== mine) return;
     $("ask-area").style.visibility = "";
