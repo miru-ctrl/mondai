@@ -386,10 +386,12 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .pane.on circle { opacity: 1; } .pane.on .glass { fill: #f3d983; stroke: #fbf0d0; } .pane .cur { fill: #a9bcbb; opacity: .75; transition: opacity .5s; } .pane.on .cur { opacity: 0; } .pane.half .glass { fill: url(#tw-half); stroke: #c9d2c4; } .pane.on circle { opacity: .5; } .pane.half circle { opacity: .2; } .pane.gold circle { opacity: 1; } .pane.gold .glass { fill: #fffbe0; stroke: #ffd84a; stroke-width: 2.4; } .door-light { pointer-events: none; } .house .beam { opacity: 0; } .house .steam { opacity: 0; } .house.done .lens { fill: #fffbe0; } .house.done .steam { opacity: .5; } .house.done .beam { opacity: 1; animation: tw-beam 5s ease-in-out infinite; }
 .house .grow { opacity: 0; } .house.done .grow { opacity: 1; } .house .bell { transform-box: fill-box; transform-origin: 50% 0; } .house.done .bell { animation: tw-bell 2.4s ease-in-out infinite; } @keyframes tw-bell { 0%, 60%, 100% { rotate: 0deg; } 10%, 30% { rotate: 22deg; } 20%, 40% { rotate: -22deg; } }
 .folk-at { cursor: pointer; outline: none; } #town.story :is(.folk-at, .door-light) { visibility: hidden; } .thanks { animation: tw-say .25s ease-out; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes tw-say { from { scale: .7; opacity: 0; } }
+.call { animation: tw-call 1.1s ease-in-out infinite; } @keyframes tw-call { 50% { transform: translateY(-3.5px); } } @media (prefers-reduced-motion: reduce) { .call { animation: none; } } #town.story .call { visibility: hidden; }
 .folk { animation: tw-folk 3s ease-in-out infinite; } @keyframes tw-folk { 50% { transform: translateY(-1.6px); } } @media (prefers-reduced-motion: reduce) { .folk { animation: none; } }
+.house .page { visibility: hidden; } .house.done .page { animation: tw-page 5s ease-in-out infinite; } .house.done .page.two { animation-delay: .75s; } .house .page .leaf { stroke: #f4eddb; stroke-width: .6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .house .spine { stroke: #b9a98e; stroke-width: .9px; stroke-linecap: round; } .house .page .edge { stroke: #f4eddb; stroke-width: .7px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .house.done .edge { animation: tw-leaf 5s linear infinite; } .house.done .two .edge { animation-delay: .75s; } @keyframes tw-leaf { 0%, 18%, 45%, 100% { stroke: #f4eddb; } 21%, 42% { stroke: #a08d70; } } @keyframes tw-page { 0%, 17.9% { visibility: hidden; transform: none; } 18% { visibility: visible; transform: none; } 32% { transform: scale(.14, 1) translateY(-7px); } 32.5% { transform: scale(-.14, 1) translateY(-7px); } 45% { visibility: visible; transform: scale(-1, 1); } 45.1%, 100% { visibility: hidden; transform: scale(-1, 1); } }
 .house.done .turn { animation: tw-turn 14s linear infinite; } .house.done .turn.slow { animation-duration: 10s; } .house.done .steam circle { animation: tw-steam 4s ease-in-out infinite; } .house.done .steam circle:nth-child(2) { animation-delay: .5s; } .house.done .steam circle:nth-child(3) { animation-delay: 1s; }
 @keyframes tw-turn { to { transform: rotate(360deg); } } @keyframes tw-beam { 50% { opacity: .35; } } @keyframes tw-steam { 0% { transform: translate(0, 4px); opacity: .3; } 50% { opacity: 1; } 100% { transform: translate(3px, -7px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .house.done :is(.turn, .beam, .bell, .steam circle) { animation: none; } } .pane.pick .glass, .pane:focus-visible .glass { stroke: #ffd23f; stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .house.done :is(.turn, .page, .edge, .beam, .bell, .steam circle) { animation: none; } } .pane.pick .glass, .pane:focus-visible .glass { stroke: #ffd23f; stroke-width: 3; }
 #town-warm { transition: opacity 1.4s; } #town-moon { transition: opacity .5s; }
 #town-top { position: absolute; left: 20px; right: 20px; top: calc(env(safe-area-inset-top) + 16px); max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 #town-top h2 { font: 400 min(1.375rem, 5.6vw)/1.3 var(--hand); white-space: nowrap; } #town-n { margin: 0 6px 0 12px; font: 400 1.875rem/1 var(--hand); color: var(--yellow); }
@@ -1016,7 +1018,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1614,6 +1616,8 @@ $("paste").onclick = async () => {
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
   saved.daily = null; // 今日のボスは選び直す
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
+  const isDay = (v) => Number.isInteger(v) && v > 0;
+  saved.favor = { day: isDay(from.favor?.day) ? from.favor.day : 0, again: /^\d+-\d+$/.test(from.favor?.again) ? from.favor.again : null, seen: Object.fromEntries(Object.entries(from.favor?.seen ?? {}).filter(([number, day]) => /^\d+-\d+$/.test(number) && isDay(day))) };
   saved.crown = Object.fromEntries(Object.entries(from.crown ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.deep = Object.fromEntries(Object.entries(from.deep ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.lamps = Object.fromEntries(Object.entries(from.lamps ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
@@ -1830,9 +1834,10 @@ function gate() {
   $("gate-map").setAttribute("aria-label", `地図を見る。${$("gate-stars").textContent}${back < 0 ? "" : `。ステージ${back + 1}にボスがもどってきました`}`);
   const [on, of] = lampCount(), fresh = stages.flat().filter((p) => newLamps.has(p.number)).length;
   $("gate-lamps").textContent = `${on} / ${of}`;
-  $("gate-new").hidden = !fresh;
-  $("gate-new").textContent = `+${fresh}`;
-  $("gate-town").setAttribute("aria-label", `村を見る。明かりは${of}個のうち${on}個${fresh ? `。新しく${fresh}個もどりました` : ""}`);
+  const asking = favorNow();
+  $("gate-new").hidden = !fresh && !asking;
+  $("gate-new").textContent = fresh ? `+${fresh}` : "！";
+  $("gate-town").setAttribute("aria-label", `村を見る。明かりは${of}個のうち${on}個${fresh ? `。新しく${fresh}個もどりました` : ""}${asking ? "。村の人が呼んでいます" : ""}`);
   drawDaily();
   drawScene();
   drawMoon();
@@ -2447,6 +2452,7 @@ function miss() { // あとで見直せるように、まちがえた所を覚�
   const p = queue[at];
   if (!trial.wrong.has(p)) trial.wrong.set(p, new Set());
   trial.wrong.get(p).add(trial.n);
+  if (trial.favor) return; // 村の人のお願いは、まちがえても金色のまま
   saved.weak[p.number] = true; // 「今日のボス」に出す
   delete saved.deep[p.number];
   delete saved.crown[p.number];
@@ -2499,7 +2505,7 @@ function complete() { // 答えを全部見せて、次へ進む
   if (trial.town) $("trial-next").textContent = "村へもどる";
   if (!fell && !trial.missed) {
     const before = growOf(p.number);
-    if (trial.veil > 2) saved.crown[p.number] = true; // 得意な問題をクリア
+    if (trial.veil > 2) { saved.crown[p.number] = true; saved.favor.seen[p.number] = dayNo(); } // 得意な問題をクリア
     if (trial.veil > 1) saved.deep[p.number] = true; // 次からは3段目
     lampOn(p);
     if (before && growOf(p.number) > before && !newLamps.has(p.number) && !newGrow.has(p.number)) newGrow.set(p.number, before);
@@ -3393,7 +3399,7 @@ const BUILD = [
     back: `<path d="M36-50q21-2 21 15t-25 17" fill="none" stroke="#e9dfca" stroke-width="7"/><path d="M-41-62H41V-24Q41 0 18 0H-18Q-41 0-41-24z" fill="#e9dfca"/><path d="M-41-34H41V-28H-41z" fill="${ROOF.green[0]}" opacity=".55"/><ellipse cy="-62" rx="41" ry="7" fill="#f7f0e0"/><ellipse cy="-61.500" rx="35" ry="4.600" fill="#a37a5e"/>${STEAM(-6, -76)}<path d="M-50-2H50Q44 5 30 5H-30Q-44 5-50-2z" fill="#f7f0e0"/>`,
     panes: [[-33, -51, 18, 18, 9], [-9, -51, 18, 18, 9], [15, -51, 18, 18, 9], [-32, -28, 19, 19, 9], [13, -28, 19, 19, 9]], door: [0, 18, 27, "#8f6f5c", -2] },
   { // 本屋。屋根が開いた本
-    back: `<path d="M-43-68H43V0H-43z" fill="${WALL2}"/><path d="M0-62Q-24-76-50-66V-98Q-24-108 0-92Q24-108 50-98V-66Q24-76 0-62z" fill="${ROOF.blue[1]}"/><path d="M0-67Q-22-80-45-72V-101Q-22-111 0-96Q22-111 45-101V-72Q22-80 0-67z" fill="#f4eddb"/><path d="M0-95V-68M-37-95q15-5 29 2M-37-87q15-5 29 2M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round"/>`,
+    back: `<path d="M-43-68H43V0H-43z" fill="${WALL2}"/><path d="M0-62Q-24-76-50-66V-98Q-24-108 0-92Q24-108 50-98V-66Q24-76 0-62z" fill="${ROOF.blue[1]}"/><path d="M0-67Q-22-80-45-72V-101Q-22-111 0-96Q22-111 45-101V-72Q22-80 0-67z" fill="#f4eddb"/><path d="M-37-95q15-5 29 2M-37-87q15-5 29 2M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round"/><g class="page"><path class="leaf" d="M0-67Q22-80 45-72V-101Q22-111 0-96z" fill="#f4eddb"/><path class="edge" d="M45-72V-101" fill="none"/><path d="M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round" stroke-opacity="1"/></g><g class="page two"><path class="leaf" d="M0-67Q22-80 45-72V-101Q22-111 0-96z" fill="#f4eddb"/><path class="edge" d="M45-72V-101" fill="none"/><path d="M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round" stroke-opacity="1"/></g><path class="spine" d="M0-95V-68" fill="none"/>`,
     panes: [[-40, -54, 13, 42, 3], [-24, -48, 13, 36, 3], [-8, -53, 16, 17, 3], [11, -48, 13, 36, 3], [27, -54, 13, 42, 3]], door: [0, 18, 30, "#5f88a6"] },
   { // ケーキ屋。2段のケーキの形
     back: `<path d="M-30-82H30V-44H-30z" fill="#efe3d0"/><path d="M-33-78q0-10 10-10H23q10 0 10 10v6q-5 7-11 0q-5 7-11 0q-6 7-11 0q-6 7-11 0q-6 7-11 0q-6 7-11 0z" fill="#e9a9ae"/><path d="M-44-44H44V0H-44z" fill="#e3d3bd"/><path d="M-47-42q0-9 9-9H38q9 0 9 9v6q-6 7-12 0q-5 7-11 0q-6 7-12 0q-6 7-12 0q-6 7-12 0q-5 7-11 0q-6 7-12 0q-6 7-12 0z" fill="#f4eddb"/><path d="M0-88q-11-9-8-15q4-5 8-2q4-3 8 2q3 6-8 15z" fill="#d9776f"/><path d="M-6-105q6 3 12 0q-3-5-6-4q-3-1-6 4z" fill="#34735a" stroke="#34735a" stroke-width="1.600" stroke-linejoin="round"/><g class="grow" fill="#fff6cf"><path d="M-22-88v-9M22-88v-9" stroke="#f4eddb" stroke-width="3"/><circle cx="-22" cy="-101" r="3"/><circle cx="22" cy="-101" r="3"/><circle cx="-22" cy="-101" r="8" opacity=".3"/><circle cx="22" cy="-101" r="8" opacity=".3"/></g>`,
@@ -3469,9 +3475,14 @@ function townDraw(on) { // on: 明かりのついている窓
     pane.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); townAsk(pane.dataset.n); } };
     paneName(pane);
   }
+  const favor = favorNow(), meet = (who) => (favor && +who.dataset.k === favor.k && townPage === Math.floor(favor.n / HOUSES.length) ? favorAsk(favor) : townThanks(+who.dataset.k));
   for (const who of $("town-land").querySelectorAll(".folk-at")) {
-    who.onclick = () => townThanks(+who.dataset.k);
-    who.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); townThanks(+who.dataset.k); } };
+    if (favor && +who.dataset.k === favor.k && townPage === Math.floor(favor.n / HOUSES.length)) {
+      who.insertAdjacentHTML("beforeend", '<g class="call"><circle cy="-37" r="8.500" fill="#d9604f" stroke="#fff" stroke-width="1.800"/><path d="M0-41.500v5" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cy="-32.800" r="1.500" fill="#fff"/><rect x="-14" y="-48" width="28" height="22" fill="transparent"/></g>');
+      who.setAttribute("aria-label", `${NAMES_OF[favor.k]}が呼んでいます`);
+    }
+    who.onclick = () => meet(who);
+    who.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); meet(who); } };
   }
   const pages = Math.ceil(stages.length / HOUSES.length);
   $("town-pages").hidden = pages < 2;
@@ -3514,11 +3525,39 @@ function townHint() {
 }
 const THANKS = ["思い出せたよ。\nまた風車が回る！", "ありがとう！\n遊びにきてね", "海まで\n光がとどくよ", "焼きたてだよ。\nありがとう！", "ひと休み\nしていってね", "本の続きを\n思い出せたよ", "ろうそくに\n火がついたよ！", "花が咲いたよ。\nありがとう", "出発できるよ。\nありがとう！", "ねこも\nよろこんでるよ"];
 let thanksOff = 0;
-function townThanks(k) { // 帰ってきた人を押すと、ひとこと
-  const [x, y] = folkSpot(HOUSES[k]), rows = THANKS[k].split("\n"), w = Math.max(...rows.map((r) => r.length)) * 14 + 22, cx = Math.min(Math.max(x, w / 2 + 6), 384 - w / 2), top = y - 80;
+function townThanks(k, text = THANKS[k], ms = 3200) { // 帰ってきた人を押すと、ひとこと
+  const [x, y] = folkSpot(HOUSES[k]), rows = text.split("\n"), w = Math.max(...rows.map((r) => r.length)) * 14 + 22, cx = Math.min(Math.max(x, w / 2 + 6), 384 - w / 2), top = y - 80;
   $("town-thanks").innerHTML = `<g class="thanks"><path d="M${x - 6} ${top + 45}l6 9 6-9z" fill="#fff"/><rect x="${cx - w / 2}" y="${top}" width="${w}" height="46" rx="14" fill="#fff"/>${rows.map((r, i) => `<text x="${cx}" y="${top + 19 + i * 18}" text-anchor="middle" font-size="14" fill="#23424a" style="font-family:var(--hand)">${r}</text>`).join("")}</g>`;
   clearTimeout(thanksOff);
-  thanksOff = setTimeout(() => $("town-thanks")?.replaceChildren(), 3200);
+  thanksOff = setTimeout(() => $("town-thanks")?.replaceChildren(), ms);
+}
+// 村の人からのお願い。1日に1回、しばらく見ていない金色の問題を聞きに来る
+const dayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const FAVOR_REST = 3; // 金色にしてから、または前に聞かれてから、何日あけるか
+let favorOn = false;
+function favorNow() {
+  if (saved.favor.day === dayNo()) return null;
+  const list = stages.flatMap((s, n) => (homeAgain(n) ? s.map((p) => ({ p, n, k: n % HOUSES.length, seen: saved.favor.seen[p.number] ?? 0 })) : []));
+  return list.find((f) => f.p.number === saved.favor.again) ?? list.filter((f) => dayNo() - f.seen >= FAVOR_REST).sort((a, b) => a.seen - b.seen)[0] ?? null;
+}
+function favorAsk(f) {
+  townAsk(f.p.number);
+  if ($("town-ask").hidden) return;
+  favorOn = true;
+  $("town-no").textContent = `${NAMES_OF[f.k]}「この答え、なんだっけ？」`;
+  $("town-go").textContent = "教えてあげる";
+}
+function favorEnd(p, well) { // お願いが終わって、村へもどった
+  saved.favor.day = dayNo();
+  saved.favor.again = well ? null : p.number;
+  if (well) saved.favor.seen[p.number] = dayNo();
+  save();
+  const k = stages.findIndex((s) => s.includes(p)) % HOUSES.length;
+  return () => {
+    townThanks(k, well ? "そうそう、それ！\nありがとう！" : "いっしょに見たから、\n思い出せそう", 6000);
+    townSay(well ? `${NAMES_OF[k]}、\nうれしそう！` : "明日、また\n聞きに来るって");
+    if (well && !calmTown()) $("town-land").querySelector(`.folk-at[data-k="${k}"] .folk`)?.animate([{ transform: "none" }, { transform: "translateY(-9px)" }, { transform: "none" }], { duration: 380, iterations: 4, easing: "ease-in-out" });
+  };
 }
 function townSay(text) { $("town-say").textContent = text; $("town-say").hidden = !text; }
 function townFaces(mood) { for (const who of Object.keys(CHEERS)) picture($(`town-${who}`), beside(who, mood)).catch(() => {}); }
@@ -3530,13 +3569,14 @@ function townClean() { // 途中でやめても、動きのあとが残らない
 }
 // back: 町から挑戦してもどったときの問題。well: まちがえずに答えられたか
 async function town(back = null, well = false) {
+  const after = back && trial?.favor ? favorEnd(back, well) : null;
   cameHome = [];
   stop();
   trial = null;
   view("town");
   townClean();
   const mine = townTurn, all = stages.flat(), fresh = all.filter((p) => newLamps.has(p.number) || newGrow.has(p.number)), on = new Set(all.filter((p) => saved.lamps[p.number] && !newLamps.has(p.number)).map((p) => p.number));
-  const first = back ?? fresh[0] ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
+  const first = back ?? fresh[0] ?? favorNow()?.p ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
   townPage = Math.floor(stages.findIndex((s) => s.includes(first)) / HOUSES.length);
   townDraw(on);
   townFaces("good");
@@ -3553,6 +3593,9 @@ async function town(back = null, well = false) {
   }
   const dark = all.length - on.size;
   if (!dark && saved.fest[saved.book] !== all.length) return townFest(mine, all.length);
+  if (after) return after();
+  const call = favorNow();
+  if (call && !cameHome.length && !(back && !well)) return townSay(`${NAMES_OF[call.k]}が、\n呼んでるよ！`);
   townSay(!dark ? townHint() || "みんな、\n帰ってきたね！" : back && !well ? "おしい！\nもう一度やってみよう" : cameHome.length ? (cameHome.length === 1 ? `${NAMES_OF[cameHome[0]]}が、\n帰ってきたよ！` : `${cameHome.length}人、\n帰ってきたよ！`) : townHint() || "暗い窓を\n押してみよう");
 }
 const homesNow = () => new Set(HOUSES.map((_, k) => k).filter((k) => { const n = townPage * HOUSES.length + k; return n < stages.length && homeAgain(n); }));
@@ -3684,6 +3727,7 @@ async function townFest(mine, n) { // 全部の答えがもどった
 let asked = null;
 const WINDOW_SAY = (number) => { const g = growOf(number); return g === 3 ? "金色の窓" : g === 2 ? "得意な問題　あと1回で金色" : g === 1 && !saved.weak[number] ? "覚えた問題　あと2回で金色" : g ? "リベンジ　あと3回で金色" : "まだ暗い窓　あと3回で金色"; };
 function townAsk(number) {
+  favorOn = false;
   if ($("town").matches(".story, .near")) return;
   asked = stages.flat().find((p) => p.number === number);
   for (const pane of $("town-land").querySelectorAll(".pick")) pane.classList.remove("pick");
@@ -3704,10 +3748,10 @@ $("town-go").onclick = () => {
   const i = stages.findIndex((s) => s.includes(asked));
   sound(HUSH, 1);
   queue = [asked]; at = 0;
-  trial = { town: true, i, kind: stageBoss(i), hearts: HEARTS, done: 0, total: 1, open: false, last: null, pranked: true, wrong: new Map() };
+  trial = { town: true, favor: favorOn, i, kind: stageBoss(i), hearts: HEARTS, done: 0, total: 1, open: false, last: null, pranked: true, wrong: new Map() };
   view("trial");
   $("road").className = $("ways").className = $("ask-area").style.visibility = "";
-  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${bossPicture(stageBoss(i), "angry")}</span>`;
+  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${favorOn ? `<svg viewBox="-15 -30 32 33">${PEOPLE[i % HOUSES.length]}</svg>` : bossPicture(stageBoss(i), "angry")}</span>`;
   picture($("hero"), "cheer-tomo-good").catch(() => {});
   forget();
   pose();
