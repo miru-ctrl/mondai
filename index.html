@@ -2211,7 +2211,8 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
 // 文字パネル: 答えの大事な言葉を穴あきにして、言葉の1文字目を押すと、その言葉が全部入る。ちがう字は入らないので、まちがった言葉は画面に出ない
 // 漢字と、カタカナの言葉は全部穴にする。見えているのは、ほとんどひらがなだけ
 const RUN = 15; // 一度に出す穴は15個まで
-const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].map((m) => ({ word: m[0], at: m.index }));
+const SORO = /(?<=(?<![気天兆徴症斥居伺時測])候)(?!補)/; // 「候（そうろう）」のすぐあとの漢字は、新しい言葉。「候補」「気候」などは分けない
+const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].flatMap((m) => { let at = m.index; return m[0].split(SORO).filter(Boolean).map((word) => ({ word, at: (at += word.length) - word.length })); });
 // 文の始まりと、「、。」のすぐあとの、ひらがなの塊。次の漢字かカタカナの言葉の手前まで。「Ⅰ」「(1)」などの番号は選ばせず、次の言葉と一緒に出す
 const leadsIn = (text) => {
   const words = wordsIn(text), first = words[0]?.at ?? text.length;
@@ -2220,8 +2221,61 @@ const leadsIn = (text) => {
     return { word: m[3].slice(0, next - at), at, lead: true, skip: at > first && /[0-9０-９]$/.test(m[2]) }; // 「3つ」の「つ」は、選ばせない
   }).filter((w) => !w.skip);
 };
+// ひらがなの単語。助詞や「です」「ます」「ている」などは前の言葉につけて出し、そのほかの単語の1文字目を選ばせる
+const TIED = new Set("を が に は と も で の へ や か ね よ ぞ な さ わ から まで より ので のに のみ だけ しか ばかり ほど など くらい ぐらい けど けれど けれども ながら つつ ば て た だ って たり だり とも ども では には とは へは でも にも とも からは までも こそ さえ すら です でし でした でしょ でしょう ます まし ました ませ ません まして ましょ ましょう ない なく なかっ なかった なけれ なければ なくて ず ぬ ん う たい たく たかっ れ れる れた れて られ られる られた られて せ せる せた せて させ させる させた させて だろ だろう だっ だった である であり であっ であった なら ならば なり たら らしい らしく そう そうに そうな べき べく べし まい す し する すれ せよ しろ しよ しよう して した しま され される された されて さ い く き け こ え り る ろ っ み め ち つ しょう なかった なかれ けり ける けれ けむ けん らむ らん らめ めり なむ なん べから べかり べける ごとし たる たれ なれ なれば なりけり たまう たまい たまえ たまふ たまひ たまへ たもう まし まじ まじき じ ざる ざれ ざれば ざり しむ しめ しか せば てん てむ にて かな かも がな ぞや かし さん され さり ゆえ ゆえに ども をば".split(" "));
+const PARTS = new Set("を が に は と も で の へ や から まで より ので のに だけ ばかり ほど など ながら とも では には とは でも にも こそ さえ".split(" ")); // この後ろは、新しい単語が始まる
+const SURE = "こと もの ため とき ところ この その あの どの これ それ あれ どれ ここ そこ あそこ どこ こう こうした こうして そうした そうして このよう そのよう すべて みんな みな とても もっと もっとも また まさに まず さらに ただ たとえ つまり そして しかし しかも だから いつも いつか いつ いま いちばん ひとつ ふたつ すぐ すでに ともに あらゆる いかなる いかに いのち こころ からだ ひと わたし あなた わたしたち できる でき できた できない わかる わかり なぜ かならず けっして それぞれ おたがい いわく いはく しかれば しかるに されば なんじ われ われら いわんや いはんや たとい たとひ もし いえども いへども かくの いよいよ ことごとく ひとえに ひとへに なんぞ たまたま あやしき おのれ おのれら よろず ようやく やうやう つねに まこと まことに ひとこと ひとごと".split(" ");
+const OMO = /^(?:ば(?!ら)|も(?![っちとらうえよくのろまたしやつてむり]))/;
+const ALWAYS = /もろもろ|えら[ばびぶべぼん]|(?<![こみ])その|いかよう(?:なる|なれ|な|に)?|さしお[かきくけい]て?|たの[まみむめ]|こころ|おろそか(?:なる|に|な)?|(?<=[にもをが])かな(?:った|って|[いうえわふひはへ])|(?<=[にともはがへで])する|すな[わは]ち|(?<=[をにはもがとで])かけず|(?<![ぁ-ん一-龥々])われら|(?<=[をにはもがとでのへ])われら(?!る)/y; // 必ず分ける単語
+const LINKS = /(?:たま[うふいひえへわはっ]|たもう|たてまつ[らりるれっ]て?|と(?:いう|いい|いっ|いわ|いえ|して|した|なる|なり|なっ|とも|おり|は)|に(?:よっ|より|よる|おい|おけ|つい|とっ|たい|かん|ともな|あた|した|しか|も)|ご[ざさ]い|[てで](?:い[るたてなまくけっき]|お[りいら]|あ[るりっ]|しま|みる|みた|くれ|くだ|もら|いただ|ゆ[くき]|き[たて]|くる|は|も))/y; // 「という」「によって」「ている」などは分けない
+const kanaWords = (text) => { // ひらがなの単語が始まる場所
+  const cuts = new Map(), out = [];
+  const small = /[んーっゃゅょぁぃぅぇぉをゎ]/; // この字から始まる単語はない
+  if (Intl.Segmenter) for (const { segment, index } of new Intl.Segmenter("ja", { granularity: "word" }).segment(text)) cuts.set(index, segment);
+  for (const run of text.matchAll(/[ぁ-んー]+/g)) {
+    const from = run.index, to = from + run[0].length;
+    let tied = from; // ここより前では分けない
+    const kin = [...cuts].reduce((n, [i, w]) => (i < from && i + w.length > from ? i + w.length - from : n), -1); // 漢字の単語の、送りがなの長さ
+    let last = "", firm = false, end = -1; // 1つ前の単語、そこで切れるのが確かか、確かな単語の終わり
+    for (let at = from; at < to; at++) {
+      LINKS.lastIndex = at;
+      const link = at > from || /[一-龥々ァ-ヴー]/.test(text[at - 1] ?? "") ? LINKS.exec(text) : null;
+      if (link && at >= tied && text[at - 1] !== "を") tied = Math.min(to, at + link[0].length);
+      const sure = SURE.filter((w) => text.startsWith(w, at) && at + w.length <= to && !(w.startsWith("われ") && (/[一-龥々]/.test(text[at - 1] ?? "") || /^われら?[るれ]/.test(text.slice(at)))) && (w !== "とき" || !/[ぁ-ん]/.test(text[at + 2] ?? "") || /[にはもがのをでか]/.test(text[at + 2]))).sort((a, b) => b.length - a.length)[0];
+      // 「を」のあとは、必ず新しい単語。「をば」「をも」は、ひとまとまりの助詞なので、その後ろから
+      const after = at > from && (text[at - 1] === "を" ? !OMO.test(text.slice(at)) : text[at - 2] === "を" && at - 2 >= from && OMO.test(text.slice(at - 1)));
+      ALWAYS.lastIndex = at;
+      const always = ALWAYS.exec(text)?.[0], seg = cuts.get(at);
+      const cut = seg !== undefined || !cuts.size;
+      if (after || (always && at >= tied) || (at >= tied && ((sure && cut) || (at > from && seg && seg.length > 1 && !TIED.has(seg) && (!/^な[るりれっらろ]/.test(seg) || last === "に") && firm)))) {
+        if (small.test(text[at])) continue;
+        out.push(at);
+        last = always ?? sure ?? seg ?? "";
+        tied = end = Math.max(tied, at + ((always ?? sure)?.length ?? Math.min(seg?.length ?? 1, to - at)));
+        firm = !!sure && !/^(?:こと|もの|とき|ところ|ため|ひと)$/.test(sure); // 「とても」のすぐ後ろは、次の単語
+      } else if (seg !== undefined) { // 助詞の後ろで切るのは、漢字か確かな単語についた助詞のときだけ。あやしい所は、まとめて出す
+        firm = PARTS.has(seg) && (!/[ぁ-ん]/.test(text[at - 1] ?? "ん") || at === end || (at === from + kin && seg !== "と"));
+        last = seg;
+      }
+    }
+  }
+  return out;
+};
+const kanaIn = (text) => { // 選ばせるひらがな全部。文の始まりと「、。」の後ろの塊も、単語で分ける
+  const marks = kanaWords(text), leads = leadsIn(text), out = [];
+  for (const { word, at } of leads) {
+    const cuts = [at, ...marks.filter((m) => m > at + 1 && m < at + word.length)];
+    cuts.forEach((c, n) => out.push({ word: text.slice(c, cuts[n + 1] ?? at + word.length), at: c, lead: true }));
+  }
+  marks.forEach((m, n) => {
+    if (leads.some((w) => m >= w.at && m < w.at + w.word.length)) return;
+    const word = text.slice(m, marks[n + 1] ?? text.length).match(/^[ぁ-んー]+/)[0];
+    out.push({ word, at: m, lead: true });
+  });
+  return out;
+};
 function holesFor(parts) { // 部分をまたいで、漢字とカタカナが15個までまとめる。spots は字の場所、from は何番目の部分の字か
-  const holes = [], leads = leadsIn(parts.join(""));
+  const holes = [], leads = kanaIn(parts.join(""));
   let start = 0, now = null;
   const add = (word, at, part, heads, count) => {
     if (!now || now.count + count > RUN) holes.push(now = { word: "", heads: [], spots: [], from: [], count: 0, end: 0 });
@@ -2238,7 +2292,7 @@ function holesFor(parts) { // 部分をまたいで、漢字とカタカナが15
     if (now && now.count && now.count + size > RUN) now = null; // 部分の途中では、なるべく切らない
     const here = leads.filter((w) => w.at >= start && w.at < start + text.length);
     for (const { word, at, lead } of [...here, ...words].sort((a, b) => a.at - b.at)) {
-      if (lead) { add(word, at, part, [0], 0); continue; } // ひらがなの塊は、まとめて出す
+      if (lead) { add(word, at, part, [0], 0); continue; } // ひらがなは、次の単語の手前まで出す
       const heads = [];
       for (let k = 0; k < word.length; k += 4) if (!k || word.length - k > 1) heads.push(k); // 押すのは言葉の1文字目だけ。長い言葉は4文字ごと
       add(word, at, part, heads, word.length);
@@ -2252,7 +2306,7 @@ function holesFor(parts) { // 部分をまたいで、漢字とカタカナが15
 // 押した札だけを変えると、変わった札が先の答えだと分かってしまう
 const SHOWN = 8, AHEAD = 3; // 先の3つまでは、必ず8枚の中にある
 const isKana = (c) => /[ァ-ヴー]/.test(c);
-const HIRA = [..."あいうおかきくけこさしすそたつとなにはひふまみむもやよわ"], LEADS = 3;
+const HIRA = [..."あいうえおかきくけこさしすせそたちつてとなにねのはひふほまみむめもやゆよわ"], LEADS = 3;
 const isHira = (c) => /[ぁ-ん]/.test(c);
 function dealTiles(word, avoid = word, start = false) {
   const others = new Set();
