@@ -342,18 +342,25 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #bed-lamps svg { width: 26px; height: 42px; overflow: visible; } #bed-lamps .on { filter: drop-shadow(0 0 9px #ffb347); } #bed-lamps .new { animation: bed-lamp .7s cubic-bezier(.3, 1.6, .5, 1); } @keyframes bed-lamp { 40% { transform: scale(1.5); } }
 #bed-paper { flex: 0 1 auto; min-height: 90px; margin-top: 28px; overflow-y: auto; }
 #bed-q { font: 400 min(1.5rem, 6.2vw)/1.7 var(--hand); white-space: pre-line; transition: font-size .25s; }
-#bed-paper.open #bed-q { font-size: 1.0625rem; opacity: .7; } #bed-a { margin-top: 16px; padding-top: 16px; border-top: 1.5px solid rgb(255 255 255 / .28); font: 400 min(1.5rem, 6.2vw)/1.75 var(--hand); color: var(--yellow); white-space: pre-line; }
+#bed-paper.open #bed-q { font-size: 1.125rem; opacity: .88; } #bed-a { margin-top: 16px; padding-top: 16px; border-top: 1.5px solid rgb(255 255 255 / .28); font: 400 min(1.5rem, 6.2vw)/1.75 var(--hand); color: var(--yellow); white-space: pre-line; }
 #bed.day :is(#bed-q, #bed-word) { color: #2a2050; } #bed.day #bed-a { color: #7a1f3d; border-color: rgb(42 32 80 / .3); } #bed.day #bed-paper { padding: 14px 16px; border-radius: 18px; background: rgb(255 255 255 / .72); } #bed.day #bed-paper.open #bed-q { opacity: .8; }
 #bed-word { margin-top: 5vh; text-align: center; } #bed-title { font: 400 min(2.375rem, 9.6vw)/1.3 var(--hand); } #bed-text { margin-top: 12px; font: 400 min(1.125rem, 4.5vw)/1.7 var(--hand); white-space: pre-line; } #bed-kept { margin-top: 10px; font: 400 1rem/1.5 var(--hand); }
 #bed-who { flex: 1 100000 326px; position: relative; min-height: 112px; margin: 14px 0 12px; clip-path: inset(-20px -60px -40px); } /* 文が長くて場所がないときは、小さくせずに、ボタンのうしろから顔を出す */
 #bed-who img { position: absolute; bottom: min(0px, 100% - 230px); left: 50%; height: clamp(230px, 100%, min(326px, 40vh)); transform: translateX(-50%); } #bed-who.side img { left: 74%; }
 #bed-who.pair img:first-child { left: 20%; scale: -1 1; transform: translateX(50%); } #bed-who.pair img:last-child { left: 80%; }
 #quest #bed:not(.day) #bed-quit { background: rgb(74 66 138 / .6); }
-#bed-foot { flex: none; position: relative; z-index: 1; min-height: 68px; } #bed-go { width: 100%; } #bed-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } #bed-two[hidden], #bed-word[hidden] { display: none; } #quest #bed-two .night { min-height: 64px; padding: 0 6px; font-size: min(1.0625rem, 4.3vw); } #bed-note { padding-top: 18px; text-align: center; font: 400 .9375rem/1.5 var(--hand); opacity: .75; }
+#bed-foot { flex: none; position: relative; z-index: 1; min-height: 68px; } #bed-go { width: 100%; } #bed-word[hidden] { display: none; } #bed-who.ask { --tall: clamp(230px, 36vh, 300px); clip-path: inset(-20px -60px -220px); } #bed-who.ask img { height: var(--tall); bottom: min(0px, 100% - var(--tall)); }
+#bed-say { width: fit-content; min-height: 34px; margin: 0 auto 10px; padding: 0 16px; border-radius: 17px; font: 400 min(1.1875rem, 5vw)/34px var(--hand); color: #fff3c9; } #bed-say:not(:empty) { background: #1a2148; } #bed.day #bed-say { color: #2a2050; } #bed.day #bed-say:not(:empty) { background: #fff; } #bed-say[hidden] { display: none; }
+#bed-ways { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; } #bed-ways[hidden] { display: none; }
+#quest #bed-ways button { min-height: 0; height: clamp(54px, 18vw, 72px); padding: 0; border-radius: 14px; background: #46508f; color: #fff; box-shadow: inset 0 0 0 1.5px #8b96d2; font: 400 2.125rem/1 var(--hand); animation: bed-tile .4s ease-out backwards; } @keyframes bed-tile { from { color: transparent; } }
+#quest #bed.day #bed-ways button { background: #fff; color: #2a2050; box-shadow: inset 0 0 0 1.5px #a9b9c4; }
+#quest #bed #bed-ways .wrong { box-shadow: inset 0 0 0 3px #ff9a8c; animation: tile-no .42s; } #quest #bed.day #bed-ways .wrong { box-shadow: inset 0 0 0 3px #d9453a; }
+#quest #bed #bed-ways :is(.hint, .right) { background: #ffe6a0; color: #3a2208; box-shadow: inset 0 0 0 3px #dc9a1c; }
+.bed-box { display: inline-block; vertical-align: -.22em; width: 1.15em; height: 1.15em; border-radius: 6px; background: rgb(255 233 174 / .22); box-shadow: inset 0 0 0 2px #ffd98a; } #bed.day .bed-box { background: #ffefb4; box-shadow: inset 0 0 0 2px #c98a1c; } #bed-a em { font-style: normal; animation: got .45s ease-out both; } #bed-note { padding-top: 18px; text-align: center; font: 400 .9375rem/1.5 var(--hand); opacity: .75; }
 #quest #bed:not(.day) .gold { background: #d9b254; box-shadow: 0 5px 0 #8a6a2c; }
 #bed-dark { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; background: #020108; opacity: 0; animation: bed-dark 7s 3.5s ease-in both; outline: none !important; } #bed-dark[hidden] { display: none; } @keyframes bed-dark { to { opacity: .94; } }
 @media (max-height: 640px) { #bed-paper { margin-top: 16px; } #bed-word { margin-top: 2vh; } }
-@media (prefers-reduced-motion: reduce) { #bed-lamps .new { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #bed-lamps .new, #bed-a em, #quest #bed #bed-ways button { animation: none; } }
 /* ラスボス */
 .crown { height: 1em; margin-right: .35em; vertical-align: -.1em; }
 #gate-head :is(p, span) { text-shadow: 0 1px 3px rgb(var(--panel) / .75), 0 0 9px rgb(var(--panel) / .7); }
@@ -387,8 +394,15 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .house .grow { opacity: 0; } .house.done .grow { opacity: 1; } .house .bell { transform-box: fill-box; transform-origin: 50% 0; } .house.done .bell { animation: tw-bell 2.4s ease-in-out infinite; } @keyframes tw-bell { 0%, 60%, 100% { rotate: 0deg; } 10%, 30% { rotate: 22deg; } 20%, 40% { rotate: -22deg; } }
 .folk-at { cursor: pointer; outline: none; } #town.story :is(.folk-at, .door-light) { visibility: hidden; } .thanks { animation: tw-say .25s ease-out; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes tw-say { from { scale: .7; opacity: 0; } }
 .call { animation: tw-call 1.1s ease-in-out infinite; } @keyframes tw-call { 50% { transform: translateY(-3.5px); } } @media (prefers-reduced-motion: reduce) { .call { animation: none; } } #town.story .call { visibility: hidden; }
+.rival-at { cursor: pointer; } .rival { animation: tw-rival 1.5s ease-in-out infinite; } @keyframes tw-rival { 50% { transform: translateY(-2.5px) scale(1.04, .97); } } #town.story .rival-at { visibility: hidden; }
+#road.rival #road-boss { width: 78px; bottom: 14px; transform-origin: 50% 100%; transition: right .45s cubic-bezier(.3, 1.3, .6, 1); } #road.rival.w1 #road-boss { width: 60px; } #road.rival.w2 #road-boss { width: 42px; } #road.rival #road-say { bottom: auto; top: 8px; left: 24%; right: 6px; font-size: 1.125rem; }
+.rival-light { position: absolute; z-index: 4; left: 20%; bottom: 34px; width: 16px; height: 16px; border-radius: 50%; background: #fffbe0; box-shadow: 0 0 0 3px #ffd84a, 0 0 16px 6px rgb(255 216 74 / .75); } .rival-puff { position: absolute; z-index: 3; right: 15%; bottom: 20px; width: 20px; height: 20px; border-radius: 50%; background: #dfe9e6; opacity: 0; }
+#quest #rev.foe { background: #b5483c; color: #fff; }
+#rival-news { position: absolute; z-index: 30; left: 50%; top: 50%; translate: -50% -50%; width: min(300px, 86%); padding: 16px 14px 18px; border-radius: 20px; background: #182c38; color: #fff; text-align: center; pointer-events: none; animation: rival-news 4.6s both; } #rival-news svg { width: 116px; } #rival-news p { margin: 6px 0 0; font: 400 1.25rem/1.5 var(--hand); } #rival-news small { display: block; margin-top: 6px; color: #ffe9ae; font-size: 1rem; } @keyframes rival-news { 0% { opacity: 0; scale: .8; } 7%, 92% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+@media (max-height: 640px) { #road.rival #road-boss { width: 60px; bottom: 10px; } #road.rival.w1 #road-boss { width: 46px; } #road.rival.w2 #road-boss { width: 34px; } }
+@media (prefers-reduced-motion: reduce) { .rival, #rival-news { animation: none; } #road.rival #road-boss { transition: none; } }
 .folk { animation: tw-folk 3s ease-in-out infinite; } @keyframes tw-folk { 50% { transform: translateY(-1.6px); } } @media (prefers-reduced-motion: reduce) { .folk { animation: none; } }
-.house .page { visibility: hidden; } .house.done .page { animation: tw-page 5s ease-in-out infinite; } .house.done .page.two { animation-delay: .75s; } .house .page .leaf { stroke: #f4eddb; stroke-width: .6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .house .spine { stroke: #b9a98e; stroke-width: .9px; stroke-linecap: round; } .house .page .edge { stroke: #f4eddb; stroke-width: .7px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .house.done .edge { animation: tw-leaf 5s linear infinite; } .house.done .two .edge { animation-delay: .75s; } @keyframes tw-leaf { 0%, 18%, 45%, 100% { stroke: #f4eddb; } 21%, 42% { stroke: #a08d70; } } @keyframes tw-page { 0%, 17.9% { visibility: hidden; transform: none; } 18% { visibility: visible; transform: none; } 32% { transform: scale(.14, 1) translateY(-7px); } 32.5% { transform: scale(-.14, 1) translateY(-7px); } 45% { visibility: visible; transform: scale(-1, 1); } 45.1%, 100% { visibility: hidden; transform: scale(-1, 1); } }
+.house .page { visibility: hidden; } .house.done .page { animation: tw-page 5s ease-in-out infinite; } .house.done .page.two { animation-delay: .75s; } .house .page .leaf { stroke: #f4eddb; stroke-width: .6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .house .spine { stroke: #b9a98e; stroke-width: .9px; stroke-linecap: round; } .house .page .edge { stroke: #f4eddb; stroke-width: .33px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .house .page .rim { stroke-width: .33px; } .house.done .edge { animation: tw-leaf 5s linear infinite; } .house.done .two .edge { animation-delay: .75s; } @keyframes tw-leaf { 0%, 18%, 45%, 100% { stroke: #f4eddb; } 21%, 42% { stroke: #a08d70; } } @keyframes tw-page { 0%, 17.9% { visibility: hidden; transform: scale(1, 1) skewY(0deg); } 18% { visibility: visible; transform: scale(1, 1) skewY(0deg); } 32% { transform: scale(.14, 1) skewY(-10deg); } 32.5% { transform: scale(-.14, 1) skewY(-10deg); } 45% { visibility: visible; transform: scale(-1, 1) skewY(0deg); } 45.1%, 100% { visibility: hidden; transform: scale(-1, 1) skewY(0deg); } }
 .house.done .turn { animation: tw-turn 14s linear infinite; } .house.done .turn.slow { animation-duration: 10s; } .house.done .steam circle { animation: tw-steam 4s ease-in-out infinite; } .house.done .steam circle:nth-child(2) { animation-delay: .5s; } .house.done .steam circle:nth-child(3) { animation-delay: 1s; }
 @keyframes tw-turn { to { transform: rotate(360deg); } } @keyframes tw-beam { 50% { opacity: .35; } } @keyframes tw-steam { 0% { transform: translate(0, 4px); opacity: .3; } 50% { opacity: 1; } 100% { transform: translate(3px, -7px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .house.done :is(.turn, .page, .edge, .beam, .bell, .steam circle) { animation: none; } } .pane.pick .glass, .pane:focus-visible .glass { stroke: #ffd23f; stroke-width: 3; }
@@ -952,7 +966,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
       <div id="bed-paper"><p id="bed-q"></p><p id="bed-a" aria-live="polite" hidden></p></div>
       <div id="bed-word" hidden><h2 id="bed-title"></h2><p id="bed-text"></p><p id="bed-kept" hidden></p></div>
       <div id="bed-who"><img alt="" hidden><img alt="" hidden></div>
-      <div id="bed-foot"><button id="bed-go" class="gold"></button><div id="bed-two" hidden><button id="bed-later" class="night">もう一度あとで</button><button id="bed-ok" class="gold">思い出せた</button></div><p id="bed-note" hidden></p></div>
+      <div id="bed-foot"><p id="bed-say" role="status" hidden></p><button id="bed-go" class="gold"></button><div id="bed-ways" hidden></div><p id="bed-note" hidden></p></div>
     </div>
     <button id="bed-dark" aria-label="スタート画面にもどる" hidden></button>
   </div>
@@ -1018,7 +1032,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1618,6 +1632,8 @@ $("paste").onclick = async () => {
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
   const isDay = (v) => Number.isInteger(v) && v > 0;
   saved.favor = { day: isDay(from.favor?.day) ? from.favor.day : 0, again: /^\d+-\d+$/.test(from.favor?.again) ? from.favor.again : null, seen: Object.fromEntries(Object.entries(from.favor?.seen ?? {}).filter(([number, day]) => /^\d+-\d+$/.test(number) && isDay(day))) };
+  const isNo = (v) => /^\d+-\d+$/.test(v), foe = from.rival?.now;
+  saved.rival = { miss: Object.fromEntries(Object.entries(from.rival?.miss ?? {}).filter(([number, times]) => isNo(number) && isDay(times))), now: isNo(foe?.number) && [0, 1, 2].includes(foe.wins) && isDay(foe.next) ? { number: foe.number, wins: foe.wins, next: foe.next } : null, day: isDay(from.rival?.day) ? from.rival.day : 0, lost: from.rival?.lost === true, gone: Object.fromEntries(Object.entries(from.rival?.gone ?? {}).filter(([number, on]) => isNo(number) && on === true)) };
   saved.crown = Object.fromEntries(Object.entries(from.crown ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.deep = Object.fromEntries(Object.entries(from.deep ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.lamps = Object.fromEntries(Object.entries(from.lamps ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
@@ -1679,9 +1695,10 @@ const skyNow = () => { // いまの空
 const SKIES = [["自動"], ["夜明け前", "dawn"], ["昼", "day"], ["夕方", "eve"], ["夜", "night"], ["ラスボス", "lord"], ["倒したあと", "morning"]];
 let skyPick = 0; // 試験用。開き直すと自動にもどる
 const PAGES = ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"];
+let sweeping = 0; // 円が動いている間は1。下地は黒板の色のまま
 function topColor() { // 時計のまわりの色。閉じている時は、もとの黒板の色
   const page = $(PAGES.find((id) => !$(id).hidden) ?? "gate"), own = getComputedStyle(page), quest = getComputedStyle($("quest"));
-  const color = $("quest").hidden ? "" : page.id === "gate" ? quest.getPropertyValue("--s0").trim() : page.id === "town" ? "#28335b" : page.id === "bed" ? "#212b5e" : page.id === "chest" ? quest.getPropertyValue("--c0").trim() : own.backgroundImage.match(/rgb\([^)]*\)/)?.[0] ?? (own.backgroundColor.startsWith("rgb(") ? own.backgroundColor : getComputedStyle($("look")).backgroundImage.match(/rgb\([^)]*\)/)?.[0] ?? "");
+  const color = $("quest").hidden || sweeping ? "" : page.id === "gate" ? quest.getPropertyValue("--s0").trim() : page.id === "town" ? "#28335b" : page.id === "bed" ? "#212b5e" : page.id === "chest" ? quest.getPropertyValue("--c0").trim() : own.backgroundImage.match(/rgb\([^)]*\)/)?.[0] ?? (own.backgroundColor.startsWith("rgb(") ? own.backgroundColor : getComputedStyle($("look")).backgroundImage.match(/rgb\([^)]*\)/)?.[0] ?? "");
   document.documentElement.style.background = document.body.style.background = color;
   document.querySelector('meta[name="theme-color"]').content = color || "#1d3a31";
 }
@@ -1696,7 +1713,7 @@ $("sky-next").onclick = () => { skyPick = (skyPick + 1) % SKIES.length; drawSky(
 function view(name) { if (!["trial", "goal", "look"].includes(name)) lordTryEnd(); drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove();  if (name === "gate") openMouth(); else shutMouth(); settle(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
-let opening = [];
+let opening = [], closing = false;
 const finishOpening = () => { for (const a of opening) a.finish(); opening = []; };
 function sweep(steps, ms) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1776,14 +1793,16 @@ async function openQuest() {
   await Promise.all(Object.keys(CHEERS).flatMap((who) => [drawReader(who), picture(new Image(), beside(who, "off")), picture(new Image(), beside(who, "good"))])).catch(() => {});
   if (!$("quest").hidden) return;
   if (bedPlan() === "day" && !saved.bed.seen) bedHello(); else gate();
+  sweeping = 1;
   $("quest").hidden = false; topColor();
   $("home").inert = true;
   stretch();
   drawScene(); // 画面が出てから、もう一度高さを合わせる
   const far = Math.hypot(innerWidth, innerHeight), up = "cubic-bezier(.2, 1.3, .4, 1)", end = 1150;
   const come = (from, start, stop, easing = up) => [[0, { opacity: 0, transform: from }], [start, { opacity: 0, transform: from }, easing], [stop, { opacity: 1, transform: "none" }], [end, { opacity: 1, transform: "none" }]];
-  opening = sweep([
-    [$("quest"), [[0, { clipPath: hole(0) }, "cubic-bezier(.5, 0, .3, 1)"], [600, { clipPath: hole(far) }], [end, { clipPath: hole(far) }]]],
+  const [wide] = sweep([[$("quest"), [[0, { clipPath: hole(0) }, "cubic-bezier(.5, 0, .3, 1)"], [600, { clipPath: hole(far) }]]]], 600);
+  wide.onfinish = () => { if (closing) return; sweeping = 0; topColor(); }; // 広がりきってから、ぼうけんの色にする
+  opening = [wide, ...sweep([
     [$("gate").querySelector("svg"), [[0, { transform: "scale(1.14)" }, "ease-out"], [1000, { transform: "none" }], [end, { transform: "none" }]]],
     [$("daily"), [[0, { opacity: 0 }], [800, { opacity: 0 }], [1100, { opacity: 1 }], [end, { opacity: 1 }]]],
     [$("gate-head"), come("translateY(-40px)", 390, 790)],
@@ -1793,7 +1812,7 @@ async function openQuest() {
     [$("gate-moon"), [[0, { opacity: 0 }], [800, { opacity: 0 }], [1100, { opacity: 1 }], [end, { opacity: 1 }]]],
     [$("gate-back"), come("none", 800, 1100)],
     [$("gate-room"), come("none", 800, 1100)],
-  ], end);
+  ], end)];
 }
 // ---- 忘れたころにもどってくるボス ----
 // クリアして何日かたったステージに、1日1体だけボスがもどる。追いはらうたびに、次は間があく。放っておいても星はへらない
@@ -1834,22 +1853,25 @@ function gate() {
   $("gate-map").setAttribute("aria-label", `地図を見る。${$("gate-stars").textContent}${back < 0 ? "" : `。ステージ${back + 1}にボスがもどってきました`}`);
   const [on, of] = lampCount(), fresh = stages.flat().filter((p) => newLamps.has(p.number)).length;
   $("gate-lamps").textContent = `${on} / ${of}`;
-  const asking = favorNow();
+  const foe = rivalNow(), asking = foe ?? favorNow();
   $("gate-new").hidden = !fresh && !asking;
   $("gate-new").textContent = fresh ? `+${fresh}` : "！";
-  $("gate-town").setAttribute("aria-label", `村を見る。明かりは${of}個のうち${on}個${fresh ? `。新しく${fresh}個もどりました` : ""}${asking ? "。村の人が呼んでいます" : ""}`);
+  $("gate-town").setAttribute("aria-label", `村を見る。明かりは${of}個のうち${on}個${fresh ? `。新しく${fresh}個もどりました` : ""}${foe ? "。村に宿敵が出ました" : asking ? "。村の人が呼んでいます" : ""}`);
   drawDaily();
   drawScene();
   drawMoon();
 }
 function closeQuest() {
+  closing = true;
   finishOpening();
+  sweeping = 1;
+  topColor(); // しぼむ前に、下地を黒板の色へもどす
   stop();
   shutMouth();
   trial = bed = null;
   const far = Math.hypot(innerWidth, innerHeight);
   const [last] = sweep([[$("quest"), [[0, { clipPath: hole(far) }, "ease-in"], [380, { clipPath: hole(0) }]]]], 380);
-  last.onfinish = () => { $("quest").hidden = true; topColor(); $("home").inert = false; forget(); }; // ぼうけんの声は、ほかの画面では使わない
+  last.onfinish = () => { closing = false; sweeping = 0; $("quest").hidden = true; topColor(); $("home").inert = false; forget(); }; // ぼうけんの声は、ほかの画面では使わない
 }
 $("quest-open").onclick = () => { openMouth(); openQuest().finally(() => { if ($("quest").hidden) shutMouth(); }); }; // 音の用意は、押したその時でないと始められない
 
@@ -2146,6 +2168,7 @@ function veilBadge() { // リベンジの札と同じ所。リベンジのとき
   $("rev").hidden = false;
   $("rev").className = top ? "ace" : "known";
   $("rev").innerHTML = (top ? MEDAL : LANTERN) + (top ? "得意な問題" : "覚えた問題");
+  if (trial.rival) { $("rev").className = "foe"; $("rev").textContent = `宿敵　${trial.wins + 1}回戦`; }
 }
 function veilNote() { // 最初に見る四角のすぐ横。1つ当てると消える
   if (trial.veil < 2) return;
@@ -2157,7 +2180,8 @@ function pose() {
   const p = queue[at];
   trial.parts = pieces(whole(p));
   trial.holes = holesFor(trial.parts);
-  trial.veil = veilOf(p);
+  $("rival-news")?.remove();
+  trial.veil = trial.rival ? 3 : veilOf(p);
   trial.hole = trial.hid = trial.last1 = 0;
   trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
   trial.missed = false;
@@ -2182,43 +2206,40 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
 // 漢字と、カタカナの言葉は全部穴にする。見えているのは、ほとんどひらがなだけ
 const RUN = 15; // 一度に出す穴は15個まで
 const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].map((m) => ({ word: m[0], at: m.index }));
-// 最初の漢字かカタカナの言葉より前の、ひらがなの塊。「、」で区切る。「Ⅰ」「(1)」などの番号は選ばせず、次の言葉と一緒に出す
+// 文の始まりと、「、。」のすぐあとの、ひらがなの塊。次の漢字かカタカナの言葉の手前まで。「Ⅰ」「(1)」などの番号は選ばせず、次の言葉と一緒に出す
 const leadsIn = (text) => {
-  const first = wordsIn(text)[0]?.at ?? text.length, out = [];
-  for (const m of text.slice(0, first).matchAll(/[ぁ-ん][^、。，．！？\n]*/g)) out.push({ word: m[0], at: m.index });
-  return out;
+  const words = wordsIn(text), first = words[0]?.at ?? text.length;
+  return [...text.matchAll(/(^|[、。，．！？\n])([^ぁ-ん一-龥々ァ-ヴー、。，．！？\n]*)([ぁ-ん][^、。，．！？\n]*)/g)].map((m) => {
+    const at = m.index + m[1].length + m[2].length, next = words.find((w) => w.at >= at)?.at ?? text.length;
+    return { word: m[3].slice(0, next - at), at, lead: true, skip: at > first && /[0-9０-９]$/.test(m[2]) }; // 「3つ」の「つ」は、選ばせない
+  }).filter((w) => !w.skip);
 };
-function holesFor(parts) { // 部分をまたいで、15個までまとめる。spots は字の場所、from は何番目の部分の字か
-  const holes = [];
+function holesFor(parts) { // 部分をまたいで、漢字とカタカナが15個までまとめる。spots は字の場所、from は何番目の部分の字か
+  const holes = [], leads = leadsIn(parts.join(""));
   let start = 0, now = null;
-  const lead = leadsIn(parts.join(""));
-  if (lead.length) {
-    now = { word: "", heads: [], spots: [], from: [], lead: 0, end: 0 };
-    let part = 0, passed = 0;
-    for (const { word, at } of lead) {
-      while (part < parts.length - 1 && at >= passed + parts[part].length) passed += parts[part++].length;
-      now.heads.push(now.word.length);
-      now.word += word;
-      now.spots.push(...[...word].map((_, k) => at + k));
-      now.from.push(...[...word].map(() => part));
-      now.end = passed + parts[part].length;
-    }
-    now.lead = now.word.length;
-    holes.push(now);
-  }
+  const add = (word, at, part, heads, count) => {
+    if (!now || now.count + count > RUN) holes.push(now = { word: "", heads: [], spots: [], from: [], count: 0, end: 0 });
+    now.heads.push(...heads.map((k) => now.word.length + k));
+    now.word += word;
+    now.count += count;
+    now.spots.push(...[...word].map((_, k) => at + k));
+    now.from.push(...[...word].map(() => part));
+    now.end = start + parts[part].length;
+  };
   parts.forEach((text, part) => {
-    const words = wordsIn(text), size = words.reduce((n, w) => n + w.word.length, 0);
-    if (now && now.word.length - (now.lead ?? 0) + size > RUN) now = null; // 部分の途中では、なるべく切らない
-    for (const { word, at } of words) {
-      if (!now || now.word.length - (now.lead ?? 0) + word.length > RUN) holes.push(now = { word: "", heads: [], spots: [], from: [] });
-      for (let k = 0; k < word.length; k += 4) if (!k || word.length - k > 1) now.heads.push(now.word.length + k); // 押すのは言葉の1文字目だけ。長い言葉は4文字ごと
-      now.word += word;
-      now.spots.push(...[...word].map((_, k) => start + at + k));
-      now.from.push(...[...word].map(() => part));
-      now.end = start + text.length;
+    const words = wordsIn(text).map(({ word, at }) => ({ word, at: start + at }));
+    const size = words.reduce((n, w) => n + w.word.length, 0);
+    if (now && now.count && now.count + size > RUN) now = null; // 部分の途中では、なるべく切らない
+    const here = leads.filter((w) => w.at >= start && w.at < start + text.length);
+    for (const { word, at, lead } of [...here, ...words].sort((a, b) => a.at - b.at)) {
+      if (lead) { add(word, at, part, [0], 0); continue; } // ひらがなの塊は、まとめて出す
+      const heads = [];
+      for (let k = 0; k < word.length; k += 4) if (!k || word.length - k > 1) heads.push(k); // 押すのは言葉の1文字目だけ。長い言葉は4文字ごと
+      add(word, at, part, heads, word.length);
     }
     start += text.length;
   });
+  holes.forEach((h, n) => { if (holes[n + 1]) h.end = Math.min(h.end, holes[n + 1].spots[0]); }); // 次のまとまりの言葉は、まだ見せない
   return holes;
 }
 // パネルはいつも8枚。押すと2枚（押した札と、使わない札1枚）だけ入れかわり、残りは動かない
@@ -2232,8 +2253,8 @@ function dealTiles(word, avoid = word, start = false) {
   for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (c !== '々' && !avoid.includes(c)) others.add(c);
   const deck = { word, next: Math.min(AHEAD, word.length), pool: mix([...others]), shown: [] };
   deck.shown = [...word.slice(0, deck.next)];
-  deck.hira = mix(HIRA.filter((c) => !avoid.includes(c)));
-  if (start) while (deck.shown.filter(isHira).length < LEADS && deck.shown.length < SHOWN) deck.shown.push(deck.hira.pop());
+  deck.hira = mix(HIRA.filter((c) => !word.includes(c)));
+  if (start || [...word].some(isHira)) while (deck.shown.filter(isHira).length < LEADS && deck.shown.length < SHOWN) deck.shown.push(spareHira(deck));
   while (deck.shown.length < SHOWN) {
     const c = spareTile(deck);
     if (!c) break;
@@ -2251,6 +2272,13 @@ function spareTile(deck) { // 使わない字。近くの答えと同じ種類�
   pool.push(c); // いちばん後ろへ。しばらく出てこない
   return c;
 }
+function spareHira(deck) { // 使わないひらがな
+  const n = deck.hira.findIndex((c) => !deck.shown.includes(c));
+  if (n < 0) return "";
+  const [c] = deck.hira.splice(n, 1);
+  deck.hira.push(c);
+  return c;
+}
 function swapTiles(deck, at, letters) { // at 番目を押したあと。変わった札の番号を返す
   const { word, shown } = deck, wait = [...word.slice(letters, deck.next)], idle = [];
   shown.forEach((c, n) => {
@@ -2259,11 +2287,14 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
     if (k < 0) idle.push(n);
     else wait.splice(k, 1);
   });
-  const two = mix([at, ...mix(idle).slice(0, 1)]);
-  const fresh = deck.next < word.length ? [word[deck.next++]] : [];
+  const fresh = deck.next < word.length ? [word[deck.next++]] : [], more = [...word.slice(letters)].some(isHira), kanaIn = fresh.some(isHira);
+  // ひらがなが残っている間は、ひらがなの使わない札を3枚くらいに保つ。ひらがなの答えだけが、新しく出て目立つことのないように
+  const count = shown.filter((c, n) => n !== at && isHira(c)).length + (kanaIn ? 1 : 0), side = more ? idle.filter((n) => isHira(shown[n]) === (count > LEADS)) : [];
+  const two = mix([at, ...mix(side.length ? side : idle).slice(0, 1)]);
   // ひらがなの出番が終わったら、残ったひらがなを全部、漢字に替える
-  if (![...word.slice(letters)].some(isHira)) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n)) two.push(n); });
-  two.forEach((n, k) => { shown[n] = fresh[k] ?? (spareTile(deck) || shown[n]); });
+  if (!more) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n)) two.push(n); });
+  const left = shown.filter((c, n) => !two.includes(n) && isHira(c)).length + (kanaIn ? 1 : 0);
+  two.forEach((n, k) => { shown[n] = fresh[k] ?? ((more && (kanaIn || left < LEADS) ? spareHira(deck) : "") || spareTile(deck) || shown[n]); });
   return two;
 }
 function drawHoles(done) {
@@ -2376,8 +2407,9 @@ function pressTile(button) {
   const step = heads.indexOf(trial.letters) + 1;
   trial.since = trial.letters;
   trial.letters = heads[step] ?? word.length;
-  if (!trial.fight) for (let k = trial.since; k < trial.letters; k++) if (k >= (trial.holes[trial.hole].lead ?? 0) || k === trial.since) chainUp(true); // ひらがなの塊は1字と数える
+  if (!trial.fight) for (let k = trial.since; k < trial.letters; k++) if (!isHira(word[trial.since]) || k === trial.since) chainUp(true); // ひらがなの塊は1字と数える
   trial.slips = 0;
+  rivalStep(true);
   trial.pressed = button;
   trial.pressedAt = Date.now();
   $("verdict").className = "";
@@ -2450,8 +2482,11 @@ function askNext() {
 }
 function miss() { // あとで見直せるように、まちがえた所を覚えておく
   const p = queue[at];
-  if (!trial.wrong.has(p)) trial.wrong.set(p, new Set());
+  const first = !trial.wrong.has(p);
+  if (first) trial.wrong.set(p, new Set());
   trial.wrong.get(p).add(trial.n);
+  if (trial.rival) return rivalStep(false); // 宿敵に負けても、何も減らない
+  if (first) rivalCount(p);
   if (trial.favor) return; // 村の人のお願いは、まちがえても金色のまま
   saved.weak[p.number] = true; // 「今日のボス」に出す
   delete saved.deep[p.number];
@@ -2493,7 +2528,7 @@ function complete() { // 答えを全部見せて、次へ進む
   if (!fell) {
     trial.done++;
     [...$("road").querySelectorAll("i")].slice(0, trial.done).forEach((i) => i.classList.add("done"));
-    $("hero").style.left = `${trial.done === trial.total ? 76 : roadX(trial.done)}%`;
+    $("hero").style.left = `${trial.rival ? (trial.missed ? 9 : 14) : trial.done === trial.total ? 76 : roadX(trial.done)}%`;
     $("hero").className = "hop";
     setTimeout(() => $("hero") && ($("hero").className = ""), 520);
   }
@@ -2503,10 +2538,12 @@ function complete() { // 答えを全部見せて、次へ進む
   $("trial-next").hidden = false;
   play("a").catch(() => {});
   if (trial.town) $("trial-next").textContent = "村へもどる";
+  if (trial.rival) rivalOver(!fell && !trial.missed);
+  rivalNews();
   if (!fell && !trial.missed) {
     const before = growOf(p.number);
-    if (trial.veil > 2) { saved.crown[p.number] = true; saved.favor.seen[p.number] = dayNo(); } // 得意な問題をクリア
-    if (trial.veil > 1) saved.deep[p.number] = true; // 次からは3段目
+    if (trial.veil > 2 && (!trial.rival || trial.wins > 1)) { saved.crown[p.number] = true; saved.favor.seen[p.number] = dayNo(); } // 得意な問題をクリア
+    if (trial.veil > 1 && (!trial.rival || trial.wins)) saved.deep[p.number] = true; // 次からは3段目
     lampOn(p);
     if (before && growOf(p.number) > before && !newLamps.has(p.number) && !newGrow.has(p.number)) newGrow.set(p.number, before);
     revenge(p);
@@ -2517,7 +2554,7 @@ function complete() { // 答えを全部見せて、次へ進む
 const FLAME = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C19 8 22 13 20 19A9 9 0 0 1 4 19C3 14 7 12 8 7 10 9 11 10 11 12 13 9 13 5 12 1z" fill="#ffd75e"/><path d="M12 14C16 18 16 21 14 24A4 4 0 0 1 9 23C8 20 11 18 12 14z" fill="#fff"/></svg>リベンジ';
 function rematch(p) {
   $("party")?.remove();
-  trial.rematch = p !== null && !!saved.weak[p.number];
+  trial.rematch = p !== null && !trial.rival && !!saved.weak[p.number];
   $("rev").hidden = !trial.rematch;
   $("rev").className = "";
   $("rev").innerHTML = FLAME;
@@ -2994,7 +3031,7 @@ function goalFace(kind, left) { // クリアの画面の、ボスと絵とほめ
 }
 
 // ---- 寝る前の3問。大王たちは寝ている間に答えを取りに来るので、3つの答えに明かりをつけて守る。次の日に、同じ3問をもう一度だけ聞く ----
-// 思い出せなくても、負けも記録の消し直しもない。思い出せるまで、あとでもう一度出るだけ
+// まとまりの1文字目を当てる。1回もまちがえなければ「思い出せた」。まちがえても、負けも記録の消し直しもなく、最後まで答えを見て、あとでもう一度だけ出る
 const REST = 3, NOON = 8, EVE = 16, DUSK = 20, DAWN = 4; // 朝は4時、昼は8時、夕方は16時、夜は20時から
 const nightOf = (back = 0) => { const d = new Date(); return dayName(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getHours() < DAWN ? 1 : 0) - back)); }; // 夜中の1時は、まだ前の日の夜
 const nightNow = () => { const h = new Date().getHours(); return h >= DUSK || h < DAWN; };
@@ -3029,14 +3066,17 @@ function bedWho(...keys) {
   $("bed-who").className = keys.length > 1 ? "pair" : "";
   images.forEach((img, n) => (keys[n] ? picture(img, `cheer-${keys[n]}`).catch(() => {}) : (img.hidden = true)));
 }
-function bedShow({ word = "", text = "", go = "", two = false, note = "" }) {
+function bedShow({ word = "", text = "", go = "", ways = false, say = "", note = "" }) {
   $("bed-word").hidden = !word;
   $("bed-title").textContent = word;
   $("bed-text").textContent = text;
   $("bed-paper").hidden = !!word;
   $("bed-go").hidden = !go;
   $("bed-go").textContent = go;
-  $("bed-two").hidden = !two;
+  $("bed-paper").style.minHeight = "";
+  $("bed-ways").hidden = !ways;
+  $("bed-say").hidden = !ways && !say;
+  $("bed-say").textContent = say;
   $("bed-note").hidden = !note;
   $("bed-note").textContent = note;
   $("bed-kept").hidden = $("bed-dark").hidden = true;
@@ -3071,36 +3111,96 @@ function bedStart() {
   forget();
   bedAsk();
 }
-function bedAsk() {
-  bedShow({ go: "思い出したら、めくる" });
-  $("bed-q").textContent = queue[at].question;
-  $("bed-a").hidden = true;
-  $("bed-paper").classList.remove("open");
-  $("bed-paper").scrollTop = 0;
-  bedWho("tomo-good");
-  $("bed-go").onclick = bedOpen;
-  play("q").catch(() => {});
+// まとまりの1文字目。「Ⅰ」「(1)」などの番号と記号はとばす
+const BED_NUMBER = /^(?:\s|[(（][0-9０-９一二三四五六七八九十]+[)）]|[\p{Nl}\p{No}]|[0-9０-９]+[.．、)）]|[一二三四五六七八九十]+、)+/u;
+const bedKey = (part) => part.replace(BED_NUMBER, "").match(/[ぁ-ん一-龥々ァ-ヴ]/)?.[0] ?? "";
+function bedParts(p) { // 字のないまとまりは、隣につける
+  const out = [];
+  let wait = "";
+  for (const part of pieces(whole(p))) {
+    if (bedKey(part)) { out.push(wait + part); wait = ""; }
+    else if (out.length) out[out.length - 1] += part;
+    else wait += part;
+  }
+  return out;
 }
-function bedOpen() {
-  bedShow({ two: true });
-  $("bed-a").textContent = whole(queue[at]);
+function bedAsk() {
+  bed.parts = bedParts(queue[at]);
+  bed.n = 0;
+  bed.slip = false; // 今の1問で、まちがえたか
+  bedShow({ ways: true });
+  $("bed-q").textContent = queue[at].question;
   $("bed-a").hidden = false;
   $("bed-paper").classList.add("open");
-  bedWho("shiori-good");
-  $("bed-who").className = "side";
-  bed.opened = performance.now();
-  play("a").catch(() => {});
+  $("bed-a").textContent = whole(queue[at]); // 答えが全部入る高さを先に測って、空けておく。当てるたびにトモが動いたり縮んだりしないように（この字は、画面には出ない）
+  $("bed-paper").style.minHeight = `${$("bed-paper").offsetHeight}px`;
+  $("bed-a").replaceChildren();
+  $("bed-paper").scrollTop = 0;
+  bedWho("tomo-good");
+  $("bed-who").className = "ask";
+  bedDraw();
+  bedDeal();
+  play("q").catch(() => {});
 }
-function bedJudge(ok) {
-  if (performance.now() - bed.opened < 500) return; // 「めくる」と同じ場所に出るので、続けて押したぶんは数えない
-  bed.opened = Infinity;
-  const p = queue[at];
-  if (!ok) { bed.missed.add(p.number); queue = [...queue, p]; }
+function bedDraw() { // 当てた所までの答えと、次の四角。まだ何も当てていなければ、一文字も見せない
+  const { parts, n } = bed, box = document.createElement("span");
+  box.className = "bed-box";
+  $("bed-a").replaceChildren(...parts.slice(0, n).map((text, k) => (k === n - 1 ? Object.assign(document.createElement("em"), { textContent: text }) : text)), ...(n < parts.length ? [box] : []));
+  if (n) $("bed-paper").scrollTop = $("bed-paper").scrollHeight;
+}
+function bedDeal() { // 当てるたびに、8枚とも配り直す。残った札からは、先の答えが分からない
+  const part = bed.parts[bed.n], key = bedKey(part);
+  bed.slips = 0;
+  bed.open = true;
+  $("bed-ways").replaceChildren(...dealTiles(key, part, true).shown.map((c, k) => {
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.style.animationDelay = `${k * .02}s`;
+    if (c === key) b.dataset.right = "";
+    b.onclick = () => bedPress(b);
+    return b;
+  }));
+}
+function bedPress(button) {
+  if (!bed?.open) return;
+  const mine = bed, turn = at;
+  if (!("right" in button.dataset)) {
+    bed.slip = true;
+    $("bed-say").textContent = "その字じゃないよ";
+    button.classList.remove("wrong");
+    void button.offsetWidth; // 続けて押しても、ゆれるように
+    button.classList.add("wrong");
+    if (++bed.slips > 1) $("bed-ways").querySelector("[data-right]").classList.add("hint"); // 2回ちがったら、光らせて教える
+    return;
+  }
+  bed.open = false;
+  bed.n++;
+  button.classList.add("right");
+  $("bed-say").textContent = "";
+  bedDraw();
+  setTimeout(() => {
+    if (bed !== mine || at !== turn || $("bed").hidden) return;
+    if (bed.n < bed.parts.length) bedDeal(); else bedDone();
+  }, bed.n < bed.parts.length ? 420 : 700);
+}
+function bedDone() { // 1問終わり。答えを全部見せて、読む
+  const p = queue[at], again = bed.missed.has(p.number), safe = !bed.slip || again; // 2回目は、最後まで見直せたら明かりがつく。寝る前に、何度もくり返させない
+  if (!safe) { bed.missed.add(p.number); queue = [...queue, p]; }
   else {
-    if (!bed.missed.has(p.number)) grow(p.number, true); // 1回で思い出せたら、「できた」に数える
+    if (!again) grow(p.number, true); // 1回で思い出せたら、「できた」に数える
     save();
     bedLamps(++bed.lit, true);
   }
+  bedShow({ go: "つぎへ", say: !safe ? "あとで、もう一度だけ聞くね" : again ? "これで、だいじょうぶ！" : "思い出せた！" });
+  bedWho(safe ? "shiori-happy-left" : "shiori-good");
+  $("bed-who").className = "ask";
+  bed.opened = performance.now();
+  $("bed-go").onclick = bedNext;
+  play("a").catch(() => {});
+}
+function bedNext() {
+  if (performance.now() - bed.opened < 500) return; // 札と同じ場所に出るので、続けて押したぶんは数えない
+  bed.opened = Infinity;
   at++;
   if (at < queue.length) return bedAsk();
   stop();
@@ -3131,8 +3231,6 @@ function bedWon() {
   speak(`${who}-${safe === REST ? "all" : "good"}`);
 }
 $("gate-moon").onclick = bedStart;
-$("bed-later").onclick = () => bedJudge(false);
-$("bed-ok").onclick = () => bedJudge(true);
 $("bed-quit").onclick = $("bed-dark").onclick = () => { stop(); gate(); };
 
 // ---- 宝箱と飾り: ステージをはじめてクリアした数＋今日のボスを倒した日数だけ、宝箱がとどく。絵は影と光だけで描く ----
@@ -3399,7 +3497,7 @@ const BUILD = [
     back: `<path d="M36-50q21-2 21 15t-25 17" fill="none" stroke="#e9dfca" stroke-width="7"/><path d="M-41-62H41V-24Q41 0 18 0H-18Q-41 0-41-24z" fill="#e9dfca"/><path d="M-41-34H41V-28H-41z" fill="${ROOF.green[0]}" opacity=".55"/><ellipse cy="-62" rx="41" ry="7" fill="#f7f0e0"/><ellipse cy="-61.500" rx="35" ry="4.600" fill="#a37a5e"/>${STEAM(-6, -76)}<path d="M-50-2H50Q44 5 30 5H-30Q-44 5-50-2z" fill="#f7f0e0"/>`,
     panes: [[-33, -51, 18, 18, 9], [-9, -51, 18, 18, 9], [15, -51, 18, 18, 9], [-32, -28, 19, 19, 9], [13, -28, 19, 19, 9]], door: [0, 18, 27, "#8f6f5c", -2] },
   { // 本屋。屋根が開いた本
-    back: `<path d="M-43-68H43V0H-43z" fill="${WALL2}"/><path d="M0-62Q-24-76-50-66V-98Q-24-108 0-92Q24-108 50-98V-66Q24-76 0-62z" fill="${ROOF.blue[1]}"/><path d="M0-67Q-22-80-45-72V-101Q-22-111 0-96Q22-111 45-101V-72Q22-80 0-67z" fill="#f4eddb"/><path d="M-37-95q15-5 29 2M-37-87q15-5 29 2M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round"/><g class="page"><path class="leaf" d="M0-67Q22-80 45-72V-101Q22-111 0-96z" fill="#f4eddb"/><path class="edge" d="M45-72V-101" fill="none"/><path d="M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round" stroke-opacity="1"/></g><g class="page two"><path class="leaf" d="M0-67Q22-80 45-72V-101Q22-111 0-96z" fill="#f4eddb"/><path class="edge" d="M45-72V-101" fill="none"/><path d="M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round" stroke-opacity="1"/></g><path class="spine" d="M0-95V-68" fill="none"/>`,
+    back: `<path d="M-43-68H43V0H-43z" fill="${WALL2}"/><path d="M0-62Q-24-76-50-66V-98Q-24-108 0-92Q24-108 50-98V-66Q24-76 0-62z" fill="${ROOF.blue[1]}"/><path d="M0-67Q-22-80-45-72V-101Q-22-111 0-96Q22-111 45-101V-72Q22-80 0-67z" fill="#f4eddb"/><path d="M-37-95q15-5 29 2M-37-87q15-5 29 2M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round"/><g class="page"><path class="leaf" d="M0-64.500Q22-77.300 44.500-69.600Q47.500-69.300 47.500-72V-101Q47.400-102.700 46-103.300Q22-113.800 0-99z" fill="#f4eddb"/><path class="edge" d="M47.500-72V-101" fill="none"/><path class="edge rim" d="M0-64.500Q22-77.300 44.500-69.600Q47.500-69.300 47.500-72M47.500-101Q47.400-102.700 46-103.300Q22-113.800 0-99" fill="none"/><path d="M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round" stroke-opacity="1"/></g><g class="page two"><path class="leaf" d="M0-64.500Q22-77.300 44.500-69.600Q47.500-69.300 47.500-72V-101Q47.400-102.700 46-103.300Q22-113.800 0-99z" fill="#f4eddb"/><path class="edge" d="M47.500-72V-101" fill="none"/><path class="edge rim" d="M0-64.500Q22-77.300 44.500-69.600Q47.500-69.300 47.500-72M47.500-101Q47.400-102.700 46-103.300Q22-113.800 0-99" fill="none"/><path d="M37-95q-15-5-29 2M37-87q-15-5-29 2" fill="none" stroke="#b9a98e" stroke-width="1.600" stroke-linecap="round" stroke-opacity="1"/></g><path class="spine" d="M0-97V-66" fill="none"/>`,
     panes: [[-40, -54, 13, 42, 3], [-24, -48, 13, 36, 3], [-8, -53, 16, 17, 3], [11, -48, 13, 36, 3], [27, -54, 13, 42, 3]], door: [0, 18, 30, "#5f88a6"] },
   { // ケーキ屋。2段のケーキの形
     back: `<path d="M-30-82H30V-44H-30z" fill="#efe3d0"/><path d="M-33-78q0-10 10-10H23q10 0 10 10v6q-5 7-11 0q-5 7-11 0q-6 7-11 0q-6 7-11 0q-6 7-11 0q-6 7-11 0z" fill="#e9a9ae"/><path d="M-44-44H44V0H-44z" fill="#e3d3bd"/><path d="M-47-42q0-9 9-9H38q9 0 9 9v6q-6 7-12 0q-5 7-11 0q-6 7-12 0q-6 7-12 0q-6 7-12 0q-5 7-11 0q-6 7-12 0q-6 7-12 0z" fill="#f4eddb"/><path d="M0-88q-11-9-8-15q4-5 8-2q4-3 8 2q3 6-8 15z" fill="#d9776f"/><path d="M-6-105q6 3 12 0q-3-5-6-4q-3-1-6 4z" fill="#34735a" stroke="#34735a" stroke-width="1.600" stroke-linejoin="round"/><g class="grow" fill="#fff6cf"><path d="M-22-88v-9M22-88v-9" stroke="#f4eddb" stroke-width="3"/><circle cx="-22" cy="-101" r="3"/><circle cx="22" cy="-101" r="3"/><circle cx="-22" cy="-101" r="8" opacity=".3"/><circle cx="22" cy="-101" r="8" opacity=".3"/></g>`,
@@ -3484,6 +3582,7 @@ function townDraw(on) { // on: 明かりのついている窓
     who.onclick = () => meet(who);
     who.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); meet(who); } };
   }
+  rivalDraw();
   const pages = Math.ceil(stages.length / HOUSES.length);
   $("town-pages").hidden = pages < 2;
   $("town-which").textContent = `${from + 1}〜${from + slots.length}軒目`;
@@ -3525,8 +3624,8 @@ function townHint() {
 }
 const THANKS = ["思い出せたよ。\nまた風車が回る！", "ありがとう！\n遊びにきてね", "海まで\n光がとどくよ", "焼きたてだよ。\nありがとう！", "ひと休み\nしていってね", "本の続きを\n思い出せたよ", "ろうそくに\n火がついたよ！", "花が咲いたよ。\nありがとう", "出発できるよ。\nありがとう！", "ねこも\nよろこんでるよ"];
 let thanksOff = 0;
-function townThanks(k, text = THANKS[k], ms = 3200) { // 帰ってきた人を押すと、ひとこと
-  const [x, y] = folkSpot(HOUSES[k]), rows = text.split("\n"), w = Math.max(...rows.map((r) => r.length)) * 14 + 22, cx = Math.min(Math.max(x, w / 2 + 6), 384 - w / 2), top = y - 80;
+function townThanks(k, text = THANKS[k], ms = 3200, spot = folkSpot(HOUSES[k])) { // 帰ってきた人を押すと、ひとこと
+  const [x, y] = spot, rows = text.split("\n"), w = Math.max(...rows.map((r) => r.length)) * 14 + 22, cx = Math.min(Math.max(x, w / 2 + 6), 384 - w / 2), top = y - 80;
   $("town-thanks").innerHTML = `<g class="thanks"><path d="M${x - 6} ${top + 45}l6 9 6-9z" fill="#fff"/><rect x="${cx - w / 2}" y="${top}" width="${w}" height="46" rx="14" fill="#fff"/>${rows.map((r, i) => `<text x="${cx}" y="${top + 19 + i * 18}" text-anchor="middle" font-size="14" fill="#23424a" style="font-family:var(--hand)">${r}</text>`).join("")}</g>`;
   clearTimeout(thanksOff);
   thanksOff = setTimeout(() => $("town-thanks")?.replaceChildren(), ms);
@@ -3535,7 +3634,122 @@ function townThanks(k, text = THANKS[k], ms = 3200) { // 帰ってきた人を�
 const dayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const FAVOR_REST = 3; // 金色にしてから、または前に聞かれてから、何日あけるか
 let favorOn = false;
-function favorNow() {
+// ---- 宿敵 ----
+const RIVAL_AT = 3, RIVAL_WAIT = [1, 3]; // 何回まちがえたら出るか。1勝目、2勝目のあと何日で来るか
+const RIVAL_SIZE = [37, 29, 22]; // 村での大きさ
+let rivalOn = false;
+const rivalKind = (n) => stageBoss(n);
+function rivalFind(number) {
+  const n = stages.findIndex((s) => s.some((p) => p.number === number));
+  return n < 0 ? null : { p: stages[n].find((p) => p.number === number), n, k: n % HOUSES.length };
+}
+function rivalCount(p) { // 1回の挑戦で何度まちがえても、1回と数える
+  const { miss, now, gone } = saved.rival;
+  if (gone[p.number] || now?.number === p.number) return;
+  miss[p.number] = (miss[p.number] ?? 0) + 1;
+  if (now || miss[p.number] < RIVAL_AT) return;
+  saved.rival.now = { number: p.number, wins: 0, next: dayNo() + 1 };
+  trial.rivalNew = p;
+}
+function rivalNow() { // 今日、村に出ている宿敵
+  const { now, day, lost } = saved.rival, today = dayNo();
+  if (!now || now.next > today || day === today || saved.favor.day === today) return null;
+  const f = rivalFind(now.number);
+  return !f || (lost && favorOf()) ? null : { ...f, wins: now.wins }; // 負けた次の日は、お願いがあればそちらが先
+}
+const rivalSpot = (k) => { const [x, y, b, s = 1] = HOUSES[k], [dx, dw] = BUILD[b].door; return [Math.min(Math.max(x + dx * s - sideOf(b) * (dw * s / 2 + 17), 22), 368), y + 18]; };
+const rivalArt = (n, size, face) => `<svg x="${-size / 2}" y="${-size * .95}" width="${size}" height="${size * .955}" viewBox="0 0 220 210">${BOSSES[rivalKind(n)].body}${FACES[face]}</svg>`;
+function rivalDraw() {
+  const from = townPage * HOUSES.length, foe = rivalNow(), mark = '<g class="call"><circle cy="-10" r="8.500" fill="#d9604f" stroke="#fff" stroke-width="1.800"/><path d="M0-14.500v5" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cy="-5.800" r="1.500" fill="#fff"/></g>';
+  if (!foe || foe.n < from || foe.n >= from + HOUSES.length) return;
+  const [x, y] = rivalSpot(foe.k), size = RIVAL_SIZE[foe.wins], hit = Math.max(size, 32);
+  $("town-thanks").insertAdjacentHTML("beforebegin", `<g class="rival-at" data-k="${foe.k}" role="button" tabindex="0" aria-label="宿敵が待っています" transform="translate(${x.toFixed(1)} ${y})"><rect x="${-hit / 2}" y="${-hit}" width="${hit}" height="${hit + 4}" fill="transparent"/><g class="rival">${rivalArt(foe.n, size, "angry")}</g><g transform="translate(0 ${-size})">${mark}</g></g>`);
+  const at = $("town-thanks").previousElementSibling;
+  at.onclick = () => rivalAsk(foe);
+  at.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); rivalAsk(foe); } };
+}
+function rivalAsk(f) {
+  townAsk(f.p.number);
+  if ($("town-ask").hidden) return;
+  rivalOn = true;
+  $("town-no").textContent = `宿敵　あと${3 - f.wins}勝で降参する`;
+  $("town-go").textContent = "勝負する";
+}
+function rivalPlace() { // 当てるほど後ずさり、まちがえると一歩近づく
+  const holes = trial.holes.length || 1, sure = trial.open === false && trial.hole >= holes ? 1 : (trial.hole + Math.min(trial.letters / (trial.holes[trial.hole]?.word.length || 1), 1)) / holes;
+  $("road-boss").style.right = `${Math.max(3, Math.min(52, 36 - 33 * Math.min(sure, 1) + trial.near * 7))}%`;
+}
+function rivalStep(ok) {
+  if (!trial.rival) return;
+  if (!ok) trial.near = Math.min(trial.near + 1, 3);
+  rivalPlace();
+  const mine = trial;
+  if (!ok) { $("road-boss").innerHTML = bossPicture(trial.kind, "grin"); setTimeout(() => trial === mine && trial.open && ($("road-boss").innerHTML = bossPicture(trial.kind, "angry")), 900); }
+}
+function rivalOver(well) { // 答えがそろった所で、逃げるか、笑うか
+  const boss = $("road-boss"), wins = trial.wins, calm = calmTown();
+  boss.innerHTML = bossPicture(trial.kind, well ? "hit" : "grin");
+  $("road-say").textContent = !well ? "ふふん、まだまだだね" : wins > 1 ? "まいった…これ、返すよ" : "おぼえてろよ〜！";
+  if (!well) return;
+  boss.style.right = "12%";
+  if (wins > 1) return rivalGone(boss, calm);
+  const small = [.72, .62][wins];
+  boss.style.transform = `scale(${small})`;
+  if (!calm) boss.animate([{ transform: "none" }, { transform: "scale(1.15, .8)", offset: .12 }, { transform: `scale(${small})`, offset: .4 }, { transform: `scale(${small}) translateY(-14%)`, offset: .5 }, { transform: `scale(${small})`, offset: .6 }, { transform: `translateX(190%) scale(${small})` }], { duration: 2300, easing: "ease-in-out", fill: "forwards" });
+}
+function rivalGone(boss, calm) { // 盗んでいた答えの光を返して、煙になって消える
+  const road = $("road"), light = document.createElement("b"), mine = trial;
+  light.className = "rival-light";
+  road.append(light);
+  if (calm) return void (boss.style.visibility = "hidden");
+  boss.style.transform = "scale(0)";
+  boss.animate([{ transform: "none" }, { transform: "scale(1.2, .75)", offset: .15 }, { transform: "scale(.8)", offset: .4 }, { transform: "scale(.8)", offset: .85 }, { transform: "scale(0)" }], { duration: 1700, easing: "ease-in-out" });
+  const from = Math.round(road.clientWidth * .88 - boss.clientWidth / 2 - road.clientWidth * .2);
+  light.animate([{ transform: `translate(${from}px, 6px) scale(0)` }, { transform: `translate(${from}px, -14px) scale(1.25)`, offset: .22 }, { transform: `translate(${from}px, -10px) scale(1)`, offset: .42 }, { transform: `translate(${from / 2}px, -34px) scale(1)`, offset: .72 }, { transform: "none" }], { duration: 2700, delay: 900, easing: "ease-in-out", fill: "backwards" });
+  setTimeout(() => {
+    if (trial !== mine) return;
+    for (let k = 0; k < 6; k++) {
+      const puff = document.createElement("b");
+      puff.className = "rival-puff";
+      road.append(puff);
+      puff.animate([{ transform: "scale(.4)", opacity: .9 }, { transform: `translate(${Math.cos(k * 1.05) * 26}px, ${Math.sin(k * 1.05) * 18 - 8}px) scale(1.3)`, opacity: 0 }], { duration: 800, easing: "ease-out", fill: "forwards" }).onfinish = () => puff.remove();
+    }
+  }, 1550);
+}
+function rivalEnd(p, well) {
+  const foe = saved.rival.now, today = dayNo();
+  saved.rival.day = today;
+  saved.rival.lost = !well;
+  let wins = 0;
+  if (foe && !well) foe.next = today + 1;
+  if (foe && well) {
+    wins = ++foe.wins;
+    delete saved.weak[p.number];
+    if (wins < 3) foe.next = today + RIVAL_WAIT[wins - 1];
+    else {
+      saved.rival.gone[p.number] = true;
+      delete saved.rival.miss[p.number];
+      const next = Object.entries(saved.rival.miss).filter(([number, times]) => times >= RIVAL_AT && rivalFind(number)).sort((a, b) => b[1] - a[1])[0];
+      saved.rival.now = next ? { number: next[0], wins: 0, next: today + 1 } : null;
+    }
+  }
+  save();
+  return () => {
+    townSay(!well ? "くやしい！\nまた勝負しよう" : wins > 2 ? "答えを、\n取りもどした！" : `${wins}勝目！\nあと${3 - wins}勝だよ`);
+  };
+}
+function rivalNews() { // 3回まちがえた問題に、住みついた
+  const p = trial.rivalNew;
+  if (!p) return;
+  trial.rivalNew = null;
+  const news = document.createElement("div");
+  news.id = "rival-news";
+  news.innerHTML = `${bossPicture(rivalKind(rivalFind(p.number)?.n ?? 0), "grin")}<p>わすれんぼうが、<br>この問題に住みついた…！<small>明日から、村に出るよ</small></p>`;
+  $("trial").append(news);
+  setTimeout(() => news.remove(), 4600);
+}
+const favorNow = () => (saved.rival.day === dayNo() || rivalNow() ? null : favorOf()); // 宿敵とお願いは、同じ日に出さない
+function favorOf() {
   if (saved.favor.day === dayNo()) return null;
   const list = stages.flatMap((s, n) => (homeAgain(n) ? s.map((p) => ({ p, n, k: n % HOUSES.length, seen: saved.favor.seen[p.number] ?? 0 })) : []));
   return list.find((f) => f.p.number === saved.favor.again) ?? list.filter((f) => dayNo() - f.seen >= FAVOR_REST).sort((a, b) => a.seen - b.seen)[0] ?? null;
@@ -3549,6 +3763,7 @@ function favorAsk(f) {
 }
 function favorEnd(p, well) { // お願いが終わって、村へもどった
   saved.favor.day = dayNo();
+  saved.rival.lost = false; // 次の日は、また宿敵の番
   saved.favor.again = well ? null : p.number;
   if (well) saved.favor.seen[p.number] = dayNo();
   save();
@@ -3569,14 +3784,14 @@ function townClean() { // 途中でやめても、動きのあとが残らない
 }
 // back: 町から挑戦してもどったときの問題。well: まちがえずに答えられたか
 async function town(back = null, well = false) {
-  const after = back && trial?.favor ? favorEnd(back, well) : null;
+  const after = back && trial?.favor ? favorEnd(back, well) : back && trial?.rival ? rivalEnd(back, well) : null;
   cameHome = [];
   stop();
   trial = null;
   view("town");
   townClean();
   const mine = townTurn, all = stages.flat(), fresh = all.filter((p) => newLamps.has(p.number) || newGrow.has(p.number)), on = new Set(all.filter((p) => saved.lamps[p.number] && !newLamps.has(p.number)).map((p) => p.number));
-  const first = back ?? fresh[0] ?? favorNow()?.p ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
+  const first = back ?? fresh[0] ?? (rivalNow() ?? favorNow())?.p ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
   townPage = Math.floor(stages.findIndex((s) => s.includes(first)) / HOUSES.length);
   townDraw(on);
   townFaces("good");
@@ -3594,7 +3809,8 @@ async function town(back = null, well = false) {
   const dark = all.length - on.size;
   if (!dark && saved.fest[saved.book] !== all.length) return townFest(mine, all.length);
   if (after) return after();
-  const call = favorNow();
+  const foe = rivalNow(), call = favorNow();
+  if (foe && !cameHome.length && !(back && !well)) return townSay(`${HOMES_OF[foe.k]}に、\n宿敵が出た！`);
   if (call && !cameHome.length && !(back && !well)) return townSay(`${NAMES_OF[call.k]}が、\n呼んでるよ！`);
   townSay(!dark ? townHint() || "みんな、\n帰ってきたね！" : back && !well ? "おしい！\nもう一度やってみよう" : cameHome.length ? (cameHome.length === 1 ? `${NAMES_OF[cameHome[0]]}が、\n帰ってきたよ！` : `${cameHome.length}人、\n帰ってきたよ！`) : townHint() || "暗い窓を\n押してみよう");
 }
@@ -3727,7 +3943,7 @@ async function townFest(mine, n) { // 全部の答えがもどった
 let asked = null;
 const WINDOW_SAY = (number) => { const g = growOf(number); return g === 3 ? "金色の窓" : g === 2 ? "得意な問題　あと1回で金色" : g === 1 && !saved.weak[number] ? "覚えた問題　あと2回で金色" : g ? "リベンジ　あと3回で金色" : "まだ暗い窓　あと3回で金色"; };
 function townAsk(number) {
-  favorOn = false;
+  favorOn = rivalOn = false;
   if ($("town").matches(".story, .near")) return;
   asked = stages.flat().find((p) => p.number === number);
   for (const pane of $("town-land").querySelectorAll(".pick")) pane.classList.remove("pick");
@@ -3740,7 +3956,7 @@ function townAsk(number) {
   if (!calmTown()) $("town-ask").animate([{ transform: "translateY(120%)" }, { transform: "none" }], { duration: 240, easing: "ease-out" });
 }
 $("town").onclick = (e) => { // 窓でもカードでもない所を押すと、カードをしまう
-  if (e.target.closest(".pane, #town-ask, .folk-at")) return;
+  if (e.target.closest(".pane, #town-ask, .folk-at, .rival-at")) return;
   $("town-ask").hidden = true;
   $("town-land").querySelector(".pick")?.classList.remove("pick");
 };
@@ -3748,13 +3964,15 @@ $("town-go").onclick = () => {
   const i = stages.findIndex((s) => s.includes(asked));
   sound(HUSH, 1);
   queue = [asked]; at = 0;
-  trial = { town: true, favor: favorOn, i, kind: stageBoss(i), hearts: HEARTS, done: 0, total: 1, open: false, last: null, pranked: true, wrong: new Map() };
+  trial = { town: true, favor: favorOn, rival: rivalOn, wins: rivalOn ? saved.rival.now.wins : 0, near: 0, i, kind: stageBoss(i), hearts: HEARTS, done: 0, total: 1, open: false, last: null, pranked: true, wrong: new Map() };
   view("trial");
   $("road").className = $("ways").className = $("ask-area").style.visibility = "";
-  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${favorOn ? `<svg viewBox="-15 -30 32 33">${PEOPLE[i % HOUSES.length]}</svg>` : bossPicture(stageBoss(i), "angry")}</span>`;
+  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${favorOn ? `<svg viewBox="-15 -30 32 33">${PEOPLE[i % HOUSES.length]}</svg>` : bossPicture(stageBoss(i), "angry")}</span><span id="road-say"></span>`;
+  if (rivalOn) $("road").className = `rival w${trial.wins}`;
   picture($("hero"), "cheer-tomo-good").catch(() => {});
   forget();
   pose();
+  if (trial.rival) rivalPlace();
 };
 for (const [id, step] of [["town-prev", -1], ["town-next", 1]]) $(id).onclick = () => {
   if ($("town").matches(".story, .near")) return;
