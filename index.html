@@ -444,7 +444,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #room-list button:disabled svg { background: rgb(20 16 50 / .45); }
 @media (prefers-reduced-motion: reduce) { .reader.hop img, .reader.hop::before, .grow, .come-sky, .come-hill, .come-road, .flap, .spin, .flick, #chest-got { animation: none; } }
 /* ボスのいたずら */
-.scramble button { position: relative; }
+#ways.boss button { position: relative; }
 .forgot { display: inline-block; margin: 2px 8px 2px 0; padding: 0 14px; border-radius: 9px; background: rgb(255 255 255 / .13); color: #cbbff0; letter-spacing: .2em; animation: forgot .5s backwards; }
 @keyframes forgot { 0% { opacity: 0; transform: rotateX(90deg) scale(1.1); } 60% { transform: rotateX(-14deg); } }
 .futon { position: absolute; inset: -1px; border-radius: inherit; display: grid; place-items: center; padding-top: 8px; font: 400 1.375rem/1 var(--hand); color: #fff; background: linear-gradient(#f1edff 11px, transparent 11px), radial-gradient(circle at 9px 9px, #a9a3e2 4px, transparent 4.5px) 0 11px / 26px 26px, #8d86cf; animation: futon .45s cubic-bezier(.3, 1.35, .5, 1) backwards; }
@@ -573,14 +573,6 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #road-name div { height: 9px; margin-top: 4px; border-radius: 5px; overflow: hidden; background: rgb(0 0 0 / .45); }
 #road-hp { display: block; height: 100%; border-radius: 5px; background: var(--yellow); transition: width .3s; }
 #road-say { position: absolute; z-index: 3; left: 0; right: 0; bottom: 3px; text-align: center; font: 400 1.375rem/1.3 var(--hand); text-shadow: 0 2px 8px #000, 0 0 3px #000; }
-#ways.scramble { grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 10px; }
-#ways.scramble button { min-height: 66px; padding: 8px 13px; line-height: 1.5; }
-#ways.scramble .gone { visibility: hidden; }
-#ways.down button { position: relative; } #ways.down button:not(.up) span { visibility: hidden; }
-#ways.down button:not(.up)::after { content: "？"; position: absolute; inset: 0; border-radius: inherit; display: grid; place-items: center; color: #ffe9ae; font: 400 1.5rem/1 var(--hand); background: radial-gradient(circle, #6a4fb0 0 19px, transparent 20px), repeating-linear-gradient(45deg, #4a3590 0 9px, #3d2b7c 9px 18px); }
-#flip { position: absolute; left: 50%; translate: -50% -50%; z-index: 3; min-height: 60px; padding: 8px 38px 10px; border-radius: 30px; background: linear-gradient(#ffe98f, #ffc53d); color: #3a2208; font: 400 1.5rem/1.3 var(--hand); white-space: nowrap; box-shadow: 0 5px 0 #b97b16, 0 10px 26px rgb(10 6 40 / .7); animation: flip-in .4s cubic-bezier(.3, 1.6, .4, 1) both; }
-@keyframes flip-in { from { transform: scale(0); } }
-@media (prefers-reduced-motion: reduce) { #flip { animation: none; } }
 /* おわり */
 #goal { background: radial-gradient(90% 34% at 50% 66%, color-mix(in srgb, var(--mist) 42%, transparent), transparent), linear-gradient(var(--ink), var(--t0) 42%, var(--g2)); }
 #goal h2 { font: 400 min(2.125rem, 8.6vw)/1.35 var(--hand); margin-top: 3vh; }
@@ -622,7 +614,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #look-list p + p { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / .18); font-size: 1.0625rem; line-height: 1.75; }
 #look-list em { font-style: normal; color: var(--red); }
 #look-again { flex: none; }
-@media (max-height: 640px) { #goal h2 { margin-top: 0; } #goal-pic { min-height: 90px; margin: 8px 0; } #goal .stack { gap: 10px; } #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #road.fight { height: 112px; } #road.fight img { height: 72px; } #road.fight #road-boss { width: 56px; bottom: 10px; } #road-say { font-size: 1.125rem; } #ways.scramble button { min-height: 52px; } #ask-q { font-size: 1.0625rem; line-height: 1.6; } #made { font-size: 1.0625rem; line-height: 1.7; margin-top: 10px; padding: 8px 12px; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
+@media (max-height: 640px) { #goal h2 { margin-top: 0; } #goal-pic { min-height: 90px; margin: 8px 0; } #goal .stack { gap: 10px; } #road { height: 88px; } #road img { height: 62px; } #road-boss { width: 48px; } #road.fight { height: 112px; } #road.fight img { height: 72px; } #road.fight #road-boss { width: 56px; bottom: 10px; } #road-say { font-size: 1.125rem; } #ask-q { font-size: 1.0625rem; line-height: 1.6; } #made { font-size: 1.0625rem; line-height: 1.7; margin-top: 10px; padding: 8px 12px; } #ask-area { padding-top: 12px; } #ways { gap: 8px; } #ways button { font-size: .9063rem; padding: 8px 12px; min-height: 50px; } }
 /* 記録がある結果の画面では、絵を大きくするためにすきまを詰める */
 #goal:has(#goal-chain:not([hidden])) { & h2 { margin-top: 1vh; } & #goal-stars { margin-top: 2px; } & #goal-pic { margin: 8px 0; } & .stack { gap: 10px; } }
 /* 小さい画面に収める */
@@ -791,12 +783,9 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 @media (max-width: 350px) { #map-trip { font-size: .75rem; padding: 5px 7px; } #retrip dl { font-size: .9375rem; } }
 #made { min-height: 5.1em; flex: none; } #made .got { animation: got .45s ease-out both; } @keyframes got { from { opacity: 0; translate: 0 5px; } }
 @media (prefers-reduced-motion: reduce) { #made .got { animation: none; } }
-#verdict, #guard { flex: none; } #guard { display: grid; grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); gap: 7px; margin-top: 12px; } #guard[hidden], #made[hidden] { display: none; }
-#guard i { height: 58px; border-radius: 10px; display: grid; place-items: center; font: 400 1.25rem/1 var(--hand); color: #fff3cf; background: radial-gradient(circle, #3f7f92 0 15px, transparent 16px), repeating-linear-gradient(45deg, #2f6579 0 8px, #28586b 8px 16px); box-shadow: inset 0 0 0 1.5px #8fc0cc; } #guard i::after { content: "？"; }
-#guard.open i { animation: guard-open .7s cubic-bezier(.3, 1.4, .5, 1) both; } @keyframes guard-open { 40% { transform: translateY(-9px) rotate(3deg); box-shadow: 0 0 16px #ffe28a, inset 0 0 0 2px #ffe28a; } }
-#ways.scramble .head { font: 400 1.75rem/1.2 var(--hand); } #ways.down button:not(.up)::after { color: #fff3cf; background: radial-gradient(circle, #3f7f92 0 19px, transparent 20px), repeating-linear-gradient(45deg, #2f6579 0 9px, #28586b 9px 18px); }
-@media (max-height: 640px) { #guard i { height: 38px; } #guard { margin-top: 6px; } #road.fight ~ #ask-area #made { min-height: 0; margin-top: 8px; padding: 6px 14px; } }
-@media (prefers-reduced-motion: reduce) { #guard.open i { animation: none; } }
+#verdict { flex: none; } #ways.tiles .right { background: #fff0b8; color: #3a2208; box-shadow: inset 0 0 0 3px #dc9a1c; }
+#ways.boss .futon { font-size: 1.125rem; }
+@media (max-height: 640px) { #road.fight ~ #ask-area #made { min-height: 0; margin-top: 8px; padding: 8px 14px; } }
 </style>
 </head>
 <body>
@@ -959,7 +948,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="trial" class="sheet" hidden>
     <div class="bar-top"><div id="hearts" role="img"></div><span id="trial-count"></span><button id="trial-back" class="night">やめる</button></div>
     <div id="road" aria-hidden="true"></div>
-    <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="guard" hidden aria-hidden="true"></div><div id="ways"></div></div>
+    <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
   </div>
   <div id="goal" class="sheet" hidden>
@@ -1682,7 +1671,7 @@ function drawSky() {
   topColor();
 }
 $("sky-next").onclick = () => { skyPick = (skyPick + 1) % SKIES.length; drawSky(); };
-function view(name) { drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove(); $("flip")?.remove(); if (name === "gate") openMouth(); else shutMouth(); settle(); }
+function view(name) { drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove();  if (name === "gate") openMouth(); else shutMouth(); settle(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [];
@@ -2241,7 +2230,7 @@ function drawHoles(done) {
   showHole();
 }
 function showHole() { // 画面が小さいときは、パネルを下に置いたまま、今の穴が見える所まで動かす
-  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now") ?? [...$("made").querySelectorAll(".got")].at(-1);
+  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now, u") ?? [...$("made").querySelectorAll(".got")].at(-1);
   if (!ways.classList.contains("tiles") || !box) return;
   ways.classList.toggle("stick", area.scrollHeight > area.clientHeight + 1);
   const a = area.getBoundingClientRect(), b = box.getBoundingClientRect(), low = ways.getBoundingClientRect().top - 4;
@@ -2453,7 +2442,7 @@ function revenge(p) {
   }
   setTimeout(() => party.remove(), 3600);
 }
-// ---- ステージの最後のボス: ばらばらの答えを、正しい順に押す ----
+// ---- ステージの最後のボス: 次のまとまりの一文字目を、文字の札8枚から当てる ----
 function bossProblem(list) { // なるべく、4つ以上に区切れる答えで戦う
   const size = (p) => pieces(whole(p)).length, most = Math.max(...list.map(size));
   return most < 2 ? null : mix(list).find((p) => size(p) >= Math.min(4, most));
@@ -2464,19 +2453,23 @@ function bossScene(face, say = "") {
   $("road-say").textContent = say;
   $("road-hp").style.width = `${100 * (1 - trial.n / trial.parts.length)}%`;
 }
-// 札に出す言葉。「Ⅰ」「(1)」などの番号は、順番が分かるので出さない
-const NUMBERS = /(^|\n)(?:\s|[(（][0-9０-９一二三四五六七八九十]+[)）]|[\p{Nl}\p{No}]|[0-9０-９]+[.．、)）]|[一二三四五六七八九十]+、)+/gu;
-const cardText = (part) => plain(part.replace(NUMBERS, "$1")) || plain(part);
-const headOf = (text, n) => text.match(new RegExp(`^(?:[^\\p{L}\\p{N}]*[\\p{L}\\p{N}ー々]){1,${n}}`, "u"))?.[0] ?? text;
-function headFor(text, all) { // 大王の札。同じ字で始まる札があれば、見分けがつくまで1字ずつ増やす
-  let n = 1;
-  while (headOf(text, n) !== text && all.some((other) => other !== text && headOf(other, n) === headOf(text, n))) n++;
-  return headOf(text, n);
+// まとまりの一文字目。「Ⅰ」「(1)」などの番号と記号はとばす。画面に出す文は、いつも正しい答えだけ
+const NUMBERS = /^(?:\s|[(（][0-9０-９一二三四五六七八九十]+[)）]|[\p{Nl}\p{No}]|[0-9０-９]+[.．、)）]|[一二三四五六七八九十]+、)+/u;
+const keyOf = (part) => part.replace(NUMBERS, "").match(/[ぁ-ん一-龥々ァ-ヴ]/)?.[0] ?? "";
+function chunksOf(p) { // 字のないまとまりは、隣につける
+  const out = [];
+  let wait = "";
+  for (const part of pieces(whole(p))) {
+    if (keyOf(part)) { out.push(wait + part); wait = ""; }
+    else if (out.length) out[out.length - 1] += part;
+    else wait += part;
+  }
+  return out;
 }
 function fight() {
   const p = trial.last, mine = trial;
   queue = [...queue, p]; at = queue.length - 1;
-  trial.parts = pieces(whole(p));
+  trial.parts = chunksOf(p);
   trial.n = 0;
   trial.missed = trial.open = false;
   stop();
@@ -2489,21 +2482,9 @@ function fight() {
   $("ask-area").style.visibility = "hidden";
   $("ask-q").textContent = p.question;
   drawMade(-1);
-  let order = mix(trial.parts.map((_, n) => n));
-  while (order.every((n, k) => n === k)) order = mix(order);
-  const names = trial.parts.map(cardText);
-  trial.cards = order.map((n) => {
-    const b = document.createElement("button"), words = document.createElement("span");
-    b.cardWords = cardText(trial.parts[n]);
-    const head = trial.lord ? headFor(b.cardWords, names) : b.cardWords;
-    words.textContent = head === b.cardWords ? head : `${head}…`;
-    if (trial.lord) words.className = "head";
-    b.append(words);
-    b.onclick = () => strike(b);
-    return b;
-  });
-  const key = holesFor(trial.parts)[0]?.word;
-  lockCards(key);
+  dealBoss();
+  $("verdict").className = "tip";
+  $("verdict").textContent = "答えの始まりの一文字目は？";
   setTimeout(() => {
     if (trial !== mine) return;
     $("ask-area").style.visibility = "";
@@ -2511,91 +2492,39 @@ function fight() {
     $("trial-count").textContent = `あと${trial.parts.length}つ`;
     bossScene("angry", "思い出せるかな？");
     trial.open = true;
-    if (!key) turnUp(); // 字が1つもない答え
+    showHole();
     play("q").catch(() => {});
   }, 1300);
 }
-function lockCards(key) { // ふせた札と、一文字目の札8枚。当てるまで、札の中身はどこにも出さない
-  $("made").hidden = true;
-  $("verdict").className = "tip";
-  $("verdict").textContent = "答えの一文字目を当てて、パネルを開けよう";
-  $("guard").replaceChildren(...trial.cards.map(() => document.createElement("i")));
-  $("guard").hidden = false;
-  $("ways").className = "tiles";
+function dealBoss() { // 当てるたびに、8枚とも配り直す。残った札からは、先の答えが分からない
+  const part = trial.parts[trial.n], key = keyOf(part);
   trial.slips = 0;
-  $("ways").replaceChildren(...(key ? dealTiles(key[0], key, true).shown : []).map((c) => {
+  trial.missed = false;
+  $("ways").className = "tiles boss";
+  $("ways").replaceChildren(...dealTiles(key, part, true).shown.map((c, k) => {
     const b = document.createElement("button");
-    b.textContent = c;
-    if (c === key[0]) b.dataset.right = "";
-    b.onclick = () => pressKey(b, c === key[0]);
+    b.append(c);
+    b.className = "fresh";
+    b.style.animationDelay = `${k * .025}s`;
+    if (c === key) b.dataset.right = "";
+    b.onclick = () => strike(b);
     return b;
   }));
 }
-function pressKey(button, ok) {
-  if (!trial?.open) return;
-  const mine = trial;
-  if (ok) {
-    trial.open = false;
-    button.className = "right";
-    $("verdict").className = "";
-    $("verdict").textContent = "開いた！";
-    bossScene("hit", "ギクッ！");
-    $("guard").classList.add("open");
-    return void setTimeout(() => trial === mine && turnUp(), 700);
-  }
-  miss();
-  $("verdict").className = "no";
-  $("verdict").textContent = "その字じゃないよ";
-  if (!trial.missed) { // ハートが減るのは、一文字目では1つまで
-    trial.missed = true;
-    trial.hearts--;
-    hearts(true);
-  }
-  bossScene("grin");
-  button.classList.remove("wrong");
-  void button.offsetWidth;
-  button.classList.add("wrong");
-  setTimeout(() => button.classList.remove("wrong"), 450);
-  if (++trial.slips > 1) $("ways").querySelector("[data-right]").classList.add("hint"); // 2回ちがったら、光らせて教える
-  if (trial.hearts) return void setTimeout(() => trial === mine && trial.open && bossScene("angry"), 800);
-  trial.open = false;
-  setTimeout(() => trial === mine && fightEnd(false), 800);
-}
-function turnUp() { // 札を1枚ずつ表にする
-  const mine = trial;
-  trial.open = trial.missed = false;
-  $("guard").hidden = true;
-  $("guard").className = "";
-  $("made").hidden = false;
-  $("ways").className = "scramble down";
-  $("ways").replaceChildren(...trial.cards);
-  $("ask-area").scrollTop = 0;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, cards = [...$("ways").children], gap = still ? 0 : 80;
-  $("verdict").textContent = "";
-  bossScene("angry");
-  cards.forEach((b, k) => {
-    if (!still) b.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)", offset: .4 }, { transform: "scaleX(1.05)", offset: .82 }, { transform: "none" }], { duration: 380, delay: k * gap });
-    setTimeout(() => b.classList.add("up"), still ? 0 : k * gap + 152);
+function hideMade(keep = 0) { // 当てた所までの答えを「？？？」にする。ふつうのボスは今当てた1つを残し、魔王と大王のいたずらは全部隠す
+  [...$("made").childNodes].slice(0, trial.n - keep).forEach((old, k) => {
+    if (old.className === "forgot") return;
+    const box = document.createElement("span");
+    box.className = "forgot";
+    box.textContent = "？？？";
+    box.style.animationDelay = `${k * .16}s`;
+    old.replaceWith(box);
   });
-  setTimeout(() => {
-    if (trial !== mine) return;
-    $("ways").classList.remove("down");
-    for (const b of cards) b.classList.remove("up");
-    $("verdict").className = "tip";
-    $("verdict").textContent = "正しい順に押そう";
-    trial.open = true;
-  }, still ? 0 : (cards.length - 1) * gap + 390);
 }
 // ---- ボスのいたずら: 4つ以上に区切れる答えで、2つ目を当てたあとに1回だけ。いたずらではハートは減らない ----
 const PRANKS = [
-  { name: "わすれんぼうビーム", throw: "？", tip: "前の部分を思い出して、続きを選ぼう", aims: () => [...$("made").childNodes].slice(0, trial.n).map((node) => (node.nodeType === 1 ? node : $("made"))), play() { // 大王: できたところまでの答えが「？？？」になる。次を正しく選ぶと戻る
-    [...$("made").childNodes].slice(0, trial.n).forEach((old, k) => {
-      const box = document.createElement("span");
-      box.className = "forgot";
-      box.textContent = "？？？";
-      box.style.animationDelay = `${k * .16}s`;
-      old.replaceWith(box);
-    });
+  { name: "わすれんぼうビーム", throw: "？", tip: "前の部分を思い出して、続きを当てよう", aims: () => [...$("made").childNodes].slice(0, trial.n).map((node) => (node.nodeType === 1 ? node : $("made"))), play() { // 大王: できたところまでの答えが「？？？」になる。次を正しく選ぶと戻る
+    hideMade();
   } },
   { name: "おやすみぶとん", throw: "Z", tip: "ふとんを押すと、起きるよ", aims: (cards) => cards.slice(0, 2), play(cards) { // 男爵: 札が2枚、ふとんで眠る。押すと起きる
     cards.slice(0, 2).forEach((card, k) => {
@@ -2667,44 +2596,49 @@ function strike(button) {
   if (!trial?.open || button.disabled) return;
   const bed = button.querySelector(".futon:not(.off)");
   if (bed) return wake(bed); // 眠っている札は、起こすだけ
-  const mine = trial, ok = button.cardWords === cardText(trial.parts[trial.n]); // 同じ言葉が2つあれば、どちらでもよい
+  const mine = trial, ok = "right" in button.dataset;
+  trial.open = false;
   $("verdict").className = ok ? "" : "no";
-  $("verdict").textContent = ok ? "" : "まだ早い！";
-  if (!ok) miss();
-  if (ok) {
-    trial.n++;
-    trial.missed = false;
-    button.disabled = true;
-    button.className = "gone";
-    drawMade(trial.n - 1);
-    const area = $("ask-area"), left = trial.parts.length - trial.n;
-    if (area.scrollHeight > area.clientHeight) $("ways").querySelectorAll(".gone").forEach((b) => b.remove()); // 場所が足りないときは、押したぶんをつめる
-    area.scrollTop = area.scrollHeight;
-    $("trial-count").textContent = left ? `あと${left}つ` : "";
-    bossScene("hit", left ? "バシッ！" : "とどめの一撃！");
-    if (trial.n === 2 && left > 1 && !trial.pranked) {
-      trial.open = false;
-      return void setTimeout(() => trial === mine && prank(), 650);
-    }
-    if (left) return void setTimeout(() => trial === mine && trial.open && trial.n === mine.parts.length - left && bossScene("angry"), 650);
-  } else {
+  $("verdict").textContent = ok ? "" : "その字じゃないよ";
+  const then = (ms, work) => setTimeout(() => { if (trial === mine) work(); }, ms);
+  button.classList.remove("wrong", "fresh");
+  if (!ok) {
+    miss();
     if (!trial.missed) { // 同じ所で何度まちがえても、減るハートは1つ
       trial.missed = true;
       trial.hearts--;
       hearts(true);
     }
-    button.className = "wrong";
+    void button.offsetWidth;
+    button.classList.add("wrong");
+    if (++trial.slips > 1) $("ways").querySelector("[data-right]").classList.add("hint"); // 2回ちがったら、光らせて教える
     bossScene("grin");
+    return then(700, () => {
+      if (!trial.hearts) return fightEnd(false);
+      button.classList.remove("wrong");
+      bossScene("angry");
+      trial.open = true;
+    });
   }
-  trial.open = false;
-  setTimeout(() => {
-    if (trial !== mine) return;
-    if (ok || !trial.hearts) return fightEnd(ok);
-    button.className = "";
-    $("verdict").textContent = "";
+  trial.n++;
+  button.classList.add("right");
+  drawMade(trial.n - 1);
+  $("made").querySelector("em").className = "got";
+  showHole();
+  const left = trial.parts.length - trial.n;
+  $("trial-count").textContent = left ? `あと${left}つ` : "";
+  bossScene("hit", left ? "バシッ！" : "とどめの一撃！");
+  if (!left) return then(900, () => fightEnd(true));
+  then(trial.lord ? 1500 : 1200, () => { // 出てきた文を読む間をおいてから、次の8枚を配る
     bossScene("angry");
+    dealBoss();
+    hideMade(trial.lord ? 0 : 1);
+    showHole();
+    if (trial.n === 2 && left > 1 && !trial.pranked) return prank();
+    $("verdict").className = "tip";
+    $("verdict").textContent = "つづきの一文字目は？";
     trial.open = true;
-  }, 800);
+  });
 }
 function fightEnd(won) {
   if (won && trial.lord) trial.hp = 0;
@@ -2721,9 +2655,7 @@ function fightEnd(won) {
   play("a").catch(() => {});
   if (won && !trial.wrong.size) revenge(queue[at]);
 }
-function showAnswer(p) {
-  $("guard").hidden = true;
-  $("made").hidden = false; // 答えを全部、はじめから見せる
+function showAnswer(p) { // 答えを全部、はじめから見せる
   $("made").replaceChildren(...p.answer.map(([text, ways]) => (ways.length ? Object.assign(document.createElement("em"), { textContent: text }) : document.createTextNode(text))));
   $("ways").replaceChildren();
   $("ask-area").scrollTop += $("made").getBoundingClientRect().top - $("ask-area").getBoundingClientRect().top - 8;
