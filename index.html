@@ -3073,7 +3073,7 @@ function bedShow({ word = "", text = "", go = "", ways = false, say = "", note =
   $("bed-paper").hidden = !!word;
   $("bed-go").hidden = !go;
   $("bed-go").textContent = go;
-  $("bed-paper").style.minHeight = "";
+  $("bed-paper").style.flexBasis = "";
   $("bed-ways").hidden = !ways;
   $("bed-say").hidden = !ways && !say;
   $("bed-say").textContent = say;
@@ -3132,14 +3132,14 @@ function bedAsk() {
   $("bed-q").textContent = queue[at].question;
   $("bed-a").hidden = false;
   $("bed-paper").classList.add("open");
+  bedDeal(); // 札を先に並べる。並べる前に測ると、札が画面の下にはみ出す
   $("bed-a").textContent = whole(queue[at]); // 答えが全部入る高さを先に測って、空けておく。当てるたびにトモが動いたり縮んだりしないように（この字は、画面には出ない）
-  $("bed-paper").style.minHeight = `${$("bed-paper").offsetHeight}px`;
+  $("bed-paper").style.flexBasis = `${$("bed-paper").offsetHeight}px`; // 場所が足りなくなったら、縮んでよい
   $("bed-a").replaceChildren();
   $("bed-paper").scrollTop = 0;
   bedWho("tomo-good");
   $("bed-who").className = "ask";
   bedDraw();
-  bedDeal();
   play("q").catch(() => {});
 }
 function bedDraw() { // 当てた所までの答えと、次の四角。まだ何も当てていなければ、一文字も見せない
