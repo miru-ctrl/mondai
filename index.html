@@ -788,6 +788,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 @media (max-height: 640px) { #road.fight ~ #ask-area #made { min-height: 0; margin-top: 8px; padding: 8px 14px; } }
 #try-box { margin: auto; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); padding: 22px 20px 14px; border: 0; border-radius: 20px; background: #fff8e8; color: #1c3a4a; text-align: center; } #try-box::backdrop { background: rgb(6 20 32 / .6); }
 #quest #try-box .night { color: #fff; background: #1f5566; font-size: 1.0625rem; } #try-box h2 { margin: 0 0 8px; font: 400 min(1.375rem, 6vw)/1.4 var(--hand); color: inherit; } #try-box p { margin: 0 0 16px; font-size: .9375rem; line-height: 1.7; color: inherit; } #try-box button { display: block; width: 100%; min-height: 50px; margin-top: 10px; } #try-box .quiet { color: #1c3a4a; background: none; }
+#trial #road.lord.real { background: linear-gradient(#050309, #1a0a12 55%, #7a4a12); } #trial #road.lord.real::after { background: #0a0508; }
+.real #road-boss, #lord-in.real svg { filter: saturate(1.15) brightness(.82) drop-shadow(0 0 7px #ffd65c) drop-shadow(0 0 22px #ff9a1f) !important; } .real #lord-hp b:not(.off) { background: #ffb52e; }
 </style>
 </head>
 <body>
@@ -913,7 +915,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <button id="gate-back" class="night">‹ もどる</button>
     <button id="gate-room" class="night" hidden></button>
     <p id="sky-test"><button id="sky-next" class="night">色：自動</button><button id="lord-try" class="night">魔王</button></p>
-    <dialog id="try-box" aria-labelledby="try-title"><h2 id="try-title">わすれんぼう魔王を試す</h2><p>試し用です。倒しても、負けても、記録は変わりません。</p><button id="try-last" class="gold">最後の1問だけ</button><button id="try-all" class="night">最初から（10問）</button><button id="try-no" class="quiet">やめる</button></dialog>
+    <dialog id="try-box" aria-labelledby="try-title"><h2 id="try-title">わすれんぼう魔王を試す</h2><p>試し用です。倒しても、負けても、記録は変わりません。</p><button id="try-last" class="gold">最後の1問だけ</button><button id="try-real" class="night">本気の魔王、最後の1問</button><button id="try-all" class="night">最初から（10問）</button><button id="try-no" class="quiet">やめる</button></dialog>
     <p id="gate-news" aria-live="polite" hidden></p>
     <div id="gate-head"><p id="gate-book"></p><h2>ぼうけん</h2><span>わすれんぼう大王たちから、答えを取りもどせ</span></div>
     <button id="gate-tomo" class="reader" hidden><img alt=""></button><button id="gate-shiori" class="reader" hidden><img alt=""></button><p id="gate-say" aria-live="polite" hidden></p>
@@ -1809,7 +1811,7 @@ function gate() {
   const mood = skyMood();
   $("gate-book").innerHTML = `${saved.champ[saved.book] ? CROWN : ""}${bookName()}`;
   $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? "もう一度いどむ" : "ぼうけんに出る";
-  $("gate-stage").textContent = mood ? BOSSES.lord.name : `ステージ${i + 1}　${stageName(i)}`;
+  $("gate-stage").textContent = mood ? lordName(lordReal()) : `ステージ${i + 1}　${stageName(i)}`;
   $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
   const back = visitor();
   $("gate-map").classList.toggle("news", back >= 0);
@@ -2244,12 +2246,17 @@ function drawHoles(done) {
     trial.seen = at < 0 ? 0 : part + 1;
     if (trial.veil > 1) { // 今当てた言葉だけ残して、前を全部隠す
       if (to > from) trial.last1 = from;
+      else if (trial.veil > 2) trial.last1 = from;
       if (trial.last1 > start) part++;
       start = trial.last1;
     }
   }
   const made = [...Array.from({ length: part }, (_, k) => forgotBox(k < trial.hid)), text.slice(start, from)];
   trial.hid = part;
+  if (trial.veil > 2 && to > from) {
+    const mine = trial, hit = trial.hit;
+    setTimeout(() => trial === mine && !trial.over && trial.hit === hit + 1 && $("made").querySelector(".got") && hideMade(), 1100);
+  }
   if (to > from) made.push(Object.assign(document.createElement("em"), { className: done ? "got end" : "got", textContent: text.slice(from, to) }));
   if (!done) made.push(Object.assign(document.createElement("span"), { className: "box now" }));
   $("made").replaceChildren(...made);
@@ -2292,7 +2299,7 @@ function aimTile() { // 次に押すパネル。2回ちがったら、光らせ�
     if (found || b.disabled || letterOn(b) !== c) continue;
     found = true;
     b.dataset.right = "";
-    if (trial.slips > 1) b.classList.add("hint");
+    if (trial.slips > 1 && !trial.real) b.classList.add("hint"); // 本気の魔王は、教えない
   }
 }
 // 自分の記録: まちがえずに続けてうめた字の数。ステージや日をまたいで続き、1字まちがえると0から
@@ -2518,7 +2525,7 @@ function fight() {
   trial.n = 0;
   trial.missed = trial.open = false;
   stop();
-  $("road").className = trial.lord ? "fight lord rage" : "fight";
+  $("road").className = trial.lord ? `fight lord rage${trial.real ? " real" : ""}` : "fight";
   rematch(trial.daily ? p : null); // ステージのボスは、さっき出た問題なので印をつけない
   $("road").insertAdjacentHTML("beforeend", `<div id="road-name">${BOSSES[trial.kind].name}<div><b id="road-hp"></b></div></div>${trial.lord ? "" : '<p id="road-say"></p>'}`);
   bossScene("angry", trial.lord ? "いよいよ、最後の1問！" : "ボスがあらわれた！");
@@ -2528,13 +2535,13 @@ function fight() {
   $("ask-q").textContent = p.question;
   drawMade(-1);
   trial.fight = true;
-  trial.veil = 2;
+  trial.veil = trial.real ? 3 : 2; // 3: 当てた言葉も、少しすると隠れる
   trial.holes = holesFor(trial.parts);
   trial.hole = trial.hit = trial.hid = trial.last1 = 0;
   trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
   $("ways").replaceChildren();
   $("verdict").className = "tip";
-  $("verdict").textContent = "答えの始まりの一文字目は？";
+  $("verdict").textContent = trial.real ? "当てた言葉も隠れるよ。一文字目は？" : "答えの始まりの一文字目は？";
   setTimeout(() => {
     if (trial !== mine) return;
     $("ask-area").style.visibility = "";
@@ -2723,22 +2730,26 @@ function lordTryEnd() {
   saved = JSON.parse(lordTry.keep);
   lordTry = null;
 }
-function lordTryGo(last) {
+function lordTryGo(last, real = false) {
   $("try-box").close();
-  lordTry = { keep: JSON.stringify(saved), champ: saved.champ[saved.book] ?? 0, last };
+  lordTry = { keep: JSON.stringify(saved), champ: saved.champ[saved.book] ?? 0, last, real };
   lordFight();
 }
 $("lord-try").onclick = () => $("try-box").showModal();
 $("try-last").onclick = () => lordTryGo(true);
+$("try-real").onclick = () => lordTryGo(true, true);
 $("try-all").onclick = () => lordTryGo(false);
 $("try-no").onclick = () => $("try-box").close();
+// 本気の魔王: 一度でも倒したことがあれば、次からずっと
+const lordReal = () => (lordTry ? lordTry.real : !!saved.champ[saved.book]);
+const lordName = (real) => `${real ? "本気の" : ""}${BOSSES.lord.name}`;
 function lordFight() {
   finishOpening();
   sound(HUSH, 1);
   const all = mix(stages.flat()), hard = all.filter((p) => saved.weak[p.number] || saved.results[p.number] === "ng").slice(0, 7); // 苦手な問題を多めに
   const picks = [...hard, ...all.filter((p) => !hard.includes(p))].slice(0, LORD_HP), last = bossProblem(picks);
   queue = mix(picks.filter((p) => p !== last)); at = 0;
-  trial = { lord: true, kind: "lord", hearts: HEARTS, done: 0, total: queue.length, hp: picks.length, most: picks.length, open: false, pranked: true, partied: true, last, wrong: new Map() }; // いたずらと、2人のお祝いの帯は出さない（合図と重なる）
+  trial = { lord: true, real: lordReal(), kind: "lord", hearts: HEARTS, done: 0, total: queue.length, hp: picks.length, most: picks.length, open: false, pranked: true, partied: true, last, wrong: new Map() }; // いたずらと、2人のお祝いの帯は出さない（合図と重なる）
   view("trial");
   $("road").className = $("ways").className = $("ask-area").style.visibility = "";
   $("road").innerHTML = '<img id="hero" alt="" hidden><span id="road-boss"></span><p id="road-say"></p><div id="lord-hp"></div>';
@@ -2750,16 +2761,18 @@ function lordFight() {
 }
 function lordRoad(face, say = "") {
   $("road").classList.add("lord");
+  $("road").classList.toggle("real", trial.real);
   $("road").classList.toggle("rage", trial.hp <= trial.most / 2);
   $("road-boss").innerHTML = bossPicture("lord", face);
   $("road-boss").className = face === "hit" ? "hit" : "";
   $("road-say").textContent = say;
-  $("lord-hp").innerHTML = `${BOSSES.lord.name}<div role="img" aria-label="のこりの体力 ${trial.hp}">${Array.from({ length: trial.most }, (_, n) => `<b class="${n < trial.hp ? "" : "off"}"></b>`).join("")}</div>`;
+  $("lord-hp").innerHTML = `${trial.real ? "本気の魔王" : BOSSES.lord.name}<div role="img" aria-label="のこりの体力 ${trial.hp}">${Array.from({ length: trial.most }, (_, n) => `<b class="${n < trial.hp ? "" : "off"}"></b>`).join("")}</div>`;
 }
 function lordEnter(then) { // 登場。押すと飛ばせる
   const mine = trial, box = document.createElement("div");
   box.id = "lord-in";
-  box.innerHTML = `${bossPicture("lord", "angry")}<p>${BOSSES.lord.name}が<br>現れた！</p><small>全部の問題から、${trial.most}問で勝負</small>`;
+  box.classList.toggle("real", trial.real);
+  box.innerHTML = `${bossPicture("lord", "angry")}<p>${lordName(trial.real).replace("の", "の<br>")}が<br>現れた！</p><small>全部の問題から、${trial.most}問で勝負</small>`;
   $("trial").append(box);
   let gone = false;
   const go = () => {
@@ -2789,7 +2802,7 @@ function lordHit() { // 1問できた。半分になったら、本気を出す
   }, 750);
 }
 function lordGoal() {
-  const { hearts: left, wrong, mark } = trial, first = left && skyMood() !== "morning", name = BOSSES.lord.name;
+  const { hearts: left, wrong, mark } = trial, first = left && skyMood() !== "morning", name = lordName(trial.real);
   trial = null;
   stop();
   view("goal");
