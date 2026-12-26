@@ -2233,6 +2233,11 @@ function drawHoles(done) {
     const at = to > from ? from : from - 1;
     while (part < parts.length - 1 && at >= start + parts[part].length) start += parts[part++].length;
     trial.seen = at < 0 ? 0 : part + 1;
+    if (trial.lord) { // 魔王は、今当てた言葉だけ残して、前を全部隠す
+      if (to > from) trial.last1 = from;
+      if (trial.last1 > start) part++;
+      start = trial.last1;
+    }
   }
   const made = [...Array.from({ length: part }, (_, k) => forgotBox(k < trial.hid)), text.slice(start, from)];
   if (trial.fight) trial.hid = part;
@@ -2242,7 +2247,7 @@ function drawHoles(done) {
   showHole();
 }
 function showHole() { // 画面が小さいときは、パネルを下に置いたまま、今の穴が見える所まで動かす
-  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now, u") ?? [...$("made").querySelectorAll(".got")].at(-1);
+  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now") ?? [...$("made").querySelectorAll(".got")].at(-1);
   if (!ways.classList.contains("tiles") || !box) return;
   ways.classList.toggle("stick", area.scrollHeight > area.clientHeight + 1);
   const a = area.getBoundingClientRect(), b = box.getBoundingClientRect(), low = ways.getBoundingClientRect().top - 4;
@@ -2486,7 +2491,7 @@ function revenge(p) {
   }
   setTimeout(() => party.remove(), 3600);
 }
-// ---- ステージの最後のボス: 次のまとまりの一文字目を、文字の札8枚から当てる ----
+// ---- ステージの最後のボス: 普通の問題と同じ札で戦う。当てた文は、だんだん「？？？」に隠れる ----
 function bossProblem(list) { // なるべく、4つ以上に区切れる答えで戦う
   const size = (p) => pieces(whole(p)).length, most = Math.max(...list.map(size));
   return most < 2 ? null : mix(list).find((p) => size(p) >= Math.min(4, most));
@@ -2497,23 +2502,10 @@ function bossScene(face, say = "") {
   $("road-say").textContent = say;
   $("road-hp").style.width = `${100 * (1 - (trial.fight ? trial.hit / trial.hits : trial.n / trial.parts.length))}%`;
 }
-// まとまりの一文字目。「Ⅰ」「(1)」などの番号と記号はとばす。画面に出す文は、いつも正しい答えだけ
-const NUMBERS = /^(?:\s|[(（][0-9０-９一二三四五六七八九十]+[)）]|[\p{Nl}\p{No}]|[0-9０-９]+[.．、)）]|[一二三四五六七八九十]+、)+/u;
-const keyOf = (part) => part.replace(NUMBERS, "").match(/[ぁ-ん一-龥々ァ-ヴ]/)?.[0] ?? "";
-function chunksOf(p) { // 字のないまとまりは、隣につける
-  const out = [];
-  let wait = "";
-  for (const part of pieces(whole(p))) {
-    if (keyOf(part)) { out.push(wait + part); wait = ""; }
-    else if (out.length) out[out.length - 1] += part;
-    else wait += part;
-  }
-  return out;
-}
 function fight() {
   const p = trial.last, mine = trial;
   queue = [...queue, p]; at = queue.length - 1;
-  trial.parts = chunksOf(p);
+  trial.parts = pieces(whole(p));
   trial.n = 0;
   trial.missed = trial.open = false;
   stop();
@@ -2526,51 +2518,30 @@ function fight() {
   $("ask-area").style.visibility = "hidden";
   $("ask-q").textContent = p.question;
   drawMade(-1);
-  trial.fight = !trial.lord;
-  if (trial.fight) {
-    trial.parts = pieces(whole(p));
-    trial.holes = holesFor(trial.parts);
-    trial.hole = trial.hit = trial.hid = 0;
-    trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
-    $("ways").replaceChildren();
-  } else dealBoss();
+  trial.fight = true;
+  trial.holes = holesFor(trial.parts);
+  trial.hole = trial.hit = trial.hid = trial.last1 = 0;
+  trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
+  $("ways").replaceChildren();
   $("verdict").className = "tip";
   $("verdict").textContent = "答えの始まりの一文字目は？";
   setTimeout(() => {
     if (trial !== mine) return;
     $("ask-area").style.visibility = "";
     $("ask-area").scrollTop = 0;
-    $("trial-count").textContent = trial.fight ? `あと${trial.hits}回` : `あと${trial.parts.length}つ`;
+    $("trial-count").textContent = `あと${trial.hits}回`;
     bossScene("angry", "思い出せるかな？");
-    if (trial.fight) {
-      const tip = $("verdict").textContent;
-      askWord();
-      $("verdict").className = "tip";
-      $("verdict").textContent = tip;
-    }
-    trial.open = true;
+    const tip = $("verdict").textContent;
+    askWord();
+    $("verdict").className = "tip";
+    $("verdict").textContent = tip;
     showHole();
     play("q").catch(() => {});
   }, 1300);
 }
-function dealBoss() { // 当てるたびに、8枚とも配り直す。残った札からは、先の答えが分からない
-  const part = trial.parts[trial.n], key = keyOf(part);
-  trial.slips = 0;
-  trial.missed = false;
-  $("ways").className = "tiles boss";
-  $("ways").replaceChildren(...dealTiles(key, part, true).shown.map((c, k) => {
-    const b = document.createElement("button");
-    b.append(c);
-    b.className = "fresh";
-    b.style.animationDelay = `${k * .025}s`;
-    if (c === key) b.dataset.right = "";
-    b.onclick = () => strike(b);
-    return b;
-  }));
-}
-function hideMade() { // 当てた所までの答えを、全部「？？？」にする。大王のいたずらと、魔王との戦いで使う
-  const made = $("made"), now = made.querySelector("u, .box"), old = made.querySelectorAll(".forgot").length;
-  made.replaceChildren(...Array.from({ length: trial.fight ? trial.seen : trial.n }, (_, k) => forgotBox(k < old, k - old)), ...(now ? [now] : []));
+function hideMade() { // 当てた所までの答えを、全部「？？？」にする。大王のいたずらで使う
+  const made = $("made"), now = made.querySelector(".box"), old = made.querySelectorAll(".forgot").length;
+  made.replaceChildren(...Array.from({ length: trial.seen }, (_, k) => forgotBox(k < old, k - old)), ...(now ? [now] : []));
 }
 // ---- ボスのいたずら: 4つ以上に区切れる答えで、2つ目を当てたあとに1回だけ。いたずらではハートは減らない ----
 const PRANKS = [
@@ -2642,53 +2613,6 @@ function prank() { // 合図 → ボスから飛んでいく → いたずら �
     $("verdict").textContent = trick.tip;
   });
   then(3100, () => { trial.open = true; });
-}
-function strike(button) {
-  if (!trial?.open || button.disabled) return;
-  const bed = button.querySelector(".futon:not(.off)");
-  if (bed) return wake(bed); // 眠っている札は、起こすだけ
-  const mine = trial, ok = "right" in button.dataset;
-  trial.open = false;
-  $("verdict").className = ok ? "" : "no";
-  $("verdict").textContent = ok ? "" : "その字じゃないよ";
-  const then = (ms, work) => setTimeout(() => { if (trial === mine) work(); }, ms);
-  button.classList.remove("wrong", "fresh");
-  if (!ok) {
-    miss();
-    if (!trial.missed) { // 同じ所で何度まちがえても、減るハートは1つ
-      trial.missed = true;
-      trial.hearts--;
-      hearts(true);
-    }
-    void button.offsetWidth;
-    button.classList.add("wrong");
-    if (++trial.slips > 1) $("ways").querySelector("[data-right]").classList.add("hint"); // 2回ちがったら、光らせて教える
-    bossScene("grin");
-    return then(700, () => {
-      if (!trial.hearts) return fightEnd(false);
-      button.classList.remove("wrong");
-      bossScene("angry");
-      trial.open = true;
-    });
-  }
-  trial.n++;
-  button.classList.add("right");
-  drawMade(trial.n - 1);
-  $("made").querySelector("em").className = "got";
-  showHole();
-  const left = trial.parts.length - trial.n;
-  $("trial-count").textContent = left ? `あと${left}つ` : "";
-  bossScene("hit", left ? "バシッ！" : "とどめの一撃！");
-  if (!left) return then(900, () => fightEnd(true));
-  then(1500, () => { // 出てきた文を読む間をおいてから、次の8枚を配る
-    bossScene("angry");
-    dealBoss();
-    hideMade(); // 魔王は、当てた所をすぐ忘れさせる
-    showHole();
-    $("verdict").className = "tip";
-    $("verdict").textContent = "つづきの一文字目は？";
-    trial.open = true;
-  });
 }
 function fightEnd(won) {
   if (won && trial.lord) trial.hp = 0;
@@ -2811,7 +2735,7 @@ function lordFight() {
   picture($("hero"), "cheer-tomo-good").catch(() => {});
   forget();
   lordRoad("angry");
-  if (lordTry?.last) { queue = []; trial.total = 0; trial.hp = 1; hearts(); }
+  if (lordTry?.last) { queue = []; trial.total = 0; trial.hp = 1; hearts(); lordRoad('angry'); }
   lordEnter(() => (lordTry?.last ? fight() : pose()));
 }
 function lordRoad(face, say = "") {
