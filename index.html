@@ -401,6 +401,10 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #rival-news { position: absolute; z-index: 30; left: 50%; top: 50%; translate: -50% -50%; width: min(300px, 86%); padding: 16px 14px 18px; border-radius: 20px; background: #182c38; color: #fff; text-align: center; pointer-events: none; animation: rival-news 4.6s both; } #rival-news svg { width: 116px; } #rival-news p { margin: 6px 0 0; font: 400 1.25rem/1.5 var(--hand); } #rival-news small { display: block; margin-top: 6px; color: #ffe9ae; font-size: 1rem; } @keyframes rival-news { 0% { opacity: 0; scale: .8; } 7%, 92% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
 @media (max-height: 640px) { #road.rival #road-boss { width: 60px; bottom: 10px; } #road.rival.w1 #road-boss { width: 46px; } #road.rival.w2 #road-boss { width: 34px; } }
 @media (prefers-reduced-motion: reduce) { .rival, #rival-news { animation: none; } #road.rival #road-boss { transition: none; } }
+#road .pebble { position: absolute; z-index: 1; bottom: 12px; width: 30px; transform: translateX(-50%); } #road .pebble svg { display: block; width: 100%; overflow: visible; } #road .pebble .bloom { scale: 0; transform-origin: 22px 39px; transition: scale .5s cubic-bezier(.3, 1.6, .5, 1); } #road .pebble .stone { transform-origin: 22px 39px; transition: scale .25s ease-in; } #road .pebble.over .stone { scale: 0; } #road .pebble.over .bloom { scale: 1; transition-delay: .2s; }
+#rev { position: relative; } #pebble-say { position: absolute; left: calc(100% + 10px); white-space: nowrap; color: #ffe9a8; font: 400 min(1.0625rem, 4.3vw)/1.35 var(--hand); }
+:is([data-sky="day"], [data-sky="eve"], [data-sky="morning"]) #pebble-say { color: #2f3f63; }
+@media (prefers-reduced-motion: reduce) { #road .pebble * { transition: none !important; } }
 .folk { animation: tw-folk 3s ease-in-out infinite; } @keyframes tw-folk { 50% { transform: translateY(-1.6px); } } @media (prefers-reduced-motion: reduce) { .folk { animation: none; } }
 .house .page { visibility: hidden; } .house.done .page { animation: tw-page 5s ease-in-out infinite; } .house.done .page.two { animation-delay: .75s; } .house .page .leaf { stroke: #f4eddb; stroke-width: .6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .house .spine { stroke: #b9a98e; stroke-width: .9px; stroke-linecap: round; } .house .page .edge { stroke: #f4eddb; stroke-width: .33px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .house .page .rim { stroke-width: .33px; } .house.done .edge { animation: tw-leaf 5s linear infinite; } .house.done .two .edge { animation-delay: .75s; } @keyframes tw-leaf { 0%, 18%, 45%, 100% { stroke: #f4eddb; } 21%, 42% { stroke: #a08d70; } } @keyframes tw-page { 0%, 17.9% { visibility: hidden; transform: scale(1, 1) skewY(0deg); } 18% { visibility: visible; transform: scale(1, 1) skewY(0deg); } 32% { transform: scale(.14, 1) skewY(-10deg); } 32.5% { transform: scale(-.14, 1) skewY(-10deg); } 45% { visibility: visible; transform: scale(-1, 1) skewY(0deg); } 45.1%, 100% { visibility: hidden; transform: scale(-1, 1) skewY(0deg); } }
 .house.done .turn { animation: tw-turn 14s linear infinite; } .house.done .turn.slow { animation-duration: 10s; } .house.done .steam circle { animation: tw-steam 4s ease-in-out infinite; } .house.done .steam circle:nth-child(2) { animation-delay: .5s; } .house.done .steam circle:nth-child(3) { animation-delay: 1s; }
@@ -1032,7 +1036,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1634,6 +1638,7 @@ $("paste").onclick = async () => {
   saved.favor = { day: isDay(from.favor?.day) ? from.favor.day : 0, again: /^\d+-\d+$/.test(from.favor?.again) ? from.favor.again : null, seen: Object.fromEntries(Object.entries(from.favor?.seen ?? {}).filter(([number, day]) => /^\d+-\d+$/.test(number) && isDay(day))) };
   const isNo = (v) => /^\d+-\d+$/.test(v), foe = from.rival?.now;
   saved.rival = { miss: Object.fromEntries(Object.entries(from.rival?.miss ?? {}).filter(([number, times]) => isNo(number) && isDay(times))), now: isNo(foe?.number) && [0, 1, 2].includes(foe.wins) && isDay(foe.next) ? { number: foe.number, wins: foe.wins, next: foe.next } : null, day: isDay(from.rival?.day) ? from.rival.day : 0, lost: from.rival?.lost === true, gone: Object.fromEntries(Object.entries(from.rival?.gone ?? {}).filter(([number, on]) => isNo(number) && on === true)) };
+  saved.fell = Object.fromEntries(Object.entries(from.fell ?? {}).filter(([number, spot]) => /^\d+-\d+$/.test(number) && Number.isInteger(spot) && spot >= 0)); // 最後にまちがえた回の、最初のまちがい。答えの何文字目か
   saved.crown = Object.fromEntries(Object.entries(from.crown ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.deep = Object.fromEntries(Object.entries(from.deep ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.lamps = Object.fromEntries(Object.entries(from.lamps ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
@@ -2151,7 +2156,7 @@ async function begin(i) {
   forget();
   pose();
 }
-const roadX = (n) => 9 + n * 62 / Math.max(1, (trial?.total ?? STEP) - 1);
+const roadX = (n) => 9 + n * (trial?.span ?? 62) / Math.max(1, (trial?.total ?? STEP) - 1);
 function hearts(lost) {
   $("hearts").style.visibility = trial.town ? "hidden" : ""; // 町からの1問には、勝ち負けがない
   $("hearts").setAttribute("aria-label", `ハート ${trial.hearts}`);
@@ -2190,6 +2195,7 @@ function pose() {
   $("ask-q").textContent = p.question;
   $("trial-next").hidden = true;
   if (trial.holes.length) {
+    pebbleSet(p);
     askWord();
     veilNote();
     veilBadge();
@@ -2395,6 +2401,7 @@ function pressTile(button) {
     }
     $("verdict").className = "no";
     $("verdict").textContent = "その字じゃないよ";
+    pebbleMiss();
     button.classList.remove("wrong");
     void button.offsetWidth; // 続けて押しても、ゆれるように
     button.classList.add("wrong");
@@ -2410,6 +2417,7 @@ function pressTile(button) {
   if (!trial.fight) for (let k = trial.since; k < trial.letters; k++) if (!isHira(word[trial.since]) || k === trial.since) chainUp(true); // ひらがなの塊は1字と数える
   trial.slips = 0;
   rivalStep(true);
+  pebbleStep(trial.holes[trial.hole].spots[trial.since]);
   trial.pressed = button;
   trial.pressedAt = Date.now();
   $("verdict").className = "";
@@ -2489,6 +2497,8 @@ function miss() { // あとで見直せるように、まちがえた所を覚�
   if (first) rivalCount(p);
   if (trial.favor) return; // 村の人のお願いは、まちがえても金色のまま
   saved.weak[p.number] = true; // 「今日のボス」に出す
+  const spot = trial.holes?.[trial.hole]?.spots[trial.letters]; // 3択の問題には、札がない
+  if (first && spot !== undefined) saved.fell[p.number] = spot;
   delete saved.deep[p.number];
   delete saved.crown[p.number];
   newGrow.delete(p.number);
@@ -2528,7 +2538,7 @@ function complete() { // 答えを全部見せて、次へ進む
   if (!fell) {
     trial.done++;
     [...$("road").querySelectorAll("i")].slice(0, trial.done).forEach((i) => i.classList.add("done"));
-    $("hero").style.left = `${trial.rival ? (trial.missed ? 9 : 14) : trial.done === trial.total ? 76 : roadX(trial.done)}%`;
+    $("hero").style.left = `${trial.rival ? (trial.missed ? 9 : 14) : (trial.pebble?.over ? trial.pebble.x + 5 : trial.done === trial.total ? 76 : roadX(trial.done))}%`;
     $("hero").className = "hop";
     setTimeout(() => $("hero") && ($("hero").className = ""), 520);
   }
@@ -2552,6 +2562,67 @@ function complete() { // 答えを全部見せて、次へ進む
 }
 // ---- リベンジ: 前にまちがえた問題に印をつける。今度まちがえずに答えられたら、お祝いして印を外す ----
 const FLAME = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C19 8 22 13 20 19A9 9 0 0 1 4 19C3 14 7 12 8 7 10 9 11 10 11 12 13 9 13 5 12 1z" fill="#ffd75e"/><path d="M12 14C16 18 16 21 14 24A4 4 0 0 1 9 23C8 20 11 18 12 14z" fill="#fff"/></svg>リベンジ';
+// ---- つまずいた切り株: 前にまちがえた所に、切り株がある。当てたら飛びこえて、切り株は花になる ----
+const PEBBLE = '<svg viewBox="0 0 44 40" aria-hidden="true"><g class="stone"><path d="M9 20L7 35L2 39H42L37 35L35 20z" fill="#a9764a"/><ellipse cx="22" cy="20" rx="13.5" ry="5" fill="#f0d3a0"/><ellipse cx="22" cy="20" rx="7" ry="2.4" fill="none" stroke="#c99a63" stroke-width="1.4"/></g><g class="bloom"><path d="M22 39V22" fill="none" stroke="#4f9a4a" stroke-width="3" stroke-linecap="round"/><path d="M22 36C15 36 12 32 11 28C17 28 21 31 22 36zM22 36C29 36 32 32 33 28C27 28 23 31 22 36z" fill="#62b257"/><g transform="translate(22 13) scale(1.05)"><g fill="#ffb3c7"><circle cy="-8" r="5.5"/><circle cx="7.6" cy="-2.5" r="5.5"/><circle cx="4.7" cy="6.5" r="5.5"/><circle cx="-4.7" cy="6.5" r="5.5"/><circle cx="-7.6" cy="-2.5" r="5.5"/></g><circle r="4.6" fill="#ffd84a"/></g></g></svg>';
+function stumpLay() { // ステージが始まったとき、前にまちがえた問題の数だけ、先の道に切り株を立てる
+  trial.stumps = queue.map((p) => {
+    if (trial.lord || trial.rival || trial.favor || !saved.weak[p.number] || saved.fell[p.number] === undefined) return null;
+    const spots = holesFor(pieces(whole(p))).flatMap((h) => h.heads.map((k) => h.spots[k])), goal = spots.indexOf(saved.fell[p.number]);
+    return goal < 0 ? null : { spots, goal };
+  });
+  if (!trial.stumps.some(Boolean)) return;
+  trial.span = 52; // 最後の切り株が、ボスの前に入るように、丸の間を少しつめる
+  [...$("road").querySelectorAll("i")].forEach((i, n) => (i.style.left = `${roadX(n)}%`));
+  trial.stumps.forEach((stump, n) => {
+    if (!stump) return;
+    stump.x = trial.total === 1 ? 24.5 : n + 1 < trial.total ? roadX(n + 1) : 74;
+    stump.el = document.createElement("span");
+    stump.el.className = "pebble";
+    stump.el.style.left = `${stump.x}%`;
+    stump.el.innerHTML = PEBBLE;
+    $("hero").before(stump.el);
+  });
+}
+function pebbleSet(p) {
+  $("pebble-say")?.remove();
+  if (!trial.stumps) stumpLay();
+  const n = trial.done, from = Math.max(roadX(n), trial.at ?? 0); // 飛びこえた先に立ったまま。後ろにもどらない
+  if (trial.span) $("hero").style.left = `${from}%`;
+  trial.pebble = null;
+  if (!trial.rematch || !trial.stumps[n]) return;
+  $("rev").insertAdjacentHTML("beforeend", '<span id="pebble-say"></span>'); // 「リベンジ」の札の横
+  trial.pebble = Object.assign(trial.stumps[n], { from });
+  pebbleWalk(0);
+}
+function pebbleSay(text) {
+  const say = $("pebble-say");
+  if (!say || say.textContent === text) return;
+  say.textContent = text;
+  if (!calmTown()) say.animate([{ scale: .8, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 260, easing: "ease-out" });
+}
+function pebbleWalk(n) { // 当てるたびに、石に近づく。石の前で止まる
+  const { goal, from, x } = trial.pebble;
+  $("hero").style.left = `${from + Math.min(4, Math.max(0, x - 8 - from)) * (goal ? n / goal : 1)}%`;
+  if (n === goal) pebbleSay("前に、つまずいた所！");
+}
+function pebbleStep(spot) { // 1つ当てた
+  const stone = trial.pebble, hero = $("hero");
+  if (!stone || stone.over) return;
+  const n = stone.spots.indexOf(spot) + 1;
+  if (n <= stone.goal) return pebbleWalk(n);
+  stone.over = true;
+  trial.at = stone.x + 5;
+  hero.style.left = `${trial.at}%`;
+  if (!calmTown()) hero.animate([{ translate: "0 0" }, { translate: "0 -15px", offset: .45, easing: "ease-in" }, { translate: "0 0" }], { duration: 560, easing: "ease-out" });
+  setTimeout(() => stone.el.classList.add("over"), 380);
+  pebbleSay("飛びこえた！");
+}
+function pebbleMiss() { // 石の前でまちがえた。トモが少しぐらっとする
+  const stone = trial.pebble;
+  if (!stone || stone.over || trial.holes[trial.hole].spots[trial.letters] !== stone.spots[stone.goal]) return;
+  pebbleSay("おっとっと。もう一度！");
+  if (!calmTown()) $("hero").animate([{ rotate: "0deg" }, { rotate: "9deg" }, { rotate: "-6deg" }, { rotate: "0deg" }], { duration: 520, easing: "ease-in-out" });
+}
 function rematch(p) {
   $("party")?.remove();
   trial.rematch = p !== null && !trial.rival && !!saved.weak[p.number];
@@ -2564,6 +2635,7 @@ function revenge(p) {
   if (!trial.rematch) return;
   trial.rematch = false;
   delete saved.weak[p.number];
+  delete saved.fell[p.number];
   save();
   $("road").classList.remove("burn");
   $("rev").className = "won";
