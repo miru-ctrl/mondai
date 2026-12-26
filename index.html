@@ -2116,18 +2116,27 @@ function hearts(lost) {
   $("hearts").setAttribute("aria-label", `ハート ${trial.hearts}`);
   $("hearts").innerHTML = Array.from({ length: HEARTS }, (_, n) => `<svg viewBox="0 0 24 24" class="${lost && n === trial.hearts ? "lost" : ""}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A4.800 4.800 0 0 1 12 6.700 4.800 4.800 0 0 1 21.500 8.300C21.500 12 19 15.500 12 21z" fill="${n < trial.hearts ? "#ff8272" : "none"}" stroke="${n < trial.hearts ? "#ff8272" : "#8f84bd"}" stroke-width="2"/></svg>`).join("");
 }
+// 文の隠れ方。1: 今のまとまりだけ見える　2: 今当てた言葉だけ見える（まちがえずに正解したことのある問題。またまちがえたら1にもどる）
+const veilOf = (p) => (saved.lamps[p.number] && !saved.weak[p.number] ? 2 : 1);
 function pose() {
   const p = queue[at];
   trial.parts = pieces(whole(p));
   trial.holes = holesFor(trial.parts);
-  trial.hole = 0;
+  trial.veil = veilOf(p);
+  trial.hole = trial.hid = trial.last1 = 0;
   trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
   trial.missed = false;
   hearts();
   rematch(p);
   $("ask-q").textContent = p.question;
   $("trial-next").hidden = true;
-  if (trial.holes.length) askWord(); else askNext(); // 穴にできる言葉がない答えだけ、3択にする
+  if (trial.holes.length) {
+    askWord();
+    if (trial.veil > 1) {
+      $("verdict").className = "tip";
+      $("verdict").textContent = "覚えた問題。今の言葉だけ見えるよ";
+    }
+  } else askNext(); // 穴にできる言葉がない答えだけ、3択にする
   $("ask-area").scrollTop = 0;
   showHole();
   play("q").catch(() => {});
@@ -2229,18 +2238,18 @@ function drawHoles(done) {
   const to = done ? end : hole || letters ? spots[letters] : 0; // まだ何も当てていなければ、一文字も見せない
   const from = letters > since ? (since ? spots[since] : hole ? spots[0] : 0) : to;
   let start = 0, part = 0;
-  if (trial.fight) { // 今当てた所のまとまりだけ残し、その前は隠す
+  { // 今当てた所のまとまりだけ残し、その前は隠す
     const at = to > from ? from : from - 1;
     while (part < parts.length - 1 && at >= start + parts[part].length) start += parts[part++].length;
     trial.seen = at < 0 ? 0 : part + 1;
-    if (trial.lord) { // 魔王は、今当てた言葉だけ残して、前を全部隠す
+    if (trial.veil > 1) { // 今当てた言葉だけ残して、前を全部隠す
       if (to > from) trial.last1 = from;
       if (trial.last1 > start) part++;
       start = trial.last1;
     }
   }
   const made = [...Array.from({ length: part }, (_, k) => forgotBox(k < trial.hid)), text.slice(start, from)];
-  if (trial.fight) trial.hid = part;
+  trial.hid = part;
   if (to > from) made.push(Object.assign(document.createElement("em"), { className: done ? "got end" : "got", textContent: text.slice(from, to) }));
   if (!done) made.push(Object.assign(document.createElement("span"), { className: "box now" }));
   $("made").replaceChildren(...made);
@@ -2519,6 +2528,7 @@ function fight() {
   $("ask-q").textContent = p.question;
   drawMade(-1);
   trial.fight = true;
+  trial.veil = 2;
   trial.holes = holesFor(trial.parts);
   trial.hole = trial.hit = trial.hid = trial.last1 = 0;
   trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
