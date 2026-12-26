@@ -789,6 +789,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #retrip-go { width: 100%; margin-top: 12px; } #retrip-no { width: 100%; min-height: 48px; margin-top: 8px; background: none; border: 0; box-shadow: none; color: #0e3547; font-size: 1.0625rem; }
 @media (max-height: 640px) { #retrip-who { display: none; } }
 @media (max-width: 350px) { #map-trip { font-size: .75rem; padding: 5px 7px; } #retrip dl { font-size: .9375rem; } }
+#made { min-height: 5.1em; flex: none; } #made .got { animation: got .45s ease-out both; } @keyframes got { from { opacity: 0; translate: 0 5px; } }
+@media (prefers-reduced-motion: reduce) { #made .got { animation: none; } }
 </style>
 </head>
 <body>
@@ -960,7 +962,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="goal-chain" role="group" hidden><p><span>まちがえずに続けた字</span><em>新記録！</em><b id="chain-n"></b>字</p><div><i id="chain-bar"></i><u id="chain-line"></u></div><small id="chain-text"></small></div>
     <div id="goal-pic"><span id="goal-boss"></span><img id="goal-who" alt="" hidden><p id="goal-name"></p></div>
     <div class="stack"><button id="goal-go" class="gold"></button><div id="goal-more"><button id="goal-look" class="night">まちがえた所を見る</button><button id="goal-again" class="night">もう一度挑戦する</button></div>
-      <div id="goal-links"><button id="goal-map">地図へ</button><button id="goal-gate">スタート画面へ</button></div></div>
+      <div id="goal-links"><button id="goal-gate">スタート画面へ</button><button id="goal-map">地図へ</button></div></div>
   </div>
   <div id="chest" hidden>
     <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="ch-g"><stop stop-color="#ffe9ae" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc766" stop-opacity=".55"/><stop offset="1" stop-color="#ffae55" stop-opacity="0"/></radialGradient><radialGradient id="ch-w"><stop stop-color="#fffbe8"/><stop offset=".4" stop-color="#fff0c0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe2a0" stop-opacity="0"/></radialGradient><linearGradient id="ch-inn" x2="0" y2="1"><stop stop-color="#5a3a55"/><stop offset=".5" stop-color="#c9824f"/><stop offset="1" stop-color="#ffe2a0"/></linearGradient></defs><defs><linearGradient id="ch-sky" x2="0" y2="1"><stop style="stop-color:var(--c0)"/><stop offset=".34" style="stop-color:var(--c1)"/><stop offset=".56" style="stop-color:var(--c2)"/><stop offset=".68" style="stop-color:var(--c3)"/></linearGradient><radialGradient id="ch-c"><stop stop-color="#fff3c4"/><stop offset=".25" stop-color="#ffd98a" stop-opacity=".8"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient><linearGradient id="ch-b" x2="0" y1="1" y2="0"><stop stop-color="#ffe7a6" stop-opacity=".75"/><stop offset="1" stop-color="#ffe7a6" stop-opacity="0"/></linearGradient></defs><rect x="-600" width="1600" height="844" fill="url(#ch-sky)"/><g id="ch-stars" fill="#fff"><circle cx="0" cy="0" r="0.6" opacity="0.40"/><circle cx="83" cy="137" r="1.0" opacity="0.55"/><circle cx="166" cy="274" r="1.4" opacity="0.70"/><circle cx="249" cy="411" r="0.6" opacity="0.85"/><circle cx="332" cy="78" r="1.0" opacity="0.40"/><circle cx="25" cy="215" r="1.4" opacity="0.55"/><circle cx="108" cy="352" r="0.6" opacity="0.70"/><circle cx="191" cy="19" r="1.0" opacity="0.85"/><circle cx="274" cy="156" r="1.4" opacity="0.40"/><circle cx="357" cy="293" r="0.6" opacity="0.55"/><circle cx="50" cy="430" r="1.0" opacity="0.70"/><circle cx="133" cy="97" r="1.4" opacity="0.85"/><circle cx="216" cy="234" r="0.6" opacity="0.40"/><circle cx="299" cy="371" r="1.0" opacity="0.55"/><circle cx="382" cy="38" r="1.4" opacity="0.70"/><circle cx="75" cy="175" r="0.6" opacity="0.85"/><circle cx="158" cy="312" r="1.0" opacity="0.40"/><circle cx="241" cy="449" r="1.4" opacity="0.55"/><circle cx="324" cy="116" r="0.6" opacity="0.70"/><circle cx="17" cy="253" r="1.0" opacity="0.85"/><circle cx="100" cy="390" r="1.4" opacity="0.40"/><circle cx="183" cy="57" r="0.6" opacity="0.55"/><circle cx="266" cy="194" r="1.0" opacity="0.70"/><circle cx="349" cy="331" r="1.4" opacity="0.85"/><circle cx="42" cy="468" r="0.6" opacity="0.40"/><circle cx="125" cy="135" r="1.0" opacity="0.55"/><circle cx="208" cy="272" r="1.4" opacity="0.70"/><circle cx="291" cy="409" r="0.6" opacity="0.85"/><circle cx="374" cy="76" r="1.0" opacity="0.40"/><circle cx="67" cy="213" r="1.4" opacity="0.55"/><circle cx="150" cy="350" r="0.6" opacity="0.70"/><circle cx="233" cy="17" r="1.0" opacity="0.85"/><circle cx="316" cy="154" r="1.4" opacity="0.40"/><circle cx="9" cy="291" r="0.6" opacity="0.55"/><circle cx="92" cy="428" r="1.0" opacity="0.70"/><circle cx="175" cy="95" r="1.4" opacity="0.85"/><circle cx="258" cy="232" r="0.6" opacity="0.40"/><circle cx="341" cy="369" r="1.0" opacity="0.55"/><circle cx="34" cy="36" r="1.4" opacity="0.70"/><circle cx="117" cy="173" r="0.6" opacity="0.85"/><circle cx="200" cy="310" r="1.0" opacity="0.40"/><circle cx="283" cy="447" r="1.4" opacity="0.55"/><circle cx="366" cy="114" r="0.6" opacity="0.70"/><circle cx="59" cy="251" r="1.0" opacity="0.85"/><circle cx="142" cy="388" r="1.4" opacity="0.40"/><circle cx="225" cy="55" r="0.6" opacity="0.55"/></g><g id="ch-land"><path d="M-600 560L0 575Q100 520 210 548T390 530L1000 560V1400H-600z" style="fill:var(--h1b)"/><path d="M-600 610L0 586Q190 558 390 590L1000 620V1400H-600z" style="fill:var(--h3b)"/><ellipse id="ch-shadow" cx="195" cy="607" rx="0" ry="9" style="fill:var(--ink)"/><circle id="ch-glow" cx="195" cy="524" r="0" fill="url(#ch-c)" opacity="0"/><path id="ch-beam" fill="url(#ch-b)" opacity="0"/><g id="ch-dust"></g><g id="ch-box" transform="translate(195 -400)"><g id="ch-open" opacity="0"><path d="M-86-80C-102-112-96-160-64-168H64C96-160 102-112 86-80z" fill="#2b2148" opacity="1"/><path d="M-75-80C-88-110-83-149-56-155H56C83-149 88-110 75-80z" fill="url(#ch-inn)" opacity="1"/></g><g id="ch-inside" opacity="0"><path d="M-90-62L-80-84H80L90-62z" fill="#ffe9b4" opacity="1"/><ellipse cy="-74" rx="100" ry="44" fill="url(#ch-w)"/></g><path d="M-90-62H90L84 10Q84 15 79 15H-79Q-84 15-84 10z" fill="#2b2148" opacity="1"/><path d="M-62-62H-42L-40.42 15H-59.42z" fill="#3b2f5e" opacity="1"/><path d="M42-62H62L59.42 15H40.42z" fill="#3b2f5e" opacity="1"/><g transform="scale(-1 1)"><path d="M85.500-8Q68-6 65 15H79Q84 15 84 10z" fill="#3b2f5e" opacity="1"/></g><g transform="scale(1 1)"><path d="M85.500-8Q68-6 65 15H79Q84 15 84 10z" fill="#3b2f5e" opacity="1"/></g><path d="M-85-37H85M-83-11H83" fill="none" stroke="#1c1533" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><path d="M-92-64H92L91-50H-91z" fill="#3b2f5e" opacity="1"/><g id="ch-lid"><g><path d="M-92-64C-98-104-86-128-58-130H58C86-128 98-104 92-64z" fill="#2b2148" opacity="1"/><path d="M-91-88H91M-86-109H86" fill="none" stroke="#1c1533" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/><path d="M-62-64C-64-100 -60-124 -56-130H-40C-40-124 -40-100 -42-64z" fill="#3b2f5e" opacity="1"/><path d="M42-64C40-100 40-124 40-130H56C60-124 64-100 62-64z" fill="#3b2f5e" opacity="1"/><path d="M-94-79H94L92-64H-92z" fill="#3b2f5e" opacity="1"/></g></g><path id="ch-gap" d="M-90-64H90" stroke="#fff3c4" stroke-linecap="round" opacity="0"/><g id="ch-lock"><g transform="translate(0 0)"><path d="M-19-86Q0-90 19-86V-58Q19-42 0-35Q-19-42-19-58z" fill="#1c1533"/><circle cy="-62" r="26" fill="url(#ch-g)" opacity=".9"/><circle cy="-67" r="5.500" fill="#ffd98a"/><path d="M-2.700-67H2.700L4.800-51H-4.800z" fill="#ffd98a"/></g></g></g><g id="ch-spark"></g><circle id="ch-halo" cx="195" cy="514" r="0" fill="url(#ch-c)" opacity="0"/><g id="ch-item"></g></g><rect id="ch-flash" x="-600" width="1600" height="844" fill="#fff8dc" opacity="0"/></svg>
@@ -2138,14 +2140,35 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
 // 漢字と、カタカナの言葉は全部穴にする。見えているのは、ほとんどひらがなだけ
 const RUN = 15; // 一度に出す穴は15個まで
 const wordsIn = (text) => [...text.matchAll(/[一-龥々]+|[ァ-ヴー]{2,}/g)].map((m) => ({ word: m[0], at: m.index }));
+// 最初の漢字かカタカナの言葉より前の、ひらがなの塊。「、」で区切る。「Ⅰ」「(1)」などの番号は選ばせず、次の言葉と一緒に出す
+const leadsIn = (text) => {
+  const first = wordsIn(text)[0]?.at ?? text.length, out = [];
+  for (const m of text.slice(0, first).matchAll(/[ぁ-ん][^、。，．！？\n]*/g)) out.push({ word: m[0], at: m.index });
+  return out;
+};
 function holesFor(parts) { // 部分をまたいで、15個までまとめる。spots は字の場所、from は何番目の部分の字か
   const holes = [];
   let start = 0, now = null;
+  const lead = leadsIn(parts.join(""));
+  if (lead.length) {
+    now = { word: "", heads: [], spots: [], from: [], lead: 0, end: 0 };
+    let part = 0, passed = 0;
+    for (const { word, at } of lead) {
+      while (part < parts.length - 1 && at >= passed + parts[part].length) passed += parts[part++].length;
+      now.heads.push(now.word.length);
+      now.word += word;
+      now.spots.push(...[...word].map((_, k) => at + k));
+      now.from.push(...[...word].map(() => part));
+      now.end = passed + parts[part].length;
+    }
+    now.lead = now.word.length;
+    holes.push(now);
+  }
   parts.forEach((text, part) => {
     const words = wordsIn(text), size = words.reduce((n, w) => n + w.word.length, 0);
-    if (now && now.word.length + size > RUN) now = null; // 部分の途中では、なるべく切らない
+    if (now && now.word.length - (now.lead ?? 0) + size > RUN) now = null; // 部分の途中では、なるべく切らない
     for (const { word, at } of words) {
-      if (!now || now.word.length + word.length > RUN) holes.push(now = { word: "", heads: [], spots: [], from: [] });
+      if (!now || now.word.length - (now.lead ?? 0) + word.length > RUN) holes.push(now = { word: "", heads: [], spots: [], from: [] });
       for (let k = 0; k < word.length; k += 4) if (!k || word.length - k > 1) now.heads.push(now.word.length + k); // 押すのは言葉の1文字目だけ。長い言葉は4文字ごと
       now.word += word;
       now.spots.push(...[...word].map((_, k) => start + at + k));
@@ -2160,11 +2183,15 @@ function holesFor(parts) { // 部分をまたいで、15個までまとめる。
 // 押した札だけを変えると、変わった札が先の答えだと分かってしまう
 const SHOWN = 8, AHEAD = 3; // 先の3つまでは、必ず8枚の中にある
 const isKana = (c) => /[ァ-ヴー]/.test(c);
-function dealTiles(word, avoid = word) {
+const HIRA = [..."あいうおかきくけこさしすそたつとなにはひふまみむもやよわ"], LEADS = 3;
+const isHira = (c) => /[ぁ-ん]/.test(c);
+function dealTiles(word, avoid = word, start = false) {
   const others = new Set();
-  for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (!avoid.includes(c)) others.add(c);
+  for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (c !== '々' && !avoid.includes(c)) others.add(c);
   const deck = { word, next: Math.min(AHEAD, word.length), pool: mix([...others]), shown: [] };
   deck.shown = [...word.slice(0, deck.next)];
+  deck.hira = mix(HIRA.filter((c) => !avoid.includes(c)));
+  if (start) while (deck.shown.filter(isHira).length < LEADS && deck.shown.length < SHOWN) deck.shown.push(deck.hira.pop());
   while (deck.shown.length < SHOWN) {
     const c = spareTile(deck);
     if (!c) break;
@@ -2174,7 +2201,7 @@ function dealTiles(word, avoid = word) {
   return deck;
 }
 function spareTile(deck) { // 使わない字。近くの答えと同じ種類（漢字かカタカナ）にする
-  const { word, next, pool, shown } = deck, kana = isKana(word[next - 1]);
+  const { word, next, pool, shown } = deck, kana = isKana([...word.slice(0, next)].reverse().find((c) => !isHira(c)) ?? "");
   let n = pool.findIndex((c) => isKana(c) === kana && !shown.includes(c));
   if (n < 0) n = pool.findIndex((c) => !shown.includes(c));
   if (n < 0) return "";
@@ -2192,30 +2219,23 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
   });
   const two = mix([at, ...mix(idle).slice(0, 1)]);
   const fresh = deck.next < word.length ? [word[deck.next++]] : [];
+  // ひらがなの出番が終わったら、残ったひらがなを全部、漢字に替える
+  if (![...word.slice(letters)].some(isHira)) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n)) two.push(n); });
   two.forEach((n, k) => { shown[n] = fresh[k] ?? (spareTile(deck) || shown[n]); });
   return two;
 }
 function drawHoles(done) {
-  const { parts, holes, hole, letters, since } = trial, next = holes[hole].heads.find((k) => k > letters) ?? holes[hole].word.length, text = parts.join(""), end = holes[hole].end, made = [];
-  let from = 0;
-  holes.forEach(({ word, spots }, n) => {
-    if (n < hole || spots[0] >= end) return;
-    spots.forEach((at, k) => {
-      const box = document.createElement("span"), now = n === hole;
-      if (at > from) made.push(text.slice(from, at));
-      box.className = `box ${!now ? "" : done ? "fin" : k < letters ? (k >= since ? "in new" : "in") : k === letters ? "now" : k < next ? "mate" : ""}`;
-      if (now && !done && k >= since && k < letters) box.style.animationDelay = `${(k - since) * .09}s`;
-      if (done && now) box.style.animationDelay = `${k * .04}s`;
-      if (now && k < letters) box.textContent = word[k];
-      made.push(box);
-      from = at + 1;
-    });
-  });
-  $("made").replaceChildren(...made, text.slice(from, end));
+  const { parts, holes, hole, letters, since } = trial, { word, spots, end } = holes[hole], text = parts.join("");
+  const to = done ? end : hole || letters ? spots[letters] : 0; // まだ何も当てていなければ、一文字も見せない
+  const from = letters > since ? (since ? spots[since] : hole ? spots[0] : 0) : to;
+  const made = [text.slice(0, from)];
+  if (to > from) made.push(Object.assign(document.createElement("em"), { className: done ? "got end" : "got", textContent: text.slice(from, to) }));
+  if (!done) made.push(Object.assign(document.createElement("span"), { className: "box now" }));
+  $("made").replaceChildren(...made);
   showHole();
 }
 function showHole() { // 画面が小さいときは、パネルを下に置いたまま、今の穴が見える所まで動かす
-  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now") ?? [...$("made").querySelectorAll(".fin")].at(-1);
+  const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now") ?? [...$("made").querySelectorAll(".got")].at(-1);
   if (!ways.classList.contains("tiles") || !box) return;
   ways.classList.toggle("stick", area.scrollHeight > area.clientHeight + 1);
   const a = area.getBoundingClientRect(), b = box.getBoundingClientRect(), low = ways.getBoundingClientRect().top - 4;
@@ -2230,7 +2250,7 @@ function askWord() {
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = "tiles";
-  trial.deck = dealTiles(heads.map((k) => word[k]).join(""), word);
+  trial.deck = dealTiles(heads.map((k) => word[k]).join(""), word, !trial.hole);
   trial.pressed = null;
   $("ways").replaceChildren(...trial.deck.shown.map((c) => {
     const b = document.createElement("button");
@@ -2292,7 +2312,7 @@ function pressTile(button) {
   const step = heads.indexOf(trial.letters) + 1;
   trial.since = trial.letters;
   trial.letters = heads[step] ?? word.length;
-  for (let k = trial.since; k < trial.letters; k++) chainUp(true);
+  for (let k = trial.since; k < trial.letters; k++) if (k >= (trial.holes[trial.hole].lead ?? 0) || k === trial.since) chainUp(true); // ひらがなの塊は1字と数える
   trial.slips = 0;
   trial.pressed = button;
   trial.pressedAt = Date.now();
