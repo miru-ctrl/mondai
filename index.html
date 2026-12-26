@@ -790,6 +790,10 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #quest #try-box .night { color: #fff; background: #1f5566; font-size: 1.0625rem; } #try-box h2 { margin: 0 0 8px; font: 400 min(1.375rem, 6vw)/1.4 var(--hand); color: inherit; } #try-box p { margin: 0 0 16px; font-size: .9375rem; line-height: 1.7; color: inherit; } #try-box button { display: block; width: 100%; min-height: 50px; margin-top: 10px; } #try-box .quiet { color: #1c3a4a; background: none; }
 #trial #road.lord.real { background: linear-gradient(#050309, #1a0a12 55%, #7a4a12); } #trial #road.lord.real::after { background: #0a0508; }
 .real #road-boss, #lord-in.real svg { filter: saturate(1.15) brightness(.82) drop-shadow(0 0 7px #ffd65c) drop-shadow(0 0 22px #ff9a1f) !important; } .real #lord-hp b:not(.off) { background: #ffb52e; }
+#made small { margin-left: 8px; font: 400 min(1.0625rem, 4.6vw)/1.5 var(--hand); opacity: .82; animation: veil-note .5s .25s backwards; } @keyframes veil-note { from { opacity: 0; translate: 8px 0; } }
+#quest #rev.known { background: linear-gradient(90deg, #1f7a78, #2f9a86); color: #fff; } #quest #rev.ace { background: linear-gradient(90deg, #a86a00, #c98a12); color: #fff; }
+#quest #rev:is(.known, .ace) { animation: rev-pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; } @keyframes rev-pop { from { scale: .6; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #made small, #quest #rev:is(.known, .ace) { animation: none; } }
 </style>
 </head>
 <body>
@@ -2122,6 +2126,21 @@ function hearts(lost) {
 // 文の隠れ方。1: 今のまとまりだけ見える　2: 今当てた言葉だけ見える（まちがえずに正解したことのある問題）
 // 3: 当てた言葉も、少しすると隠れる。2回まちがえても光らない（2もまちがえずに正解した問題）。どれも、まちがえたら1にもどる
 const veilOf = (p) => (saved.weak[p.number] || !saved.lamps[p.number] ? 1 : saved.deep[p.number] ? 3 : 2);
+const LANTERN = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M8 5a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7h14l1 4H4z" fill="currentColor"/><path d="M6 12h12v10H6z" fill="#fff3b8"/><path d="M12 13.500c3 3 3 7 0 7.500-3-.500-3-4.500 0-7.500z" fill="#ff9a2e"/><path d="M4 22h16v3H4z" fill="currentColor"/></svg>';
+const MEDAL = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 9l5 5 4-9 4 9 5-5-2 13H5z" fill="#fff3b8"/><path d="M5 23h14v3H5z" fill="#fff3b8"/></svg>';
+function veilBadge() { // リベンジの札と同じ所。リベンジのときは1段目なので、重ならない
+  if (trial.veil < 2) return;
+  const top = trial.veil > 2;
+  $("rev").hidden = false;
+  $("rev").className = top ? "ace" : "known";
+  $("rev").innerHTML = (top ? MEDAL : LANTERN) + (top ? "得意な問題" : "覚えた問題");
+}
+function veilNote() { // 最初に見る四角のすぐ横。1つ当てると消える
+  if (trial.veil < 2) return;
+  const note = document.createElement("small");
+  note.textContent = trial.veil > 2 ? "当てた言葉も、すぐ隠れるよ" : "今の言葉だけ見えるよ";
+  $("made").append(note);
+}
 function pose() {
   const p = queue[at];
   trial.parts = pieces(whole(p));
@@ -2136,10 +2155,8 @@ function pose() {
   $("trial-next").hidden = true;
   if (trial.holes.length) {
     askWord();
-    if (trial.veil > 1) {
-      $("verdict").className = "tip";
-      $("verdict").textContent = trial.veil > 2 ? "得意な問題。当てた言葉も隠れるよ" : "覚えた問題。今の言葉だけ見えるよ";
-    }
+    veilNote();
+    veilBadge();
   } else askNext(); // 穴にできる言葉がない答えだけ、3択にする
   $("ask-area").scrollTop = 0;
   showHole();
