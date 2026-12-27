@@ -407,8 +407,19 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 @media (prefers-reduced-motion: reduce) { #road .pebble * { transition: none !important; } }
 #posy svg, #posy-top svg { position: absolute; left: calc(50% + 40px); bottom: 0; height: 100%; max-height: 405px; aspect-ratio: 320 / 514; transform: translateX(-50%); overflow: visible; }
 .posy-f { animation: posy .55s cubic-bezier(.3, 1.6, .5, 1) backwards; } @keyframes posy { from { transform: translateY(-46px) scale(0); } }
-#posy-say { position: absolute; left: 0; top: 4%; color: #ffe9a8; font: 400 min(1.125rem, 4.6vw)/1.5 var(--hand); white-space: nowrap; }
+#posy-box { position: absolute; z-index: 1; left: 0; top: 4%; } #posy-go { min-height: 44px; margin-top: 10px; padding: 0 16px; font-size: 1rem; }
+#posy-say { color: #ffe9a8; font: 400 min(1.125rem, 4.6vw)/1.5 var(--hand); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .posy-f { animation: none; } }
+#town.gift #town-land, #town.gift #town-land svg { overflow: visible; }
+#bring, .give { position: absolute; z-index: 3; left: 0; top: 0; aspect-ratio: 320 / 514; pointer-events: none; } .give { transform-origin: 50% 60%; }
+#bring :is(img, svg), .give svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; object-fit: contain; object-position: 50% 100%; } #town .posy-f { animation: none; }
+.gift-say { position: absolute; z-index: 4; padding: 10px 16px; border-radius: 18px; background: #fff; color: #23424a; font: 400 1.125rem/1.4 var(--hand); text-align: center; white-space: pre; animation: tw-say .25s ease-out; }
+.gift-say::after { content: ""; position: absolute; left: var(--tip, 50%); bottom: -9px; margin-left: -8px; border: 8px solid transparent; border-top: 10px solid #fff; border-bottom: 0; }
+@media (max-height: 740px) { #goal:has(#posy-go:not([hidden])) #goal-boss { display: none; } } /* 低い画面では、ボタンとボスが重なる */
+.house.move .lens { fill: #fffbe0; } .house.move .steam { opacity: .5; } .house.move .steam circle:nth-child(n + 2) { display: none; } .house.move .steam circle { animation: tw-steam 4s ease-in-out infinite; }
+.house.move .turn { animation: tw-turn 34s linear infinite; } .house.move .grow { opacity: 1; } .house.move .grow[fill] > :nth-child(2n), .house.move .grow:not([fill]) > :nth-child(14n + 8), .house.move .grow:not([fill]) > :nth-child(14n + 9), .house.move .grow:not([fill]) > :nth-child(14n + 10), .house.move .grow:not([fill]) > :nth-child(14n + 11), .house.move .grow:not([fill]) > :nth-child(14n + 12), .house.move .grow:not([fill]) > :nth-child(14n + 13), .house.move .grow:not([fill]) > :nth-child(14n + 14) { display: none; } .house.move .page:not(.two) { animation: tw-page 7s ease-in-out infinite; } .house.move .page:not(.two) .edge { animation: tw-leaf 7s linear infinite; } .house.move .bell { animation: tw-bell 5s ease-in-out infinite; }
+.folk-hand { transform-box: fill-box; transform-origin: 100% 100%; animation: tw-hand 8s ease-in-out infinite backwards; } @keyframes tw-hand { 0%, 41%, 100% { rotate: -125deg; scale: .6; } 6%, 20%, 34% { rotate: 0deg; scale: 1; } 13%, 27% { rotate: 26deg; scale: 1; } } #town.story .leaf-door { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .folk-hand, .house.move :is(.turn, .page, .edge, .bell, .steam circle) { animation: none; } }
 .folk { animation: tw-folk 3s ease-in-out infinite; } @keyframes tw-folk { 50% { transform: translateY(-1.6px); } } @media (prefers-reduced-motion: reduce) { .folk { animation: none; } }
 .house .page { visibility: hidden; } .house.done .page { animation: tw-page 5s ease-in-out infinite; } .house.done .page.two { animation-delay: .75s; } .house .page .leaf { stroke: #f4eddb; stroke-width: .6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .house .spine { stroke: #b9a98e; stroke-width: .9px; stroke-linecap: round; } .house .page .edge { stroke: #f4eddb; stroke-width: .33px; stroke-linecap: round; vector-effect: non-scaling-stroke; } .house .page .rim { stroke-width: .33px; } .house.done .edge { animation: tw-leaf 5s linear infinite; } .house.done .two .edge { animation-delay: .75s; } @keyframes tw-leaf { 0%, 18%, 45%, 100% { stroke: #f4eddb; } 21%, 42% { stroke: #a08d70; } } @keyframes tw-page { 0%, 17.9% { visibility: hidden; transform: scale(1, 1) skewY(0deg); } 18% { visibility: visible; transform: scale(1, 1) skewY(0deg); } 32% { transform: scale(.14, 1) skewY(-10deg); } 32.5% { transform: scale(-.14, 1) skewY(-10deg); } 45% { visibility: visible; transform: scale(-1, 1) skewY(0deg); } 45.1%, 100% { visibility: hidden; transform: scale(-1, 1) skewY(0deg); } }
 .house.done .turn { animation: tw-turn 14s linear infinite; } .house.done .turn.slow { animation-duration: 10s; } .house.done .steam circle { animation: tw-steam 4s ease-in-out infinite; } .house.done .steam circle:nth-child(2) { animation-delay: .5s; } .house.done .steam circle:nth-child(3) { animation-delay: 1s; }
@@ -999,7 +1010,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
     <div id="goal-days" hidden><p id="days-all"></p><div id="days-week"></div></div>
     <div id="goal-chain" role="group" hidden><p><span>まちがえずに続けた字</span><em>新記録！</em><b id="chain-n"></b>字</p><div><i id="chain-bar"></i><u id="chain-line"></u></div><small id="chain-text"></small></div>
-    <div id="goal-pic"><span id="goal-boss"></span><img id="goal-who" alt="" hidden><span id="posy" hidden></span><img id="goal-te" alt="" hidden><span id="posy-top" hidden></span><p id="posy-say" hidden></p><p id="goal-name"></p></div>
+    <div id="goal-pic"><span id="goal-boss"></span><img id="goal-who" alt="" hidden><span id="posy" hidden></span><img id="goal-te" alt="" hidden><span id="posy-top" hidden></span><div id="posy-box"><p id="posy-say" hidden></p><button id="posy-go" class="night" hidden>村へ届ける</button></div><p id="goal-name"></p></div>
     <div class="stack"><button id="goal-go" class="gold"></button><div id="goal-more"><button id="goal-look" class="night">まちがえた所を見る</button><button id="goal-again" class="night">もう一度挑戦する</button></div>
       <div id="goal-links"><button id="goal-gate">スタート画面へ</button><button id="goal-map">地図へ</button></div></div>
   </div>
@@ -1045,7 +1056,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, bloom: {}, gift: {}, fest: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1647,6 +1658,7 @@ $("paste").onclick = async () => {
   saved.favor = { day: isDay(from.favor?.day) ? from.favor.day : 0, again: /^\d+-\d+$/.test(from.favor?.again) ? from.favor.again : null, seen: Object.fromEntries(Object.entries(from.favor?.seen ?? {}).filter(([number, day]) => /^\d+-\d+$/.test(number) && isDay(day))) };
   const isNo = (v) => /^\d+-\d+$/.test(v), foe = from.rival?.now;
   saved.rival = { miss: Object.fromEntries(Object.entries(from.rival?.miss ?? {}).filter(([number, times]) => isNo(number) && isDay(times))), now: isNo(foe?.number) && [0, 1, 2].includes(foe.wins) && isDay(foe.next) ? { number: foe.number, wins: foe.wins, next: foe.next } : null, day: isDay(from.rival?.day) ? from.rival.day : 0, lost: from.rival?.lost === true, gone: Object.fromEntries(Object.entries(from.rival?.gone ?? {}).filter(([number, on]) => isNo(number) && on === true)) };
+  for (const q of ["bloom", "gift"]) saved[q] = Object.fromEntries(Object.entries(from[q] ?? {}).filter(([number, v]) => isNo(number) && v === true)); // 家の前の花と、まだ届けていない花
   saved.fell = Object.fromEntries(Object.entries(from.fell ?? {}).filter(([number, spot]) => /^\d+-\d+$/.test(number) && Number.isInteger(spot) && spot >= 0)); // 最後にまちがえた回の、最初のまちがい。答えの何文字目か
   saved.crown = Object.fromEntries(Object.entries(from.crown ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
   saved.deep = Object.fromEntries(Object.entries(from.deep ?? {}).filter(([number, on]) => /^\d+-\d+$/.test(number) && on === true));
@@ -2672,7 +2684,7 @@ function stumpLay() { // ステージが始まったとき、前にまちがえ�
   trial.stumps = queue.map((p) => {
     if (trial.lord || trial.rival || trial.favor || !saved.weak[p.number] || saved.fell[p.number] === undefined) return null;
     const spots = holesFor(pieces(whole(p))).flatMap((h) => h.heads.map((k) => h.spots[k])), goal = spots.indexOf(saved.fell[p.number]);
-    return goal < 0 ? null : { spots, goal };
+    return goal < 0 ? null : { spots, goal, number: p.number };
   });
   if (!trial.stumps.some(Boolean)) return;
   trial.span = 52; // 最後の切り株が、ボスの前に入るように、丸の間を少しつめる
@@ -3001,6 +3013,7 @@ function goal() {
   if (trial.daily) return dailyGoal();
   if (trial.lord) return lordGoal();
   const { i, hearts: left, wrong, mark } = trial, before = starsOf(i), posy = left ? (trial.stumps ?? []).filter((s) => s?.over).length : 0, opened = left && !before && i + 1 < stages.length, back = visitor() === i;
+  if (left) for (const s of trial.stumps ?? []) if (s?.over && s.number) saved.gift[s.number] = true;
   trial = null;
   stop();
   view("goal");
@@ -3047,6 +3060,7 @@ function goal() {
   chainCard(mark);
   $("goal-text").hidden = Boolean(mark && left && !back); // ハートの数は、すぐ上の星で分かる。そのぶん絵を大きくする
   goalFace(stageBoss(i), left, posy);
+  $("posy-go").onclick = () => bringPosy(i);
   if (left && !before) reward(`ステージ${i + 1} クリア！`, "★".repeat(left));
 }
 // 結果の画面の金色のボタンを「宝箱を開ける」にする。「あとで飾る」でもどると、いつものボタンになる
@@ -3293,7 +3307,7 @@ const posySvg = (n) => {
 };
 let posyTurn = 0;
 async function posyFace(n) {
-  const turn = ++posyTurn, parts = ["posy", "posy-top", "goal-te", "posy-say"].map($);
+  const turn = ++posyTurn, parts = ["posy", "posy-top", "goal-te", "posy-say", "posy-go"].map($);
   parts.forEach((e) => { e.hidden = true; });
   if (!n) return;
   $("goal-who").hidden = true;
@@ -3801,10 +3815,16 @@ const BUILD = [
 const growOf = (number) => (!saved.lamps[number] ? 0 : !saved.deep[number] ? 1 : saved.crown[number] ? 3 : 2);
 const GROWN = ["", " on half", " on", " on gold"];
 const homeAgain = (n) => stages[n].every((p) => shownOf(p.number) === 3 && !newLamps.has(p.number)); // 5問とも金なら、玄関に明かり
-const doorLight = ([x, y, k, s = 1], n) => { const dx = BUILD[k].door[0] * s, dw = BUILD[k].door[1] * s; return homeAgain(n) ? `<g class="door-light"><ellipse cx="${x + dx}" cy="${y + 2}" rx="30" ry="6" fill="url(#tw-glow)"/><path d="M${x + dx - dw / 2} ${y}h${dw}l10 13h-${dw + 20}z" fill="url(#tw-spill)"/></g>` : ""; };
+const FLOWER = (x, y, n) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="gift-f"><path d="M0 0v-8" stroke="#62b257" stroke-width="1.800" stroke-linecap="round"/><path d="M0-2q-4 0-4.500-3.500q4 0 4.500 3.500z" fill="#62b257"/><g transform="translate(0 -10.500)"><g fill="${n % 2 ? "#ffc9d6" : "#ffa9c0"}">${[0, 72, 144, 216, 288].map((a) => `<circle cx="${(2.7 * Math.sin(a / 57.3)).toFixed(1)}" cy="${(-2.7 * Math.cos(a / 57.3)).toFixed(1)}" r="2.500"/>`).join("")}</g><circle r="1.900" fill="#ffd84a"/></g></g></g>`;
+const flowersOf = (n) => stages[n].filter((p) => saved.bloom[p.number]).length;
+const flowerRow = (h, n, from = 0) => { const [x, y, k, s = 1] = h, [dx, dw] = BUILD[k].door, side = -sideOf(k); return Array.from({ length: flowersOf(n) }, (_, i) => (i < from ? "" : FLOWER(x + dx * s + side * (dw * s / 2 + 8 + i * (k === 4 ? 5.2 : 7.4)), y + 7 + i % 2 * 1.6, i))).join(""); };
+const flowerAt = (h, n) => { const [x, y] = personSpot(h, n); return `<g pointer-events="none"><g class="gifts" data-h="${n}">${flowerRow(h, n)}</g><rect class="gift-spot" data-h="${n}" x="${x}" y="${y}" width=".1" height=".1" fill="none"/></g>`; };
+// 金の窓の数で変わる: 1 玄関の明かり、2 その家らしい動き、3 村の人が扉のかげから顔を出す、4 手をふる、5 外へ出てくる
+const goldsOf = (n) => stages[n].filter((p) => shownOf(p.number) === 3 && !newLamps.has(p.number)).length;
+const doorLight = ([x, y, k, s = 1], n) => { const dx = BUILD[k].door[0] * s, dw = BUILD[k].door[1] * s; return goldsOf(n) ? `<g class="door-light" data-h="${n}"><ellipse cx="${x + dx}" cy="${y + 2}" rx="30" ry="6" fill="url(#tw-glow)"/><path d="M${x + dx - dw / 2} ${y}h${dw}l10 13h-${dw + 20}z" fill="url(#tw-spill)"/></g>` : ""; };
 const houseArt = ([x, y, k, s = 1], h, n, on) => {
-  const { back, front = "", panes, door: [dx, dw, dh, color, lift = 0] } = BUILD[k], home = homeAgain(n);
-  return `<g class="house${home ? " done" : ""}" transform="translate(${x} ${y}) scale(${s})"><g pointer-events="none"><g class="back">${back}</g><path d="M${dx - dw / 2} ${lift}V${lift - dh + 6}q0-6 6-6h${dw - 12}q6 0 6 6V${lift}z" fill="${home ? "url(#tw-door)" : color}" stroke="#f6f1e4" stroke-width="1.400"/><text x="${dx}" y="${lift - 7}" text-anchor="middle" font-size="12" fill="${home ? "#4a3a1c" : "#fff"}">${n + 1}</text></g>${stages[n].map((p, w) => {
+  const { back, front = "", panes, door: [dx, dw, dh, color, lift = 0] } = BUILD[k], golds = goldsOf(n), home = golds > 0;
+  return `<g class="house${homeAgain(n) ? " done" : golds > 1 ? " move" : ""}" transform="translate(${x} ${y}) scale(${s})"><g pointer-events="none"><g class="back">${back}</g><path d="M${dx - dw / 2} ${lift}V${lift - dh + 6}q0-6 6-6h${dw - 12}q6 0 6 6V${lift}z" fill="${home ? "url(#tw-door)" : color}" stroke="#f6f1e4" stroke-width="1.400"/><text x="${dx}" y="${lift - 7}" text-anchor="middle" font-size="12" fill="${home ? "#4a3a1c" : "#fff"}">${n + 1}</text></g>${stages[n].map((p, w) => {
     const q = panes[w], path = typeof q === "string", [a, b, ww, hh, rx] = path ? [] : q, mark = on.has(p.number) ? GROWN[shownOf(p.number)] || " on" : "";
     const glass = path ? `<path class="glass" d="${q}" stroke-linejoin="round" style="pointer-events:all"/>` : `<rect class="tap" x="${a - 3}" y="${b - 3}" width="${ww + 6}" height="${hh + 8}" fill="transparent"/>${rx > 5 ? `<path class="glass" d="M${a} ${b + hh}V${b + Math.min(ww / 2, hh * .6)}a${ww / 2} ${Math.min(ww / 2, hh * .6)} 0 0 1 ${ww} 0V${b + hh}z" stroke-linejoin="round"/>` : `<rect class="glass" x="${a}" y="${b}" width="${ww}" height="${hh}" rx="${rx}"/>`}`;
     const bars = path ? "" : `<rect x="${a - 2}" y="${b + hh}" width="${ww + 4}" height="2.600" rx="1.300" fill="#f6f1e4" pointer-events="none"/>`; // 窓台
@@ -3835,7 +3855,16 @@ const DUCK = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path
 const POND = `<g pointer-events="none"><ellipse cx="138" cy="540" rx="42" ry="11" fill="#6fa79c"/><ellipse cx="138" cy="539" rx="38" ry="9" fill="#8bb3cf"/><path d="M112 541h14M150 543h16M140 535h9" stroke="#c3dbe8" stroke-width="1.300" stroke-linecap="round"/><path d="M100 540v-11M104 541v-14M108 542v-9" stroke="#78b795" stroke-width="2" stroke-linecap="round"/><g class="folk">${DUCK(143, 540, 1)}</g><g class="folk" style="animation-delay:-1s">${DUCK(124, 541, .6)}</g></g>`;
 const sideOf = (k) => (k === 9 ? -1 : 1);
 const folkSpot = ([x, y, k, s = 1]) => { const [dx, dw] = BUILD[k].door; return [x + dx * s + sideOf(k) * (dw * s / 2 + 13), y + 17]; };
-const folkAt = (h, n) => { const [x, y] = folkSpot(h), k = h[2]; return homeAgain(n) ? `<g class="folk-at" data-k="${k}" role="button" tabindex="0" aria-label="村の人" transform="translate(${x.toFixed(1)} ${y}) scale(1.12)"><rect x="-13" y="-27" width="28" height="33" fill="transparent"/><g class="folk" style="animation-delay:-${(n * .7 % 3).toFixed(1)}s">${PEOPLE[k]}</g></g>` : ""; };
+const peekSpot = ([x, y, k, s = 1], golds) => { const [dx, dw] = BUILD[k].door; return [x + dx * s + sideOf(k) * (dw * s / 2 + (golds > 3 ? 15.5 : 8)), y + (golds > 3 ? 7 : 4)]; };
+const personSpot = (h, n) => { const golds = goldsOf(n); return golds === 3 || golds === 4 ? peekSpot(h, golds) : folkSpot(h); };
+const sleeve = (k) => PEOPLE[k].match(/10\.200q-6 1\.600-12 0z" fill="(#\w+)"/)[1];
+const peekAt = (h, n, golds) => { // 開いた扉と、村の人。カフェは窓が近いので、顔の所は窓が押せるようにする
+  const [x, y, k, s = 1] = h, [dx, dw, dh, color, lift = 0] = BUILD[k].door, side = sideOf(k), [px, py] = peekSpot(h, golds), edge = x + dx * s + side * dw * s / 2, top = y + (lift - dh + 3) * s, foot = y + lift * s;
+  const wave = golds > 3 ? `<g class="folk-hand" style="animation-delay:-${(n * 1.7 % 8).toFixed(1)}s"><path d="M-4.500-7L-9.500-14" stroke="${sleeve(k)}" stroke-width="3.600" stroke-linecap="round"/><circle cx="-10.300" cy="-15.600" r="2.600" fill="#f7d9bb"/></g>` : "";
+  const person = `<g class="folk-at" data-k="${k}" role="button" tabindex="0" aria-label="村の人" transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) scale(1.05)"><rect x="-8" y="${k === 4 ? -11 : -17}" width="18" height="${k === 4 ? 15 : 21}" fill="transparent"/><g class="folk"${k === 4 ? ' pointer-events="none"' : ""}>${wave}${PEOPLE[k]}</g></g>`, leaf = `<g class="leaf-door" pointer-events="none"><path d="M${edge.toFixed(1)} ${top.toFixed(1)}l${side * 7} 2.500V${(foot + 4.5).toFixed(1)}l${side * -7} -4z" fill="${color}" stroke="#f6f1e4" stroke-width="1.200" stroke-linejoin="round"/><circle cx="${(edge + side * 5.2).toFixed(1)}" cy="${((top + foot) / 2 + 3).toFixed(1)}" r=".9" fill="#f6f1e4"/></g>`;
+  return golds > 3 ? leaf + person : person + leaf; // 顔を出すときは扉の後ろ、手をふるときは扉の手前
+};
+const folkAt = (h, n) => { const [x, y] = folkSpot(h), k = h[2], golds = goldsOf(n); return homeAgain(n) ? `<g class="folk-at" data-k="${k}" role="button" tabindex="0" aria-label="村の人" transform="translate(${x.toFixed(1)} ${y}) scale(1.12)"><rect x="-13" y="-27" width="28" height="33" fill="transparent"/><g class="folk" style="animation-delay:-${(n * .7 % 3).toFixed(1)}s">${PEOPLE[k]}</g></g>` : golds > 2 ? peekAt(h, n, golds) : ""; };
 const TOWN_SKY = Array.from({ length: 70 }, (_, i) => { const a = Math.abs(Math.sin(i * 12.99) * 43758.5) % 1, b = Math.abs(Math.sin(i * 78.23) * 12543.7) % 1; return `<circle cx="${Math.round(a * 1190 - 400)}" cy="${Math.round(b * 240 + 5)}" r="${(.6 + i % 3 * .45).toFixed(2)}" fill="#fff" opacity="${(.45 + i % 4 * .15).toFixed(2)}"/>`; }).join("");
 const paneOf = (number) => $("town-land").querySelector(`[data-n="${number}"]`);
 const nameOf = (number) => number.split("-").map(Number).join("-");
@@ -3851,7 +3880,7 @@ function townDraw(on) { // on: 明かりのついている窓
   const row = (a, b) => slots.slice(a, b).map((_, k) => houseArt(HOUSES[a + k], a + k, from + a + k, on)).join("");
   $("town-land").innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid ${wide ? "meet" : "slice"}"><defs><linearGradient id="tw-sky" x2="0" y2="1"><stop offset=".22" stop-color="#0f3354"/><stop offset=".32" stop-color="#1f5f80"/><stop offset=".42" stop-color="#5ba3b0"/></linearGradient><linearGradient id="tw-warm" x2="0" y2="1"><stop offset=".22" stop-color="#1b4f7a"/><stop offset=".31" stop-color="#3f86a6"/><stop offset=".41" stop-color="#ffd9c8"/></linearGradient><linearGradient id="tw-beam" x1="1" x2="0"><stop stop-color="#fff6cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></linearGradient><linearGradient id="tw-half" x2="0" y2="1"><stop offset=".5" stop-color="#7897a3"/><stop offset=".5" stop-color="#f3d983"/></linearGradient><linearGradient id="tw-door" x2="0" y2="1"><stop stop-color="#ffedb0"/><stop offset="1" stop-color="#fffbe6"/></linearGradient><linearGradient id="tw-spill" x2="0" y2="1"><stop stop-color="#fff3c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></linearGradient><radialGradient id="tw-glow"><stop stop-color="#fff0b8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
 <rect x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-sky)"/><rect id="town-warm" x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-warm)"/>${TOWN_SKY}<circle id="town-moon" cx="116" cy="189" r="19" fill="#ffe9ae"/>
-<path d="M-1000 262L-40 268Q40 226 110 252T230 240T350 252T430 246L1400 262V400H-1000z" fill="#6fa3a6" opacity=".55" id="town-far"/><path d="M-1000 290L0 300Q120 262 230 292T390 280L1400 290V1300H-1000z" fill="#71ae91"/>${APPLE}${row(0, 3)}<path d="M-1000 330L0 340Q100 312 210 330T390 330L1400 340V1300H-1000z" fill="#5a9a81"/><path d="M251 342C276 356 222 364 204 384S188 446 194 494" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 334L0 344Q100 316 210 334T390 334L1400 344" fill="none" stroke="#aeb79e" stroke-width="9"/>${row(3, 7)}<path d="M-1000 490L0 496Q130 470 240 490T390 482L1400 490V1300H-1000z" fill="#488673"/><path d="M314 499C326 526 288 538 270 564S259 626 267 664" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 494L0 500Q130 474 240 494T390 486L1400 494" fill="none" stroke="#aeb79e" stroke-width="9"/>${POND}${row(7, 10)}<path d="M-1000 650L0 652Q120 628 220 648T390 640L1400 650V1300H-1000z" fill="#376e61"/><path d="M-1000 654L0 656Q120 632 220 652T390 644L1400 654" fill="none" stroke="#aeb79e" stroke-width="9"/>${slots.map((_, k) => doorLight(HOUSES[k], from + k)).join("")}${slots.map((_, k) => folkAt(HOUSES[k], from + k)).join("")}<g id="town-thanks" pointer-events="none"></g><g id="town-fire"></g></svg>`;
+<path d="M-1000 262L-40 268Q40 226 110 252T230 240T350 252T430 246L1400 262V400H-1000z" fill="#6fa3a6" opacity=".55" id="town-far"/><path d="M-1000 290L0 300Q120 262 230 292T390 280L1400 290V1300H-1000z" fill="#71ae91"/>${APPLE}${row(0, 3)}<path d="M-1000 330L0 340Q100 312 210 330T390 330L1400 340V1300H-1000z" fill="#5a9a81"/><path d="M251 342C276 356 222 364 204 384S188 446 194 494" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 334L0 344Q100 316 210 334T390 334L1400 344" fill="none" stroke="#aeb79e" stroke-width="9"/>${row(3, 7)}<path d="M-1000 490L0 496Q130 470 240 490T390 482L1400 490V1300H-1000z" fill="#488673"/><path d="M314 499C326 526 288 538 270 564S259 626 267 664" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 494L0 500Q130 474 240 494T390 486L1400 494" fill="none" stroke="#aeb79e" stroke-width="9"/>${POND}${row(7, 10)}<path d="M-1000 650L0 652Q120 628 220 648T390 640L1400 650V1300H-1000z" fill="#376e61"/><path d="M-1000 654L0 656Q120 632 220 652T390 644L1400 654" fill="none" stroke="#aeb79e" stroke-width="9"/>${slots.map((_, k) => doorLight(HOUSES[k], from + k)).join("")}${slots.map((_, k) => flowerAt(HOUSES[k], from + k)).join("")}${slots.map((_, k) => folkAt(HOUSES[k], from + k)).join("")}<g id="town-thanks" pointer-events="none"></g><g id="town-fire"></g></svg>`;
   townRound();
   for (const pane of $("town-land").querySelectorAll(".pane")) {
     pane.onclick = () => townAsk(pane.dataset.n);
@@ -3908,8 +3937,9 @@ function townHint() {
   return `${HOMES_OF[k]}は、\n金の窓あと${need}つ！`;
 }
 const THANKS = ["思い出せたよ。\nまた風車が回る！", "ありがとう！\n遊びにきてね", "海まで\n光がとどくよ", "焼きたてだよ。\nありがとう！", "ひと休み\nしていってね", "本の続きを\n思い出せたよ", "ろうそくに\n火がついたよ！", "花が咲いたよ。\nありがとう", "出発できるよ。\nありがとう！", "ねこも\nよろこんでるよ"];
+const thanksOf = (k) => { const n = townPage * HOUSES.length + k; return homeAgain(n) ? THANKS[k] : `金の窓、\nあと${5 - goldsOf(n)}つ！`; };
 let thanksOff = 0;
-function townThanks(k, text = THANKS[k], ms = 3200, spot = folkSpot(HOUSES[k])) { // 帰ってきた人を押すと、ひとこと
+function townThanks(k, text = thanksOf(k), ms = 3200, spot = personSpot(HOUSES[k], townPage * HOUSES.length + k)) { // 帰ってきた人を押すと、ひとこと
   const [x, y] = spot, rows = text.split("\n"), w = Math.max(...rows.map((r) => r.length)) * 14 + 22, cx = Math.min(Math.max(x, w / 2 + 6), 384 - w / 2), top = y - 80;
   $("town-thanks").innerHTML = `<g class="thanks"><path d="M${x - 6} ${top + 45}l6 9 6-9z" fill="#fff"/><rect x="${cx - w / 2}" y="${top}" width="${w}" height="46" rx="14" fill="#fff"/>${rows.map((r, i) => `<text x="${cx}" y="${top + 19 + i * 18}" text-anchor="middle" font-size="14" fill="#23424a" style="font-family:var(--hand)">${r}</text>`).join("")}</g>`;
   clearTimeout(thanksOff);
@@ -4062,21 +4092,24 @@ function favorEnd(p, well) { // お願いが終わって、村へもどった
 function townSay(text) { $("town-say").textContent = text; $("town-say").hidden = !text; }
 function townFaces(mood) { for (const who of Object.keys(CHEERS)) picture($(`town-${who}`), beside(who, mood)).catch(() => {}); }
 function townClean() { // 途中でやめても、動きのあとが残らないように
-  for (const e of $("town").querySelectorAll(".orb, .thief")) e.remove();
-  $("town").classList.remove("near", "story");
+  for (const e of $("town").querySelectorAll(".orb, .thief, #bring, .give, .gift-say")) e.remove();
+  $("town").classList.remove("near", "story", "gift");
   $("town-land").style.transform = "";
   for (const id of ["town-ask", "town-tale", "town-fest", "town-say", "town-voice"]) $(id).hidden = true;
 }
 // back: 町から挑戦してもどったときの問題。well: まちがえずに答えられたか
-async function town(back = null, well = false) {
+async function town(back = null, well = false, gift = -1) {
+  if (gift < 0) giftFrom = false;
   const after = back && trial?.favor ? favorEnd(back, well) : back && trial?.rival ? rivalEnd(back, well) : null;
   cameHome = [];
+  stepUp = null;
   stop();
   trial = null;
   view("town");
   townClean();
   const mine = townTurn, all = stages.flat(), fresh = all.filter((p) => newLamps.has(p.number) || newGrow.has(p.number)), on = new Set(all.filter((p) => saved.lamps[p.number] && !newLamps.has(p.number)).map((p) => p.number));
-  const first = back ?? fresh[0] ?? (rivalNow() ?? favorNow())?.p ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
+  if (gift < 0 && !back) gift = stages.findIndex((_, n) => giftsOf(n).length); // 届け忘れた花束があれば、村を開いたときに届ける
+  const first = (gift < 0 ? null : stages[gift][0]) ?? back ?? fresh[0] ?? (rivalNow() ?? favorNow())?.p ?? all.find((p) => !saved.lamps[p.number]) ?? all[0];
   townPage = Math.floor(stages.findIndex((s) => s.includes(first)) / HOUSES.length);
   townDraw(on);
   townFaces("good");
@@ -4084,32 +4117,130 @@ async function town(back = null, well = false) {
     await townStory(mine, on);
     if (mine !== townTurn) return;
   }
-  const away = homesNow();
+  const away = Object.assign(homesNow(), { golds: goldsNow() });
   for (const p of fresh) newLamps.delete(p.number);
   const here = fresh.filter((p) => paneOf(p.number));
   for (const p of fresh) if (!here.includes(p)) paneSet(on, p.number, true);
   if (here.length) {
     if (!(await townLight(mine, on, here, back && here.length === 1, away))) return;
   }
+  if (gift >= 0) {
+    if (!(await townGift(mine, gift))) return;
+    stages.forEach((_, n) => giftsOf(n).length && giftPut(n));
+    for (const e of $("town-land").querySelectorAll(".gifts")) e.innerHTML = flowerRow(HOUSES[e.dataset.h % HOUSES.length], +e.dataset.h);
+  }
   const dark = all.length - on.size;
   if (!dark && saved.fest[saved.book] !== all.length) return townFest(mine, all.length);
   if (after) return after();
+  if (gift >= 0) return;
   const foe = rivalNow(), call = favorNow();
   if (foe && !cameHome.length && !(back && !well)) return townSay(`${HOMES_OF[foe.k]}に、\n宿敵が出た！`);
   if (call && !cameHome.length && !(back && !well)) return townSay(`${NAMES_OF[call.k]}が、\n呼んでるよ！`);
-  townSay(!dark ? townHint() || "みんな、\n帰ってきたね！" : back && !well ? "おしい！\nもう一度やってみよう" : cameHome.length ? (cameHome.length === 1 ? `${NAMES_OF[cameHome[0]]}が、\n帰ってきたよ！` : `${cameHome.length}人、\n帰ってきたよ！`) : townHint() || "暗い窓を\n押してみよう");
+  townSay(stepUp && !cameHome.length && !(back && !well) ? stepSay(stepUp) : !dark && !cameHome.length ? townHint() || "みんな、\n帰ってきたね！" : back && !well ? "おしい！\nもう一度やってみよう" : cameHome.length ? (cameHome.length === 1 ? `${NAMES_OF[cameHome[0]]}が、\n帰ってきたよ！` : `${cameHome.length}人、\n帰ってきたよ！`) : townHint() || "暗い窓を\n押してみよう");
 }
 const homesNow = () => new Set(HOUSES.map((_, k) => k).filter((k) => { const n = townPage * HOUSES.length + k; return n < stages.length && homeAgain(n); }));
 const NAMES_OF = ["粉ひきさん", "木の家の子", "灯台守さん", "パン屋さん", "カフェの人", "本屋さん", "ケーキ屋さん", "庭師さん", "車掌さん", "おばあさん"];
-let cameHome = [];
+let cameHome = [], stepUp = null; // stepUp: 今回、金の窓が増えた家と、その数
+const MOVES = ["風車が、\n回り始めた！", "木に、\n明かりがついた！", "灯台が、\n光り始めた！", "パンの湯気が\n出てきた！", "コーヒーの湯気が\n出てきた！", "本が、\nめくれ始めた！", "ろうそくに、\n火がついた！", "花が、\n咲き始めた！", "汽車の煙が\n出てきた！", "煙突から、\n煙が出てきた！"];
+const stepSay = ({ k, golds }) => ["", `${HOMES_OF[k]}の玄関に、\n明かりがついた！`, MOVES[k], "だれかが、\n顔を出したよ！", `${NAMES_OF[k]}が、\n手をふってるよ！`][golds];
+const goldsNow = () => HOUSES.map((_, k) => { const n = townPage * HOUSES.length + k; return n < stages.length ? goldsOf(n) : 0; });
+function townSteps(before) { // 5つそろう前の、変わったところを動かす
+  const up = goldsNow().map((golds, k) => ({ k, golds })).filter(({ k, golds }) => golds > before[k] && golds < 5);
+  stepUp = up.sort((a, b) => b.golds - a.golds)[0] ?? null;
+  if (calmTown()) return;
+  for (const { k, golds } of up) {
+    const n = townPage * HOUSES.length + k, side = sideOf(k), land = $("town-land"), folk = land.querySelector(`.folk-at[data-k="${k}"] .folk`), ease = { duration: 900, easing: "ease-out" };
+    if (!before[k]) land.querySelector(`.door-light[data-h="${n}"]`)?.animate([{ opacity: 0 }, { opacity: 1 }], ease);
+    if (golds === 3) folk?.animate([{ transform: `translateX(${-side * 9}px)` }, { transform: `translateX(${-side * 9}px)`, offset: .3 }, { transform: `translateX(${side * 1.5}px)`, offset: .8 }, { transform: "none" }], ease);
+    if (golds === 4) folk.querySelector(".folk-hand").style.animationDelay = ".6s"; // 金になってすぐ、手をふる
+    if (golds === 4) folk?.animate([{ transform: `translate(${-side * 7}px, -3px)` }, { transform: "translateY(-6px)", offset: .5 }, { transform: "none", offset: .75 }, { transform: "translateY(-3px)", offset: .88 }, { transform: "none" }], ease);
+  }
+}
 function townHome(on, away) { // 5つとも金になった家から、人が出てくる
   cameHome = [...homesNow()].filter((k) => !away.has(k));
-  if (!cameHome.length) return false;
+  const now = goldsNow();
+  if (now.every((golds, k) => golds <= away.golds[k])) return false;
   townDraw(on);
+  townSteps(away.golds);
   if (!calmTown()) for (const k of cameHome) {
+    if (away.golds[k] > 2) {
+      const [ax, ay] = peekSpot(HOUSES[k], away.golds[k]), [bx, by] = folkSpot(HOUSES[k]), dx = (ax - bx) / 1.12, dy = (ay - by) / 1.12, at = (a, up) => `translate(${dx * (1 - a)}px, ${dy * (1 - a) - up}px)`;
+      $("town-land").querySelector(`.folk-at[data-k="${HOUSES[k][2]}"] .folk`).animate([at(0, 0), at(.25, 4), at(.5, 0), at(.75, 4), at(1, 0), at(1, 9), at(1, 0), at(1, 9), at(1, 0)].map((transform) => ({ transform })), { duration: 1700, easing: "ease-in-out" });
+      continue;
+    }
     const [, , , s = 1] = HOUSES[k], [, dw] = BUILD[HOUSES[k][2]].door, side = sideOf(HOUSES[k][2]);
     $("town-land").querySelector(`.folk-at[data-k="${HOUSES[k][2]}"] .folk`).animate([{ transform: `translate(${-side * (dw * s / 2 + 12)}px, -8px) scale(.05)` }, { transform: `translate(${-side * (dw * s / 2 + 12)}px, -6px) scale(.8)`, offset: .3 }, { transform: "translate(0, -9px)", offset: .7 }, { transform: "none", offset: .85 }, { transform: "translate(0, -4px)", offset: .93 }, { transform: "none" }], { duration: 1500, easing: "ease-out" });
   }
+  return true;
+}
+// ---- 花束を届ける: 切り株を飛びこえた問題の家へ、トモが花束を持っていく。家の前に、問題1つにつき花が1本 ----
+const POSY_THANKS = ["きれい！\n風車の横に\nかざるね", "わあ、花束！\nうれしい！", "これは、いい花だ。\nありがとう", "お店の前に\nかざるね！", "いいにおい。\nありがとう！", "きれいな花！\nありがとう", "ケーキみたいに\nかわいいね！", "大事に\n育てるからね", "駅が明るく\nなったよ！", "まあ、きれい。\nありがとうね"];
+let giftFrom = false;
+const giftsOf = (n) => stages[n].filter((p) => saved.gift[p.number]);
+function bringPosy(n) { giftFrom = true; town(null, false, n); }
+function giftPut(n) { for (const p of giftsOf(n)) { saved.bloom[p.number] = true; delete saved.gift[p.number]; } save(); }
+async function townGift(mine, n) {
+  const h = HOUSES[n % HOUSES.length], k = h[2], land = $("town-land"), box = $("town"), had = flowersOf(n), many = giftsOf(n).length, home = goldsOf(n) > 2, side = sideOf(k);
+  const row = land.querySelector(`.gifts[data-h="${n}"]`), last = home ? `${NAMES_OF[k]}、\nうれしそう！` : "帰ってきたら、\nよろこぶね！";
+  giftPut(n);
+  if (calmTown()) { row.innerHTML = flowerRow(h, n); townSay(last); return true; }
+  const o = box.getBoundingClientRect(), door = land.querySelector(`.gift-spot[data-h="${n}"]`), at = () => { const g = door.getBoundingClientRect(); return [g.x - o.x, g.y - o.y]; };
+  const [x, y] = at(), zoom = 2.3, tall = Math.min(o.height * .19, 160);
+  land.style.transformOrigin = "0 0";
+  box.classList.add("near", "gift");
+  land.style.transform = `translate(${o.width * (side > 0 ? .5 : .5) - x * zoom}px, ${o.height * .56 - y * zoom}px) scale(${zoom})`;
+  const tomo = document.createElement("div");
+  tomo.id = "bring";
+  tomo.style.height = `${tall}px`;
+  tomo.innerHTML = '<img alt=""><span></span><img alt=""><span></span>';
+  const [who, hand] = tomo.querySelectorAll("img"), [paper, bloom] = tomo.querySelectorAll("span");
+  [paper.innerHTML, bloom.innerHTML] = posySvg(many);
+  await Promise.all([picture(who, "cheer-tomo-posy"), picture(hand, "cheer-tomo-posy-te"), nap(950)]);
+  if (mine !== townTurn) return false;
+  const [px, py] = at(), wide = tall * 320 / 514, stand = px + side * (wide * .5 + 34), out = side > 0 ? o.width + wide : -wide, move = (a) => `translate(${a - wide / 2}px, ${py - tall + 6}px)`;
+  box.append(tomo);
+  tomo.style.transform = move(stand);
+  const steps = 8;
+  await tomo.animate(Array.from({ length: steps * 2 + 1 }, (_, i) => ({ transform: `${move(out + (stand - out) * i / steps / 2)} translateY(${i % 2 ? -7 : 0}px)` })), { duration: 1500 }).finished.catch(() => {});
+  if (mine !== townTurn) return false;
+  await nap(350);
+  // 花束をわたす
+  const give = document.createElement("div");
+  give.className = "give";
+  give.style.height = tomo.style.height;
+  give.innerHTML = paper.innerHTML + bloom.innerHTML;
+  give.style.transform = move(stand);
+  if (mine !== townTurn) return false;
+  box.append(give);
+  picture(who, "cheer-tomo-happy").catch(() => {});
+  for (const e of [hand, paper, bloom]) e.remove();
+  const to = px - (home ? 0 : side * 16), rise = home ? tall * .33 : tall * .3;
+  await give.animate([{ transform: `${move(stand)}` }, { transform: `${move((stand + to) / 2)} translateY(${-tall * .1}px)` }, { transform: `${move(to)} translateY(${rise}px) scale(${home ? .66 : .8})` }], { duration: 700, easing: "ease-in-out", fill: "forwards" }).finished.catch(() => {});
+  if (mine !== townTurn) return false;
+  const say = document.createElement("p");
+  say.className = "gift-say";
+  say.textContent = home ? POSY_THANKS[k] : "帰ってきたら、\nよろこぶね！";
+  box.append(say);
+  const sx = home ? px : stand, sw = say.offsetWidth, left = Math.min(Math.max(!home ? sx - sw / 2 : side > 0 ? sx + 22 - sw : sx - 22, 12), o.width - sw - 12); // トモの顔にかぶらないように、反対側へ寄せる
+  say.style.left = `${left}px`;
+  say.style.top = `${py - (home ? 27 * 1.12 * zoom * (o.height / 844) + 22 : tall + 14) - say.offsetHeight}px`;
+  say.style.setProperty("--tip", `${sx - left}px`);
+  if (home) land.querySelector(`.folk-at[data-k="${k}"] .folk`)?.animate([{ transform: "none" }, { transform: "translateY(-9px)" }, { transform: "none" }], { duration: 380, iterations: 3, easing: "ease-in-out" });
+  await nap(1000);
+  if (mine !== townTurn) return false;
+  // 花が、家の前に1本ずつ
+  give.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+  row.innerHTML = flowerRow(h, n);
+  [...row.querySelectorAll(".gift-f")].slice(had).forEach((e, i) => e.animate([{ transform: "scale(0)" }, { transform: "scale(1.35)", offset: .6 }, { transform: "scale(1)" }], { duration: 480, delay: i * 280, fill: "backwards", easing: "ease-out" }));
+  await nap(1500 + many * 280);
+  if (mine !== townTurn) return false;
+  say.remove(); tomo.remove(); give.remove();
+  land.style.transform = "";
+  box.classList.remove("near");
+  await nap(850);
+  if (mine !== townTurn) return false;
+  box.classList.remove("gift");
+  townSay(last);
   return true;
 }
 async function townLight(mine, on, list, near, away) {
@@ -4266,7 +4397,16 @@ for (const [id, step] of [["town-prev", -1], ["town-next", 1]]) $(id).onclick = 
   townClean();
   townDraw(new Set(stages.flat().filter((p) => saved.lamps[p.number]).map((p) => p.number)));
 };
-$("town-back").onclick = () => { stop(); gate(); };
+$("town-back").onclick = () => {
+  stop();
+  if (!giftFrom) return gate();
+  giftFrom = false; // 結果の画面から来たときは、そこへもどる
+  view("goal");
+  posyFace(0);
+  picture($("goal-who"), "cheer-tomo-happy").catch(() => {});
+  $("posy-say").innerHTML = "花束、<br>届けてきたよ！";
+  $("posy-say").hidden = false;
+};
 $("gate-town").onclick = () => town();
 $("goal-gate").onclick = () => { stop(); gate(); };
 
