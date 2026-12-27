@@ -55,7 +55,7 @@ button:disabled { opacity: .4; cursor: default; }
 /* もとから暗いボタンは、暗くしても分かりにくいので、白くふちどる */
 .pressed:not(.main-button, #right, [aria-pressed="true"]) { outline: 3px solid #fff; outline-offset: 2px; }
 /* 絵を押すボタンは、四角い枠や影を出さない。2人とボスは、少し縮むだけ */
-.pressed:is(.reader, #daily, #chest-tap) { outline: none !important; background-image: none !important; }
+.pressed:is(.reader, #daily, #chest-tap, #hay-btn) { outline: none !important; background-image: none !important; }
 .reader.pressed { transform-origin: 50% 100%; } #chest-tap.pressed { transform: none; }
 .reader { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } .reader img { pointer-events: none; }
 
@@ -619,6 +619,32 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #kime-glow.out { opacity: 0; scale: .2; transition: scale .5s, opacity .5s; }
 #cutin.kime div { background: linear-gradient(90deg, #14566a, #d0763c); } #cutin.kime span { height: 182px; width: min(150px, 34vw); display: flex; align-items: center; overflow: hidden; animation: none; } #cutin.kime img { flex: none; align-self: flex-start; width: 133%; margin: 2px 0 0 -24%; } #cutin.kime b { font-size: min(1.0625rem, 4.2vw); }
 #road.kime #hero { z-index: 1; }
+/* 早押し勝負 */
+#map-hay { flex: none; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 7px 14px 7px 10px; border-radius: 12px; background: #f6ead0; color: #4a3218; text-align: left; box-shadow: 0 3px 0 #cdb98c; } #map-hay[hidden] { display: none; }
+#map-hay span { flex: none; width: 56px; line-height: 0; } #map-hay span svg { width: 100%; height: auto; } #map-hay strong { display: block; font: 400 1.25rem/1.35 var(--hand); } #map-hay small { display: block; font-size: .875rem; line-height: 1.4; color: #6b4d2a; }
+#trial.hay #road { height: clamp(150px, 29.9vh, 252px); }
+#hay-box { position: absolute; z-index: 1; left: 50%; bottom: 0; width: 350px; height: 252px; margin-left: -175px; transform: scale(var(--z, 1)); transform-origin: 50% 100%; }
+#trial.hay #road #hero { left: 16% !important; height: 132px; bottom: 16px; } #trial.hay #road #hero.hop { animation: walk .5s ease-in-out; }
+#trial.hay #road #road-boss { width: 136px; right: 4px; bottom: 16px; z-index: 2; }
+#trial.hay #road #road-name { z-index: 3; } #trial.hay #road #road-hp { transition: width .7s ease-out; }
+#hay-svg { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; overflow: visible; }
+:is(#hay-dome, #hay-btn) .dn, :is(#hay-dome, #hay-btn).on .up { display: none; } :is(#hay-dome, #hay-btn).on .dn { display: inline; }
+#hay-lit { opacity: 0; } #hay-dome.on + #hay-lit { opacity: 1; }
+#hay-say { position: absolute; z-index: 6; left: 12px; top: 14px; max-width: 190px; padding: 9px 14px; border-radius: 18px; background: #fff; color: #22204a; font: 400 1.1875rem/1.45 var(--hand); white-space: pre-line; text-align: center; }
+#hay-say::after { content: ""; position: absolute; right: -8px; bottom: 12px; border: 8px solid transparent; border-left-color: #fff; border-right: 0; }
+#hay-say.tomo { top: 36px; } #hay-say.tomo::after { right: auto; left: 34px; bottom: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; } #hay-say[hidden] { display: none; }
+#hay-dmg { position: absolute; z-index: 7; right: 6px; top: 58px; font: 400 1.75rem/1.3 var(--hand); color: #fff3b8; -webkit-text-stroke: 5px #7a2432; paint-order: stroke fill; white-space: nowrap; } #hay-dmg.small { right: 34px; top: 66px; font-size: 1.25rem; }
+#hay-read { display: none; align-items: center; gap: 10px; margin-top: 26px; color: #ffe9a8; font-size: 1.0625rem; }
+#hay-face { position: relative; flex: none; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; background: #cfe6f2; } #hay-face img { position: absolute; left: -44px; top: -20px; width: 150px; max-width: none; height: auto; } #hay-face.tomo img { left: -40px; top: -12px; }
+#hay-read i { display: inline-block; width: 5px; height: 16px; margin-right: 4px; border-radius: 3px; background: currentColor; animation: hay-bar .5s ease-in-out infinite alternate; } #hay-read i:nth-child(2) { animation-delay: -.2s; } #hay-read i:nth-child(3) { animation-delay: -.37s; margin-right: 9px; } #hay-read .end i { display: none; } @keyframes hay-bar { from { scale: 1 .35; } }
+#hay-low { flex: none; display: none; place-items: center; height: clamp(124px, 24vh, 204px); }
+#hay-btn { width: min(230px, 80%); height: 100%; padding: 0; background: none; border-radius: 40px; box-shadow: none; touch-action: manipulation; -webkit-touch-callout: none; } #hay-btn svg { display: block; width: 170px; max-width: 100%; max-height: 100%; margin: auto; pointer-events: none; } #hay-btn:disabled { opacity: 1; } #hay-btn.lost svg { opacity: .5; }
+#trial.read #ask-area { overflow: hidden; } #trial.read #ask-q { min-height: 0; overflow: hidden auto; } #hay-read { flex: none; } #trial.read #hay-read { display: flex; } #trial.read #hay-low { display: grid; } #trial.read.shut #hay-read { visibility: hidden; } #trial.read :is(#rev, #made, #verdict, #ways) { display: none; }
+#hay-rule { position: absolute; z-index: 20; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(8 24 40 / .72); } #hay-rule > div { width: min(330px, 100%); max-height: 100%; overflow-y: auto; padding: 18px 20px 20px; border-radius: 20px; background: #f6ead0; color: #3b2716; text-align: center; }
+#hay-rule svg { display: block; width: 108px; height: auto; margin: 0 auto 6px; } #hay-rule h3 { font: 400 1.5rem/1.4 var(--hand); } #hay-rule p { margin-top: 10px; line-height: 1.75; text-align: left; } #hay-rule small { display: block; margin: 12px 0 14px; font-size: .8125rem; color: #6b4d2a; }
+[data-sky="day"] #hay-read, [data-sky="eve"] #hay-read, [data-sky="morning"] #hay-read { color: var(--ink); }
+@media (max-height: 640px) { #hay-read { margin-top: 12px; font-size: .9375rem; } #hay-face { zoom: .7; } #hay-rule svg { width: 72px; } #hay-rule p { line-height: 1.6; } }
+@media (prefers-reduced-motion: reduce) { #hay-read i, #trial.hay #road #hero.hop { animation: none; } }
 /* おわり */
 #goal { background: radial-gradient(90% 34% at 50% 66%, color-mix(in srgb, var(--mist) 42%, transparent), transparent), linear-gradient(var(--ink), var(--t0) 42%, var(--g2)); }
 #goal h2 { font: 400 min(2.125rem, 8.6vw)/1.35 var(--hand); margin-top: 3vh; }
@@ -1046,6 +1072,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   </div>
   <div id="map" class="sheet" hidden>
     <div class="bar-top"><h2>ぼうけんの地図</h2><button id="map-back" class="night">‹ もどる</button></div>
+    <button id="map-hay" hidden><span aria-hidden="true"></span><div><strong>早押しで勝負だ！</strong><small>大王からの札（5問）</small></div></button>
     <div id="land"></div>
     <button id="map-go" class="gold"></button>
   </div>
@@ -1106,7 +1133,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1706,6 +1733,7 @@ $("paste").onclick = async () => {
   saved.backDay = typeof from.backDay === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(from.backDay) ? from.backDay : null;
   const isDay = (v) => Number.isInteger(v) && v > 0;
   saved.favor = { day: isDay(from.favor?.day) ? from.favor.day : 0, again: /^\d+-\d+$/.test(from.favor?.again) ? from.favor.again : null, seen: Object.fromEntries(Object.entries(from.favor?.seen ?? {}).filter(([number, day]) => /^\d+-\d+$/.test(number) && isDay(day))) };
+  saved.hay = { day: isDay(from.hay?.day) ? from.hay.day : 0, wins: size(from.hay?.wins), best: Math.min(5, size(from.hay?.best)), seen: from.hay?.seen === true };
   const isNo = (v) => /^\d+-\d+$/.test(v), foe = from.rival?.now;
   saved.rival = { miss: Object.fromEntries(Object.entries(from.rival?.miss ?? {}).filter(([number, times]) => isNo(number) && isDay(times))), now: isNo(foe?.number) && [0, 1, 2].includes(foe.wins) && isDay(foe.next) ? { number: foe.number, wins: foe.wins, next: foe.next } : null, day: isDay(from.rival?.day) ? from.rival.day : 0, lost: from.rival?.lost === true, gone: Object.fromEntries(Object.entries(from.rival?.gone ?? {}).filter(([number, on]) => isNo(number) && on === true)) };
   for (const q of ["bloom", "gift"]) saved[q] = Object.fromEntries(Object.entries(from[q] ?? {}).filter(([number, v]) => isNo(number) && v === true)); // 家の前の花と、まだ届けていない花
@@ -1787,7 +1815,7 @@ function drawSky() {
   topColor();
 }
 $("sky-next").onclick = () => { skyPick = (skyPick + 1) % SKIES.length; drawSky(); };
-function view(name) { if (!["trial", "goal", "look"].includes(name)) lordTryEnd(); drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove();  if (name === "gate") openMouth(); else shutMouth(); settle(); }
+function view(name) { hayEnd(); if (!["trial", "goal", "look"].includes(name)) lordTryEnd(); drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove();  if (name === "gate") openMouth(); else shutMouth(); settle(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [], closing = false;
@@ -1956,6 +1984,7 @@ $("quest-open").onclick = () => { openMouth(); openQuest().finally(() => { if ($
 const SAY = { tomo: ["読むよ！", "見てるね！"], shiori: ["読みますね", "静かに\nしていますね"] };
 const READERS = { tomo: MIX_Q, shiori: MIX_A };
 function gameVoice() {
+  if (trial?.hay) return READERS[hayReader()] ?? "音なし";
   const on = Object.keys(READERS).filter((who) => !saved.mute[who] && voices.includes(READERS[who]));
   return on.length > 1 ? MIX : on.length ? READERS[on[0]] : "音なし";
 }
@@ -2061,6 +2090,7 @@ $("gate-map").onclick = () => { const back = visitor(); map(back < 0 ? goingTo()
 const SPOT_X = [104, 276, 126, 288, 110];
 function map(i) {
   view("map");
+  hayCard();
   const gap = 112, H = stages.length * gap + 270, X = (n) => SPOT_X[n % SPOT_X.length], Y = (n) => H - 134 - n * gap;
   const put = (what, x, y) => { what.style.left = `${x / 3.9}%`; what.style.top = `${100 * y / H}%`; };
   const land = document.createElement("div");
@@ -2256,6 +2286,7 @@ function veilNote() { // 最初に見る四角のすぐ横。1つ当てると消
   $("made").append(note);
 }
 function pose() {
+  if (trial.hay) return hayPose();
   const p = queue[at];
   trial.parts = pieces(whole(p));
   trial.holes = holesFor(trial.parts);
@@ -2478,7 +2509,7 @@ function askWord(base = 0) { // base は、まとまりの何番目の字から�
   trial.letters = trial.since = heads[base];
   trial.slips = 0;
   trial.open = true;
-  if (!trial.fight) $("trial-count").textContent = trial.holes.length > 1 ? `${trial.hole + 1} / ${trial.holes.length}` : "";
+  if (!trial.fight && !trial.hay) $("trial-count").textContent = trial.holes.length > 1 ? `${trial.hole + 1} / ${trial.holes.length}` : "";
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = trial.fight ? "tiles boss" : "tiles";
@@ -2553,7 +2584,7 @@ function pressTile(button) {
   const mine = trial, { word, heads, from } = trial.holes[trial.hole], end = () => (mine.fight ? fightEnd(mine.hearts > 0) : complete());
   if (letterOn(button) !== word[trial.letters]) {
     trial.n = from[trial.letters]; // あとで見直すとき、赤くする所
-    if (!trial.fight) chainUp(false);
+    if (!trial.fight && !trial.hay) chainUp(false);
     miss();
     if (trial.fight) scold();
     trial.slips++;
@@ -2579,7 +2610,7 @@ function pressTile(button) {
   const step = heads.indexOf(trial.letters) + 1;
   trial.since = trial.letters;
   trial.letters = heads[step] ?? word.length;
-  if (!trial.fight) for (let k = trial.since; k < trial.letters; k++) if (!isHira(word[trial.since]) || k === trial.since) chainUp(true); // ひらがなの塊は1字と数える
+  if (!trial.fight && !trial.hay) for (let k = trial.since; k < trial.letters; k++) if (!isHira(word[trial.since]) || k === trial.since) chainUp(true); // ひらがなの塊は1字と数える
   trial.slips = 0;
   rivalStep(true);
   pebbleStep(trial.holes[trial.hole].spots[trial.since]);
@@ -2666,6 +2697,7 @@ function miss() { // あとで見直せるように、まちがえた所を覚�
   if (first) trial.wrong.set(p, new Set());
   trial.wrong.get(p).add(trial.n);
   if (trial.rival) return rivalStep(false); // 宿敵に負けても、何も減らない
+  if (trial.hay) return void ($("ask-q").textContent = p.question); // 早押しのまちがいでは、村の明かりは変わらない。問題文の続きを見せる
   if (first) rivalCount(p);
   if (trial.favor) return; // 村の人のお願いは、まちがえても金色のまま
   if (first) { // 窓が下がるのは、1つのステージで1段まで。金色は、1回目はゆれるだけ
@@ -2723,6 +2755,7 @@ function complete() { // 答えを全部見せて、次へ進む
   play("a").catch(() => {});
   if (trial.town) $("trial-next").textContent = "村へもどる";
   if (trial.rival) rivalOver(!fell && !trial.missed);
+  if (trial.hay) hayHit(fell);
   rivalNews();
   if (!fell && !trial.missed) {
     const before = growOf(p.number);
@@ -3089,6 +3122,7 @@ function bossAgain(old) {
 }
 function goal() {
   $("goal-again").textContent = "もう一度挑戦する";
+  if (trial.hay) return hayGoal();
   if (trial.daily) return dailyGoal();
   if (trial.lord) return lordGoal();
   const { i, hearts: left, wrong, mark } = trial, before = starsOf(i), posy = left ? (trial.stumps ?? []).filter((s) => s?.over).length : 0, opened = left && !before && i + 1 < stages.length, back = visitor() === i;
@@ -3363,6 +3397,267 @@ function dailyGoal() {
   $("goal-again").hidden = $("goal-map").hidden = true;
   $("goal-links").hidden = !!left;
   if (left && first) reward("今日のボスを倒した！", "");
+}
+// ---- 早押し勝負: 正解したことのある問題を、大王と取り合う。勝てるのは1日1回。先に押しても、大王は答えを忘れるので、番は必ず来る ----
+const HAY_N = 5, HAY_BIG = `<path d="M3.3 7.6L4.0 -0.0L5.9 -7.4L9.0 -14.6L13.1 -21.5L18.2 -28.0L24.2 -34.1L31.0 -39.7L38.6 -44.8L46.9 -49.4L55.7 -53.4L65.0 -56.8L74.7 -59.6L84.7 -61.8L95.0 -63.4L105.5 -64.4L116.0 -64.7L126.5 -64.4L137.0 -63.4L147.3 -61.8L157.3 -59.6L167.0 -56.8L176.3 -53.4L185.1 -49.4L193.4 -44.8L201.0 -39.7L207.8 -34.1L213.8 -28.0L218.9 -21.5L223.0 -14.6L226.1 -7.4L228.0 0.0L228.7 7.6L228.2 15.3L223.4 50.3L220.7 58.1L216.8 65.7L211.7 73.0L205.3 80.0L197.7 86.5L189.0 92.5L179.3 97.7L168.7 102.3L157.3 105.9L145.3 108.7L132.9 110.6L120.2 111.4L107.5 111.2L94.9 110.1L82.6 107.9L70.8 104.8L59.7 100.8L49.4 96.1L40.0 90.6L31.7 84.4L24.5 77.7L18.5 70.6L13.7 63.2L10.2 55.5L8.0 47.7L3.5 12.8z" fill="#d3c094"/><ellipse cx="116.0" cy="8.2" rx="112.7" ry="72.9" fill="#f0e2b6"/><g class="up"><path d="M39.6 -23.5L40.1 -28.4L41.3 -33.3L43.4 -38.0L46.2 -42.5L49.8 -46.7L53.9 -50.7L58.7 -54.4L64.0 -57.8L69.7 -60.8L75.9 -63.4L82.5 -65.6L89.4 -67.4L96.4 -68.8L103.7 -69.8L111.1 -70.3L118.5 -70.4L125.9 -70.0L133.2 -69.2L140.3 -67.9L147.2 -66.3L153.9 -64.2L160.2 -61.7L166.2 -58.8L171.6 -55.6L176.6 -52.0L180.9 -48.1L184.7 -43.9L187.7 -39.5L190.0 -34.9L191.6 -30.1L192.3 -25.2L192.3 -20.2L189.5 10.0L188.0 15.0L185.7 20.0L182.6 24.7L178.6 29.2L173.9 33.5L168.4 37.4L162.3 41.0L155.6 44.0L148.3 46.6L140.6 48.7L132.6 50.2L124.4 51.1L116.0 51.4L107.6 51.1L99.4 50.2L91.4 48.7L83.7 46.6L76.4 44.0L69.7 41.0L63.6 37.4L58.1 33.5L53.4 29.2L49.4 24.7L46.3 20.0L44.0 15.0L42.5 10.0L39.7 -20.2z" fill="#b24e51"/><ellipse cx="116.0" cy="-23.2" rx="76.4" ry="47.2" fill="#ca5e65"/></g><g class="dn"><path d="M40.9 -7.5L41.4 -12.5L42.6 -17.4L44.6 -22.1L47.4 -26.6L50.8 -30.9L54.9 -35.0L59.6 -38.7L64.8 -42.1L70.5 -45.1L76.6 -47.8L83.0 -50.0L89.8 -51.9L96.8 -53.3L103.9 -54.2L111.1 -54.7L118.4 -54.8L125.7 -54.5L132.9 -53.6L139.9 -52.4L146.7 -50.7L153.3 -48.6L159.5 -46.0L165.3 -43.1L170.7 -39.9L175.6 -36.2L179.9 -32.3L183.5 -28.1L186.5 -23.6L188.8 -19.0L190.3 -14.1L191.0 -9.2L190.9 -4.2L189.5 10.0L188.0 15.0L185.7 20.0L182.6 24.7L178.6 29.2L173.9 33.5L168.4 37.4L162.3 41.0L155.6 44.0L148.3 46.6L140.6 48.7L132.6 50.2L124.4 51.1L116.0 51.4L107.6 51.1L99.4 50.2L91.4 48.7L83.7 46.6L76.4 44.0L69.7 41.0L63.6 37.4L58.1 33.5L53.4 29.2L49.4 24.7L46.3 20.0L44.0 15.0L42.5 10.0L41.1 -4.2z" fill="#b24e51"/><ellipse cx="116.0" cy="-7.3" rx="75.1" ry="47.6" fill="#ca5e65"/></g>`, HAY_SMALL = `<path d="M135.4 180.7L135.6 180.2L136.1 179.7L137.0 179.2L138.1 178.7L139.4 178.3L141.0 177.9L142.8 177.6L144.8 177.2L147.0 176.9L149.3 176.7L151.7 176.4L154.3 176.2L156.9 176.1L159.6 176.0L162.3 175.9L165.1 175.9L167.8 175.9L170.6 175.9L173.3 176.0L176.0 176.1L178.6 176.3L181.1 176.5L183.5 176.7L185.8 177.0L187.9 177.3L189.8 177.7L191.5 178.1L193.1 178.5L194.3 178.9L195.4 179.4L196.1 179.8L196.5 180.3L196.3 191.5L196.2 192.1L195.6 192.8L194.8 193.5L193.5 194.1L191.9 194.8L190.0 195.4L187.7 195.9L185.1 196.4L182.1 196.9L179.0 197.2L175.6 197.5L172.1 197.7L168.4 197.8L164.8 197.8L161.1 197.8L157.6 197.6L154.1 197.3L150.9 197.0L147.9 196.6L145.2 196.1L142.8 195.6L140.7 195.0L139.0 194.4L137.6 193.7L136.6 193.0L136.0 192.4L135.7 191.7z" fill="#d3c094"/><ellipse cx="166.0" cy="180.7" rx="30.6" ry="4.8" fill="#f0e2b6"/><g class="up"><path d="M145.7 167.8L145.8 167.6L146.1 167.4L146.7 167.2L147.4 167.0L148.3 166.9L149.3 166.7L150.6 166.5L151.9 166.4L153.4 166.3L155.0 166.2L156.7 166.1L158.5 166.0L160.3 165.9L162.2 165.9L164.1 165.8L166.0 165.8L167.9 165.8L169.8 165.9L171.7 165.9L173.5 166.0L175.3 166.1L177.0 166.2L178.6 166.3L180.1 166.4L181.4 166.5L182.7 166.7L183.7 166.9L184.6 167.0L185.3 167.2L185.9 167.4L186.2 167.6L186.3 167.8L186.0 180.6L185.7 180.9L185.2 181.2L184.5 181.5L183.5 181.8L182.3 182.1L180.9 182.4L179.3 182.7L177.5 182.9L175.6 183.1L173.5 183.2L171.3 183.3L169.1 183.4L166.8 183.5L164.5 183.4L162.2 183.4L159.9 183.3L157.8 183.2L155.7 183.0L153.9 182.8L152.1 182.6L150.6 182.3L149.3 182.0L148.1 181.7L147.3 181.4L146.6 181.1L146.2 180.8L145.9 180.4z" fill="#b24e51"/><ellipse cx="166.0" cy="167.8" rx="20.3" ry="2.0" fill="#ca5e65"/></g><g class="dn"><path d="M145.8 174.9L145.9 174.6L146.2 174.4L146.8 174.1L147.5 173.9L148.4 173.6L149.4 173.4L150.6 173.2L152.0 173.0L153.5 172.8L155.1 172.7L156.7 172.5L158.5 172.4L160.3 172.4L162.2 172.3L164.1 172.3L166.0 172.3L167.9 172.3L169.8 172.3L171.7 172.4L173.5 172.4L175.3 172.5L176.9 172.7L178.5 172.8L180.0 173.0L181.4 173.2L182.6 173.4L183.6 173.6L184.5 173.9L185.2 174.1L185.8 174.4L186.1 174.6L186.2 174.9L186.0 180.6L185.7 180.9L185.2 181.2L184.5 181.5L183.5 181.8L182.3 182.1L180.9 182.4L179.3 182.7L177.5 182.9L175.6 183.1L173.5 183.2L171.3 183.3L169.1 183.4L166.8 183.5L164.5 183.4L162.2 183.4L159.9 183.3L157.8 183.2L155.7 183.0L153.9 182.8L152.1 182.6L150.6 182.3L149.3 182.0L148.1 181.7L147.3 181.4L146.6 181.1L146.2 180.8L145.9 180.4z" fill="#b24e51"/><ellipse cx="166.0" cy="174.9" rx="20.2" ry="2.6" fill="#ca5e65"/></g>`;
+const HAY_KING = [["ふふん、\n答えは……", "えーと……", "わすれた！"], ["もらった！\n答えは……", "……あれ？", "出てこない！"], ["知っているぞ！\n答えは……", "なんだっけ……", "わすれた！"]];
+const hayWait = () => Math.max(.5, 2.6 - .2 * saved.hay.wins); // 読み終わってから、大王が押すまでの秒数。勝つたびに短くなる
+function hayList() { // 今日の5問。ゆれている問題は、足りないときだけ
+  const all = mix(stages.flat().filter((p) => saved.lamps[p.number])), out = [];
+  for (const p of [...all.filter((q) => !saved.weak[q.number]), ...all.filter((q) => saved.weak[q.number])]) {
+    if (out.length === HAY_N) break;
+    if (holesFor(pieces(whole(p))).length) out.push(p);
+  }
+  return out;
+}
+function hayCard() { // 地図の上の、大王からの札
+  $("map-hay").hidden = saved.hay.day === dayNo() || hayList().length < HAY_N;
+  $("map-hay").firstChild.innerHTML = bossPicture(0, "grin");
+}
+$("map-hay").onclick = () => hayStart();
+const hayReader = () => ["shiori", "tomo"].find((who) => !saved.mute[who] && voices.includes(READERS[who])); // 問題を読む人
+const hayEl = (html) => { const box = document.createElement("div"); box.innerHTML = html; return box.firstElementChild; };
+const hayFace = (face) => { $("road-boss").innerHTML = bossPicture(0, face); };
+function haySay(text = "", who = "") { $("hay-say").hidden = !text; $("hay-say").textContent = text; $("hay-say").className = who; }
+function hayArm(u, dy = 0) { // 大王の手。0は手もと、1はボタンの上
+  const x = 226 - 58 * u, y = 176 - 60 * u + 8 * Math.sin(u * 9) + dy, d = `M236 186Q${(236 + x) / 2 + 6} ${Math.min(y, 186) - 20} ${x} ${y}`;
+  trial.arm = u;
+  $("hay-a1").setAttribute("d", d);
+  $("hay-a2").setAttribute("d", d);
+  $("hay-hand").setAttribute("transform", `translate(${x} ${y})`);
+}
+function hayMove(ms, draw) {
+  const mine = trial, begin = performance.now();
+  return new Promise((end) => {
+    const step = () => {
+      if (trial !== mine) return;
+      const t = Math.min(1, (performance.now() - begin) / ms);
+      draw(t);
+      if (t < 1) requestAnimationFrame(step); else end();
+    };
+    step();
+  });
+}
+function hayTone(notes) { // ボタンの音 [高さ, 始まり, 長さ]
+  if (mouth?.state !== "running") return;
+  for (const [pitch, at, long] of notes) {
+    const wave = mouth.createOscillator(), size = mouth.createGain(), from = mouth.currentTime + at;
+    wave.frequency.value = pitch;
+    size.gain.setValueAtTime(.16, from);
+    size.gain.setTargetAtTime(0, from + long * .3, long * .2);
+    wave.connect(size).connect(mouth.destination);
+    wave.start(from);
+    wave.stop(from + long + .2);
+  }
+}
+function hayFit() {
+  if (!$("hay-box")) return;
+  $("hay-box").style.setProperty("--z", Math.min($("road").clientWidth / 350, $("road").clientHeight / 252));
+}
+addEventListener("resize", hayFit);
+function hayEnd() { // 早押しのために足した物を片づける
+  $("trial").classList.remove("hay", "read", "shut");
+  for (const id of ["hay-read", "hay-low", "hay-rule"]) $(id)?.remove();
+  $("ask-q").style.flex = "";
+}
+function hayStart() {
+  finishOpening();
+  sound(HUSH, 1);
+  queue = hayList(); at = 0;
+  if (queue.length < HAY_N) return map(goingTo());
+  trial = { hay: true, kind: 0, hearts: HEARTS, done: 0, total: queue.length, hp: 100, firsts: 0, open: false, last: null, pranked: true, partied: true, wrong: new Map() };
+  view("trial");
+  openMouth(); // ボタンの音のため
+  $("trial").classList.add("hay");
+  $("road").className = "fight";
+  $("ways").className = $("ask-area").style.visibility = "";
+  $("road").innerHTML = `<div id="hay-box"><img id="hero" alt="" hidden><span id="road-boss"></span><svg id="hay-svg" viewBox="0 0 350 252"><path d="M140 236l6-44h40l6 44z" fill="#8a5b3c"/><g id="hay-dome">${HAY_SMALL}</g><path id="hay-lit" d="M166 148v-15M142 156l-10-11M190 156l10-11M130 172l-14-3M202 172l14-3" stroke="#ffe27a" stroke-width="5" stroke-linecap="round"/><path id="hay-a1" fill="none" stroke="#9e7247" stroke-width="17" stroke-linecap="round"/><path id="hay-a2" fill="none" stroke="#d6a766" stroke-width="12.500" stroke-linecap="round"/><g id="hay-hand"><path d="M-9-12q9-7 18 0 8 8 4 17-3 8-9 8-3 0-4-4-1 5-5 4-4 0-4-5-3 3-6 0-6-10 6-20z" fill="#d6a766" stroke="#9e7247" stroke-width="2.200" stroke-linejoin="round"/></g></svg><p id="hay-say" hidden></p></div><div id="road-name">${BOSSES[0].name}<div><b id="road-hp"></b></div></div>`;
+  picture($("hero"), "cheer-tomo-good").catch(() => {});
+  $("ask-q").after(hayEl('<div id="hay-read"><span id="hay-face"><img alt="" hidden></span><span id="hay-who"></span></div>'));
+  $("ask-area").after(hayEl(`<div id="hay-low"><button id="hay-btn" aria-label="分かった"><svg viewBox="2 -72.4 228 185.8" aria-hidden="true">${HAY_BIG}</svg></button></div>`));
+  $("hay-btn").onpointerdown = $("hay-btn").onclick = () => hayPress();
+  hayFit();
+  hayArm(0);
+  forget();
+  if (saved.hay.seen) return pose();
+  const who = hayReader(), rule = hayEl(`<div id="hay-rule"><div>${bossPicture(0, "grin")}<h3>早押しで、勝負だ！</h3><p>${who ? `${CHEERS[who].name}が問題を読みます。` : "問題が、少しずつ出てきます。"}分かったら、赤いボタンを押して、答えてください。</p><p>大王も押してきます。でも、わすれんぼうなので、あなたの番は必ず来ます。</p><small>${who ? CHEERS[who].credit : ""}</small><button class="gold">はじめる</button></div></div>`);
+  $("trial").classList.add("read", "shut");
+  $("ask-q").textContent = "";
+  hearts();
+  hayFace("grin");
+  $("trial-count").textContent = "";
+  $("trial-next").hidden = true;
+  rule.querySelector("button").onclick = () => { sound(HUSH, 1); openMouth(); saved.hay.seen = true; save(); rule.remove(); pose(); };
+  $("trial").append(rule);
+}
+async function hayPose() { // 1問を読み始める
+  const p = queue[at], mine = trial, here = at, who = hayReader(), all = [...p.question];
+  const gone = () => trial !== mine || at !== here || mine.buzz;
+  trial.parts = pieces(whole(p));
+  trial.holes = holesFor(trial.parts);
+  trial.veil = veilOf(p);
+  trial.hole = trial.hid = trial.last1 = trial.n = 0;
+  trial.trips = {};
+  trial.missed = trial.open = false;
+  trial.buzz = null;
+  trial.el = 0;
+  hearts();
+  rematch(null);
+  $("trial-next").hidden = true;
+  $("trial-count").textContent = `${at + 1} / ${trial.total}問`;
+  $("trial").classList.add("read", "shut");
+  $("hay-dmg")?.remove();
+  $("road-boss").className = "";
+  $("ways").replaceChildren();
+  $("ask-area").scrollTop = 0;
+  $("ask-q").style.flex = "none";
+  $("ask-q").textContent = p.question; // 全部出たときの高さを、先に取っておく。読む人やボタンが動かないように
+  $("ask-q").style.flex = `0 1 ${$("ask-q").offsetHeight}px`;
+  $("ask-q").textContent = "";
+  $("hay-btn").className = $("hay-dome").className.baseVal = "";
+  $("hay-btn").disabled = true;
+  $("hay-face").className = who ?? "";
+  $("hay-face").hidden = !who;
+  if (who) picture($("hay-face").firstChild, beside(who, "good")).catch(() => {});
+  $("hay-who").className = "";
+  $("hay-who").innerHTML = `<i></i><i></i><i></i>${who ? `${CHEERS[who].name}が読んでいるよ` : "問題が出てくるよ"}`;
+  hayFace(at ? "grin" : "angry");
+  haySay(at ? "" : "早押しで、\n勝負だ！");
+  await nap(at ? 500 : 1900);
+  if (gone()) return;
+  haySay();
+  hayFace("grin");
+  await play("q").catch(() => {});
+  if (gone()) return;
+  let voice = !!clips[p.number]?.q, stuck = 0, last = performance.now(), shown = -1;
+  $("trial").classList.remove("shut");
+  $("hay-btn").disabled = false;
+  const step = (time) => {
+    if (gone()) return;
+    const dt = Math.min(.1, Math.max(0, (time - last) / 1000)), now = audio.currentTime / QUEST_SPEED;
+    last = time;
+    if (voice && !audio.ended && !audio.error) { // 文字は、声に合わせて出す
+      if (now > trial.el) { trial.el = now; stuck = 0; } else if ((stuck += dt) > 2) { voice = false; stop(); } // 鳴らせないときは、文字だけで進む
+    } else trial.el += dt;
+    const long = clips[p.number]?.q && audio.duration > .2 && voice ? audio.duration / QUEST_SPEED : trial.long ?? Math.max(2, all.length / (READ * QUEST_SPEED));
+    trial.long = long;
+    const n = Math.min(all.length, Math.ceil(all.length * trial.el / long));
+    if (n !== shown) {
+      $("ask-q").textContent = all.slice(0, shown = n).join("");
+      $("ask-q").scrollTop = $("ask-q").scrollHeight; // 長い問題は、今読んでいる所が見えるように
+      if (n === all.length) { $("hay-who").className = "end"; $("hay-who").textContent = "分かったら、押してね"; }
+    }
+    const u = Math.min(1, trial.el / (long + hayWait()));
+    hayArm(u);
+    if (u === 1) hayKing(); else requestAnimationFrame(step);
+  };
+  trial.long = undefined;
+  requestAnimationFrame(step);
+}
+async function hayPress() { // 先に押せた
+  if (!trial?.hay || trial.buzz || $("hay-btn").disabled || trial.el < .4) return; // 「次へ」の2度押しで、押したことにならないように
+  const mine = trial, from = trial.arm;
+  trial.buzz = "me";
+  stop();
+  hayTone([[1319, 0, .22], [1047, .2, .6]]);
+  if ($("ask-q").textContent.length < queue[at].question.length) $("ask-q").textContent += "……";
+  $("hay-btn").className = "on";
+  $("hay-dome").className.baseVal = "on";
+  $("trial").classList.add("shut");
+  hayFace("hit");
+  haySay(["はやいっ！", "しまった！", "もう\n分かったのか！"][Math.floor(Math.random() * 3)]);
+  $("hero").className = "hop";
+  await nap(1000);
+  if (trial !== mine) return;
+  $("hero").className = "";
+  haySay();
+  hayOpen();
+  hayMove(350, (t) => hayArm(from * (1 - t)));
+}
+async function hayKing() { // 大王が先に押した
+  const mine = trial, gone = () => trial !== mine;
+  trial.buzz = "king";
+  $("ask-q").textContent = queue[at].question;
+  $("trial").classList.add("shut");
+  $("hay-btn").disabled = true;
+  await hayMove(230, (t) => hayArm(1, -14 * Math.sin(t * Math.PI) + 46 * t * t));
+  hayTone([[330, 0, .4], [660, 0, .3]]);
+  $("hay-dome").className.baseVal = "on";
+  $("hay-btn").className = "on lost";
+  const lines = HAY_KING[Math.floor(Math.random() * HAY_KING.length)];
+  haySay(lines[0]);
+  await nap(1500);
+  if (gone()) return;
+  hayFace("hit");
+  haySay(lines[1]);
+  await nap(1200);
+  if (gone()) return;
+  haySay(lines[2]);
+  await nap(1200);
+  if (gone()) return;
+  haySay("いまのうち！", "tomo");
+  hayOpen();
+  hayMove(350, (t) => hayArm(1 - t));
+  await nap(1400);
+  if (!gone() && $("hay-say").className === "tomo") haySay();
+}
+function hayOpen() { // ここからは、いつもの答え方
+  $("trial").classList.remove("read", "shut");
+  $("ask-q").style.flex = "";
+  $("hay-dome").className.baseVal = "";
+  hayFace("angry");
+  askWord();
+  veilNote();
+  showHole();
+}
+function hayHit(fell) { // 答えがそろった
+  const mine = trial, here = at, first = trial.buzz === "me" && !trial.missed, end = trial.done === trial.total;
+  $("ask-q").textContent = queue[at].question;
+  $("trial-count").textContent = `${at + 1} / ${trial.total}問`;
+  $("hay-dmg")?.remove();
+  if (fell) { hayFace("grin"); return haySay("ニヤッ"); }
+  if (first) trial.firsts++;
+  trial.hp = end ? 0 : Math.max(6, trial.hp - (trial.missed ? 8 : first ? 24 : 13));
+  $("road-hp").style.width = `${trial.hp}%`;
+  haySay();
+  hayFace("hit");
+  $("road-boss").className = "hit";
+  const hit = hayEl(`<b id="hay-dmg" class="${first ? "" : "small"}">${first ? "大ダメージ！" : "ダメージ！"}</b>`);
+  $("hay-box").append(hit);
+  if (!calmTown()) hit.animate([{ scale: .4, opacity: 0 }, { scale: 1.15, opacity: 1, offset: .6 }, { scale: 1 }], 380);
+  setTimeout(() => {
+    if (trial !== mine || at !== here || $("trial-next").hidden) return;
+    hit.remove();
+    $("road-boss").className = "";
+    hayFace(end ? "down" : "angry");
+    if (end) haySay("まいった！");
+  }, 1500);
+}
+function hayGoal() {
+  const { hearts: left, wrong, firsts, total } = trial, was = hayWait(), best = saved.hay.best;
+  trial = null;
+  stop();
+  view("goal");
+  if (left) {
+    saved.hay.day = dayNo();
+    saved.hay.wins++;
+    saved.hay.best = Math.max(best, firsts);
+    save();
+  }
+  $("goal-title").textContent = left ? "早押し勝負に勝った！" : "ちからつきた…";
+  $("goal-stars").hidden = $("goal-days").hidden = true;
+  $("goal-text").hidden = false;
+  $("goal-text").textContent = left ? `先に押して正解したのは、${total}問のうち${firsts}問。${hayWait() < was ? "次の大王は、もう少し早く押してきます。" : ""}` : "今日のうちなら、何度でも勝負できます。";
+  $("goal-news").textContent = left && firsts > best ? "自分の最高記録！" : "";
+  chainCard(null);
+  goalFace(0, left);
+  const go = left ? () => { stop(); map(goingTo()); } : hayStart, text = left ? "地図へ" : "もう一度勝負する";
+  $("goal-go").textContent = $("look-again").textContent = text;
+  $("goal-go").onclick = $("look-again").onclick = go;
+  $("goal-look").hidden = !wrong.size;
+  $("goal-look").onclick = () => look(wrong);
+  $("goal-again").hidden = $("goal-map").hidden = true;
+  $("goal-links").hidden = false;
 }
 // 結果の画面の記録。最高をこえた所で、金色になって「新記録！」が出る
 let chainTurn = 0;
