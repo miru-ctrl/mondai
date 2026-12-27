@@ -603,6 +603,11 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #road-name div { height: 9px; margin-top: 4px; border-radius: 5px; overflow: hidden; background: rgb(0 0 0 / .45); }
 #road-hp { display: block; height: 100%; border-radius: 5px; background: var(--yellow); transition: width .3s; }
 #road-say { position: absolute; z-index: 3; left: 0; right: 0; bottom: 3px; text-align: center; font: 400 1.375rem/1.3 var(--hand); text-shadow: 0 2px 8px #000, 0 0 3px #000; }
+#road.kime #road-hp { background: var(--red); animation: kime-hp .7s ease-in-out infinite alternate; } @keyframes kime-hp { to { opacity: .45; } }
+#kime-glow { --p: 0; position: absolute; z-index: 0; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: radial-gradient(#fff 12%, #ffe88a 38%, rgb(255 190 70 / .55) 60%, transparent 72%); pointer-events: none; opacity: calc(.35 + var(--p) * .65); scale: calc(.8 + var(--p) * 2.6); transition: scale .35s cubic-bezier(.3, 1.6, .5, 1), opacity .3s; }
+#kime-glow.out { opacity: 0; scale: .2; transition: scale .5s, opacity .5s; }
+#cutin.kime div { background: linear-gradient(90deg, #14566a, #d0763c); } #cutin.kime span { height: 182px; width: min(150px, 34vw); display: flex; align-items: center; overflow: hidden; animation: none; } #cutin.kime img { flex: none; align-self: flex-start; width: 133%; margin: 2px 0 0 -24%; } #cutin.kime b { font-size: min(1.0625rem, 4.2vw); }
+#road.kime #hero { z-index: 1; }
 /* おわり */
 #goal { background: radial-gradient(90% 34% at 50% 66%, color-mix(in srgb, var(--mist) 42%, transparent), transparent), linear-gradient(var(--ink), var(--t0) 42%, var(--g2)); }
 #goal h2 { font: 400 min(2.125rem, 8.6vw)/1.35 var(--hand); margin-top: 3vh; }
@@ -2192,6 +2197,7 @@ function pose() {
   $("rival-news")?.remove();
   trial.veil = trial.rival ? 3 : veilOf(p);
   trial.hole = trial.hid = trial.last1 = 0;
+  trial.trips = {}; // 場所ごとの、まちがえた回数
   trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
   trial.missed = false;
   hearts();
@@ -2398,15 +2404,17 @@ function showHole() { // 画面が小さいときは、パネルを下に置い�
   else if (b.top < a.top + 6) area.scrollTop -= a.top + 6 - b.top;
 }
 const letterOn = (b) => b.firstChild?.data ?? ""; // 札の字。上にのったふとんの字は数えない
-function askWord() {
+function askWord(base = 0) { // base は、まとまりの何番目の字から始めるか
   const { word, heads } = trial.holes[trial.hole];
-  trial.letters = trial.since = trial.slips = 0;
+  trial.base = base;
+  trial.letters = trial.since = heads[base];
+  trial.slips = 0;
   trial.open = true;
   if (!trial.fight) $("trial-count").textContent = trial.holes.length > 1 ? `${trial.hole + 1} / ${trial.holes.length}` : "";
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = trial.fight ? "tiles boss" : "tiles";
-  trial.deck = dealTiles(heads.map((k) => word[k]).join(""), word, !trial.hole);
+  trial.deck = dealTiles(heads.slice(base).map((k) => word[k]).join(""), word, !trial.hole);
   trial.pressed = null;
   $("ways").replaceChildren(...trial.deck.shown.map((c) => {
     const b = document.createElement("button");
@@ -2426,7 +2434,7 @@ function aimTile() { // 次に押すパネル。2回ちがったら、光らせ�
     if (found || b.disabled || letterOn(b) !== c) continue;
     found = true;
     b.dataset.right = "";
-    if (trial.slips > 1 && !trial.real && trial.veil < 3) b.classList.add("hint"); // 本気の魔王と、得意な問題では教えない
+    if ((trial.slips > 1 || trial.trips[trial.holes[trial.hole].spots[trial.letters]] > 1) && !trial.real && trial.veil < 3) b.classList.add("hint"); // 本気の魔王と、得意な問題では教えない
   }
 }
 // 自分の記録: まちがえずに続けてうめた字の数。ステージや日をまたいで続き、1字まちがえると0から
@@ -2440,6 +2448,35 @@ function chainUp(ok) {
   mark.now = now.now;
   save();
 }
+// ---- まちがえたら、「、。」のまとまりの初めから言い直す。初めの字でまちがえたときは、そのまま ----
+function partStart() { // 今のまとまりの、最初に押す字。まとまりが前の札の組から続いていれば、そこまで戻る
+  const part = trial.holes[trial.hole].from[trial.letters], floor = trial.kime?.on ? trial.kime.hole : 0;
+  for (let h = floor; h <= trial.hole; h++) {
+    const { heads, from } = trial.holes[h], base = heads.findIndex((k) => from[k] === part);
+    if (base >= 0) return { hole: h, base };
+  }
+}
+function goBack() {
+  const mine = trial, { hole, base } = partStart(), here = trial.holes[trial.hole].heads.indexOf(trial.letters);
+  if (hole === trial.hole && base === here) return; // もう初めにいる
+  let steps = here;
+  for (let h = hole; h < trial.hole; h++) steps += trial.holes[h].heads.length;
+  const part = trial.holes[trial.hole].from[trial.letters];
+  trial.open = false;
+  setTimeout(() => {
+    if (trial !== mine) return;
+    trial.hole = hole;
+    trial.last1 = trial.parts.slice(0, part).join("").length;
+    if (trial.fight) {
+      trial.hit -= steps - base; // ボスの体力も、そのぶんもどる
+      $("trial-count").textContent = `あと${trial.hits - trial.hit}回`;
+      bossScene("angry");
+    }
+    askWord(base);
+    $("verdict").className = "tip";
+    $("verdict").textContent = "このまとまりの初めから、もう一度！";
+  }, 1000);
+}
 function pressTile(button) {
   if (!trial?.open || button.disabled) return;
   if (trial.pressed === button && Date.now() - trial.pressedAt < 400) return; // 2度押し。もう次の字に変わっている
@@ -2452,6 +2489,8 @@ function pressTile(button) {
     miss();
     if (trial.fight) scold();
     trial.slips++;
+    const spot = trial.holes[trial.hole].spots[trial.letters];
+    trial.trips[spot] = (trial.trips[spot] ?? 0) + 1;
     if (!trial.missed) { // ハートが減るのは、1問につき1つまで。ボスでは、1つのまとまりにつき1つまで
       trial.missed = true;
       trial.hearts--;
@@ -2465,7 +2504,7 @@ function pressTile(button) {
     button.classList.add("wrong");
     setTimeout(() => button.classList.remove("wrong"), 450);
     aimTile();
-    if (trial.hearts) return;
+    if (trial.hearts) return trial.kime?.on ? kimeBack() : goBack();
     trial.open = false;
     return void setTimeout(() => trial === mine && end(), 1000);
   }
@@ -2484,7 +2523,7 @@ function pressTile(button) {
   if (done) {
     button.disabled = true;
     button.classList.add("used");
-  } else for (const n of swapTiles(trial.deck, tiles.indexOf(button), step)) {
+  } else for (const n of swapTiles(trial.deck, tiles.indexOf(button), step - trial.base)) {
     tiles[n].textContent = trial.deck.shown[n];
     tiles[n].classList.remove("fresh", "wrong");
     void tiles[n].offsetWidth;
@@ -2493,9 +2532,9 @@ function pressTile(button) {
   $("verdict").textContent = done && !trial.fight ? "せいかい！" : "";
   drawHoles(done);
   if (trial.fight) {
-    if (from[trial.letters] !== from[trial.since]) trial.missed = false; // 次のまとまりへ
+    if (from[trial.letters] !== from[trial.since] && !trial.kime?.on) trial.missed = false; // 次のまとまりへ。とどめの一撃で減るハートは、1つまで
     smack();
-    if (!done && !trial.pranked && trial.hits > 3 && trial.hit >= trial.hits / 2) {
+    if (!done && !trial.pranked && !trial.kime?.on && trial.hits > 3 && trial.hit >= Math.min(trial.hits, trial.kime?.hit ?? trial.hits) / 2) {
       aimTile();
       trial.open = false;
       return void setTimeout(() => trial === mine && prank(), 650);
@@ -2506,13 +2545,20 @@ function pressTile(button) {
   setTimeout(() => {
     if (trial !== mine) return;
     trial.hole++;
-    if (trial.hole < trial.holes.length) askWord();
+    if (trial.kime && trial.hole === trial.kime.hole) kimeStart();
+    else if (trial.hole < trial.holes.length) askWord();
     else end();
-  }, 850);
+  }, trial.kime?.on && trial.hit === trial.hits ? 1700 : 850); // とどめの一撃は、当たる所を見せてから
 }
 function smack() { // 1つ当てるたびに、ボスに1発
   const mine = trial, hit = ++trial.hit, left = trial.hits - hit;
   $("trial-count").textContent = left ? `あと${left}回` : "";
+  if (trial.kime?.on) {
+    kimeGlow();
+    if (left) return; // 光をためている間は、ボスの体力は減らない
+    const mine = trial;
+    return void setTimeout(() => trial === mine && bossScene("hit", "とどめの一撃！"), kimeShoot());
+  }
   bossScene("hit", left ? "バシッ！" : "とどめの一撃！");
   if (left) setTimeout(() => trial === mine && !trial.over && trial.hit === hit && $("road-boss").className === "hit" && bossScene("angry"), 600);
 }
@@ -2667,7 +2713,7 @@ function pebbleStep(spot) { // 1つ当てた
   const stone = trial.pebble, hero = $("hero");
   if (!stone || stone.over) return;
   const n = stone.spots.indexOf(spot) + 1;
-  if (n <= stone.goal) return pebbleWalk(n);
+  if (n <= stone.goal) return void (n > (stone.far ?? 0) && pebbleWalk(stone.far = n));
   stone.over = true;
   trial.at = stone.x + 5;
   hero.style.left = `${trial.at}%`;
@@ -2724,7 +2770,89 @@ function bossScene(face, say = "") {
   $("road-boss").innerHTML = bossPicture(trial.kind, face);
   $("road-boss").className = face === "hit" ? "hit" : "";
   $("road-say").textContent = say;
-  $("road-hp").style.width = `${100 * (1 - (trial.fight ? trial.hit / trial.hits : trial.n / trial.parts.length))}%`;
+  $("road-hp").style.width = `${100 * (1 - (trial.fight ? (trial.kime?.on && trial.hit < trial.hits ? trial.kime.hit : trial.hit) / trial.hits : trial.n / trial.parts.length))}%`;
+}
+// ---- とどめの一撃: 最後の一文は、当てるたびにランタンに光がたまり、続けて全部当てると放てる。まちがえると、文の初めから ----
+function lastLine(parts) { // 最後の一文が、何番目の部分から始まるか。押す字が3つより少なければ、前へのばす
+  const size = (k) => holesFor(parts.slice(k)).reduce((n, h) => n + h.heads.length, 0);
+  let near = 0;
+  for (let k = parts.length - 1; k > 0; k--) {
+    const n = size(k);
+    if (n < 3) continue;
+    near ||= k;
+    if (n > 9) break;
+    if (/[。\n」]\s*$/.test(parts[k - 1])) return k;
+  }
+  return near; // 0 なら、答えが短いので、とどめの一撃はなし
+}
+function fightHoles(parts) { // 最後の一文だけ、別のまとまりにする
+  const k = lastLine(parts), first = holesFor(k ? parts.slice(0, k) : parts);
+  trial.kime = null;
+  if (!k || !first.length) return holesFor(parts);
+  const skip = parts.slice(0, k).join("").length, rest = holesFor(parts.slice(k));
+  for (const h of rest) {
+    h.spots = h.spots.map((n) => n + skip);
+    h.from = h.from.map((n) => n + k);
+    h.end += skip;
+  }
+  trial.kime = { hole: first.length, spot: skip, hit: first.reduce((n, h) => n + h.heads.length, 0), on: false };
+  return [...first, ...rest];
+}
+function kimeStart() { // 合図を出してから、最後の一文へ
+  const mine = trial, cut = document.createElement("div");
+  trial.kime.on = true;
+  $("road").classList.add("kime");
+  $("road").insertAdjacentHTML("beforeend", '<div id="kime-glow"></div>');
+  const me = $("hero").getBoundingClientRect(), land = $("road").getBoundingClientRect(); // ランタンの場所
+  $("kime-glow").style.left = `${me.x - land.x + me.width * .25}px`;
+  $("kime-glow").style.top = `${me.y - land.y + me.height * .4}px`;
+  kimeGlow();
+  cut.id = "cutin";
+  cut.className = "kime";
+  cut.innerHTML = "<div><span><img alt=\"\"></span><p>とどめの一撃<b>最後まで、続けて当てよう</b></p></div>";
+  picture(cut.querySelector("img"), "cheer-tomo-good").catch(() => {});
+  $("trial").append(cut);
+  setTimeout(() => cut.remove(), 1450);
+  setTimeout(() => {
+    if (trial !== mine) return;
+    askWord();
+    $("verdict").className = "tip";
+    $("verdict").textContent = "まちがえずに、続けて当てよう";
+  }, 1450);
+}
+function kimeGlow() { // 当てた数だけ、光が大きくなる
+  const glow = $("kime-glow"), { hit } = trial.kime;
+  if (glow) glow.style.setProperty("--p", (trial.hit - hit) / (trial.hits - hit));
+}
+function kimeBack() { // まちがえた。光が消えて、文の初めから
+  const mine = trial, { kime } = trial;
+  trial.open = false;
+  trial.hit = kime.hit;
+  kimeGlow();
+  $("kime-glow")?.classList.add("out");
+  $("verdict").textContent = "光が消えた…";
+  setTimeout(() => {
+    if (trial !== mine) return;
+    trial.hole = kime.hole;
+    trial.last1 = kime.spot;
+    $("kime-glow")?.classList.remove("out");
+    $("trial-count").textContent = `あと${trial.hits - trial.hit}回`;
+    askWord();
+    $("verdict").className = "tip";
+    $("verdict").textContent = "とどめの初めから、もう一度！";
+  }, 1100);
+}
+function kimeShoot() { // たまった光が、頭の上をこえてボスへ飛ぶ
+  const glow = $("kime-glow"), a = glow?.getBoundingClientRect(), z = $("road-boss").getBoundingClientRect(), mine = trial;
+  if (!glow) return 0;
+  const dx = z.x + z.width / 2 - a.x - a.width / 2, dy = z.y + z.height / 2 - a.y - a.height / 2;
+  glow.style.zIndex = 4;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return glow.remove(), 0;
+  const at = (u) => `${dx * u}px ${dy * u - 66 * 4 * u * (1 - u)}px`;
+  glow.animate(Array.from({ length: 11 }, (_, n) => ({ translate: at(n / 10), scale: 3.4 - n * .12 })), { duration: 520, easing: "ease-in", fill: "both" }).onfinish = () => {
+    glow.animate([{ translate: at(1), scale: 2.2, opacity: 1 }, { translate: at(1), scale: 8, opacity: 0 }], { duration: 420, easing: "ease-out", fill: "both" }).onfinish = () => glow.remove();
+  };
+  return 520;
 }
 function fight() {
   const p = trial.last, mine = trial;
@@ -2744,8 +2872,9 @@ function fight() {
   drawMade(-1);
   trial.fight = true;
   trial.veil = Math.max(trial.real ? 3 : 2, veilOf(p)); // ボスが、同じ問題のふつうの時よりやさしくならないように
-  trial.holes = holesFor(trial.parts);
+  trial.holes = fightHoles(trial.parts);
   trial.hole = trial.hit = trial.hid = trial.last1 = 0;
+  trial.trips = {};
   trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
   $("ways").replaceChildren();
   $("verdict").className = "tip";
