@@ -664,6 +664,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 /* 記録がある結果の画面では、絵を大きくするためにすきまを詰める */
 #goal:has(#goal-chain:not([hidden])) { & h2 { margin-top: 1vh; } & #goal-stars { margin-top: 2px; } & #goal-pic { margin: 8px 0; } & .stack { gap: 10px; } }
 /* 小さい画面に収める */
+@media (max-height: 600px) { #goal-boss.down { width: 84px; } }
 @media (max-height: 740px) { #goal-chain:not([hidden]) { margin-top: 8px; padding: 6px 14px 8px; } #goal:has(#goal-chain:not([hidden])) { & h2 { margin-top: 0; } & #goal-stars { font-size: 2.25rem; margin-top: 0; } & #goal-pic { min-height: 90px; margin: 6px 0; } & #goal-boss { width: 78px; } & .stack { gap: 9px; } } }
 @media (max-height: 640px) { #goal-chain:not([hidden]) { margin-top: 8px; padding: 5px 12px 9px; } #goal-chain b { font-size: 1.5rem; } #goal-chain p { font-size: .75rem; gap: 4px; } #goal-chain em { padding: 1px 6px; font-size: .75rem; } #goal-chain small { display: none; } #goal:has(#goal-chain:not([hidden])) { & #goal-stars { font-size: 1.75rem; } & #goal-text { line-height: 1.5; margin-top: 2px; } & #goal-news { margin-top: 2px; font-size: 1rem; } & #goal-pic { min-height: 66px; } & #goal-boss { width: 48px; bottom: 20px; } } }
 @media (prefers-reduced-motion: reduce) { #goal-chain.new em { animation: none; } }
@@ -840,6 +841,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #quest #rev.known { background: linear-gradient(90deg, #1f7a78, #2f9a86); color: #fff; } #quest #rev.ace { background: linear-gradient(90deg, #a86a00, #c98a12); color: #fff; }
 #quest #rev:is(.known, .ace) { animation: rev-pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards; } @keyframes rev-pop { from { scale: .6; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #made small, #quest #rev:is(.known, .ace) { animation: none; } }
+.pane.shaky .glass { animation: tw-shaky 2.2s ease-in-out infinite; } @keyframes tw-shaky { 0%, 100% { fill: #fffbe0; } 18% { fill: #e9b765; } 32% { fill: #fbe6a6; } 52% { fill: #dda250; } 74% { fill: #fff3c4; } 86% { fill: #ecc074; } }
+@media (prefers-reduced-motion: reduce) { .pane.shaky .glass { animation: none; fill: #e9b765; } }
 </style>
 </head>
 <body>
@@ -1871,8 +1874,8 @@ function gate() {
   const i = goingTo(), all = stages.reduce((n, _, k) => n + starsOf(k), 0);
   const mood = skyMood();
   $("gate-book").innerHTML = `${saved.champ[saved.book] ? CROWN : ""}${bookName()}`;
-  $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? "もう一度いどむ" : "ぼうけんに出る";
-  $("gate-stage").textContent = mood ? lordName(lordReal()) : `ステージ${i + 1}　${stageName(i)}`;
+  $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? (lordReal() ? "城の魔王にいどむ" : "もう一度いどむ") : "ぼうけんに出る";
+  $("gate-stage").textContent = mood ? (!lordTry && mood === "morning" && starsShort() ? `あと★${starsShort()}で、本気の魔王` : lordName(lordReal())) : `ステージ${i + 1}　${stageName(i)}`;
   $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
   const back = visitor();
   $("gate-map").classList.toggle("news", back >= 0);
@@ -2185,15 +2188,17 @@ function hearts(lost) {
 }
 // 文の隠れ方。1: 今のまとまりだけ見える　2: 今当てた言葉だけ見える（まちがえずに正解したことのある問題）
 // 3: 当てた言葉も、少しすると隠れる。2回まちがえても光らない（2もまちがえずに正解した問題）。どれも、まちがえたら1にもどる
-const veilOf = (p) => (saved.weak[p.number] || !saved.lamps[p.number] ? 1 : saved.deep[p.number] ? 3 : 2);
+const shaky = (number) => !!(saved.weak[number] && saved.crown[number]); // 金色のまま、ゆれている窓
+const veilOf = (p) => ((saved.weak[p.number] && !saved.crown[p.number]) || !saved.lamps[p.number] ? 1 : saved.deep[p.number] ? 3 : 2);
 const LANTERN = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M8 5a4 4 0 0 1 8 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 7h14l1 4H4z" fill="currentColor"/><path d="M6 12h12v10H6z" fill="#fff3b8"/><path d="M12 13.500c3 3 3 7 0 7.500-3-.500-3-4.500 0-7.500z" fill="#ff9a2e"/><path d="M4 22h16v3H4z" fill="currentColor"/></svg>';
 const MEDAL = '<svg viewBox="0 0 24 28" aria-hidden="true"><path d="M3 9l5 5 4-9 4 9 5-5-2 13H5z" fill="#fff3b8"/><path d="M5 23h14v3H5z" fill="#fff3b8"/></svg>';
 function veilBadge() { // リベンジの札と同じ所。リベンジのときは1段目なので、重ならない
-  if (trial.veil < 2) return;
+  if (trial.veil < 2 || trial.rematch) return;
   const top = trial.veil > 2;
   $("rev").hidden = false;
   $("rev").className = top ? "ace" : "known";
   $("rev").innerHTML = (top ? MEDAL : LANTERN) + (top ? "得意な問題" : "覚えた問題");
+  if (trial.real && veilOf(queue[at]) < 3) $("rev").innerHTML = `${MEDAL}本気`;
   if (trial.rival) { $("rev").className = "foe"; $("rev").textContent = `宿敵　${trial.wins + 1}回戦`; }
 }
 function veilNote() { // 最初に見る四角のすぐ横。1つ当てると消える
@@ -2207,7 +2212,7 @@ function pose() {
   trial.parts = pieces(whole(p));
   trial.holes = holesFor(trial.parts);
   $("rival-news")?.remove();
-  trial.veil = trial.rival ? 3 : veilOf(p);
+  trial.veil = trial.rival || trial.real ? 3 : veilOf(p);
   trial.hole = trial.hid = trial.last1 = 0;
   trial.trips = {}; // 場所ごとの、まちがえた回数
   trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
@@ -2503,7 +2508,7 @@ function pressTile(button) {
     trial.slips++;
     const spot = trial.holes[trial.hole].spots[trial.letters];
     trial.trips[spot] = (trial.trips[spot] ?? 0) + 1;
-    if (!trial.missed) { // ハートが減るのは、1問につき1つまで。ボスでは、1つのまとまりにつき1つまで
+    if (trial.fight || !trial.missed) { // ハートが減るのは、1問につき1つまで。ボス戦では、まちがえるたびに減る
       trial.missed = true;
       trial.hearts--;
       hearts(true);
@@ -2544,7 +2549,7 @@ function pressTile(button) {
   $("verdict").textContent = done && !trial.fight ? "せいかい！" : "";
   drawHoles(done);
   if (trial.fight) {
-    if (from[trial.letters] !== from[trial.since] && !trial.kime?.on) trial.missed = false; // 次のまとまりへ。とどめの一撃で減るハートは、1つまで
+    if (from[trial.letters] !== from[trial.since] && !trial.kime?.on) trial.missed = false; // 次のまとまりへ
     smack();
     if (!done && !trial.pranked && !trial.kime?.on && trial.hits > 3 && trial.hit >= Math.min(trial.hits, trial.kime?.hit ?? trial.hits) / 2) {
       aimTile();
@@ -2612,11 +2617,13 @@ function miss() { // あとで見直せるように、まちがえた所を覚�
   if (trial.rival) return rivalStep(false); // 宿敵に負けても、何も減らない
   if (first) rivalCount(p);
   if (trial.favor) return; // 村の人のお願いは、まちがえても金色のまま
+  if (first) { // 窓が下がるのは、1つのステージで1段まで。金色は、1回目はゆれるだけ
+    if (shaky(p.number)) delete saved.crown[p.number];
+    else if (!saved.crown[p.number]) delete saved.deep[p.number];
+  }
   saved.weak[p.number] = true; // 「今日のボス」に出す
   const spot = trial.holes?.[trial.hole]?.spots[trial.letters]; // 3択の問題には、札がない
   if (first && spot !== undefined) saved.fell[p.number] = spot;
-  delete saved.deep[p.number];
-  delete saved.crown[p.number];
   newGrow.delete(p.number);
   save();
 }
@@ -2668,8 +2675,9 @@ function complete() { // 答えを全部見せて、次へ進む
   rivalNews();
   if (!fell && !trial.missed) {
     const before = growOf(p.number);
-    if (trial.veil > 2 && (!trial.rival || trial.wins > 1)) { saved.crown[p.number] = true; saved.favor.seen[p.number] = dayNo(); } // 得意な問題をクリア
-    if (trial.veil > 1 && (!trial.rival || trial.wins)) saved.deep[p.number] = true; // 次からは3段目
+    const rank = trial.real ? veilOf(p) : trial.veil; // 本気の魔王でも、窓が育つのは1段ずつ
+    if (rank > 2 && (!trial.rival || trial.wins > 1)) { saved.crown[p.number] = true; saved.favor.seen[p.number] = dayNo(); } // 得意な問題をクリア
+    if (rank > 1 && (!trial.rival || trial.wins)) saved.deep[p.number] = true; // 次からは3段目
     lampOn(p);
     if (before && growOf(p.number) > before && !newLamps.has(p.number) && !newGrow.has(p.number)) newGrow.set(p.number, before);
     revenge(p);
@@ -2747,9 +2755,11 @@ function rematch(p) {
   $("rev").innerHTML = FLAME;
   $("road").classList.toggle("burn", trial.rematch);
 }
+let steadied = null; // ゆれが止まったばかりの窓
 function revenge(p) {
   if (!trial.rematch) return;
   trial.rematch = false;
+  if (shaky(p.number)) steadied = p.number;
   delete saved.weak[p.number];
   delete saved.fell[p.number];
   save();
@@ -2868,6 +2878,7 @@ function kimeShoot() { // たまった光が、頭の上をこえてボスへ飛
 }
 function fight() {
   const p = trial.last, mine = trial;
+  if (!trial.daily && !trial.lord) trial.entry = { hearts: trial.hearts, queue }; // 負けたときに、ここからやり直す
   queue = [...queue, p]; at = queue.length - 1;
   trial.parts = pieces(whole(p));
   trial.n = 0;
@@ -3009,14 +3020,33 @@ $("trial-next").onclick = () => {
 };
 $("trial-back").onclick = () => { const back = trial?.town; stop(); trial = null; if (back) town(); else gate(); };
 
+// ステージのボスに負けたとき: ボス戦の始まりから、始まりと同じハートの数で、もう一度戦う。何度でもできる
+function bossAgain(old) {
+  const { i, kind, total, last, wrong, stumps, span, entry } = old;
+  finishOpening();
+  sound(HUSH, 1);
+  picked = i;
+  queue = entry.queue; at = queue.length - 1;
+  trial = { i, kind, hearts: entry.hearts, done: total, total, open: false, last, wrong, stumps, span };
+  view("trial");
+  $("road").className = $("ways").className = $("ask-area").style.visibility = "";
+  $("road").innerHTML = `${queue.map((_, n) => `<i class="done" style="left:${roadX(n)}%"></i>`).join("")}<img id="hero" alt="" hidden style="left:76%"><span id="road-boss"></span>`;
+  picture($("hero"), "cheer-tomo-good").catch(() => {});
+  forget();
+  hearts();
+  fight();
+}
 function goal() {
+  $("goal-again").textContent = "もう一度挑戦する";
   if (trial.daily) return dailyGoal();
   if (trial.lord) return lordGoal();
   const { i, hearts: left, wrong, mark } = trial, before = starsOf(i), posy = left ? (trial.stumps ?? []).filter((s) => s?.over).length : 0, opened = left && !before && i + 1 < stages.length, back = visitor() === i;
+  const lost = !left && trial.entry ? trial : null; // ボス戦で負けた
   if (left) for (const s of trial.stumps ?? []) if (s?.over && s.number) saved.gift[s.number] = true;
   trial = null;
   stop();
   view("goal");
+  const short = starsShort();
   if (left) {
     keepClear(i, back);
     if (left > before) (saved.quest[saved.book] ??= {})[i] = left;
@@ -3057,6 +3087,21 @@ function goal() {
       $("goal-again").hidden = !more || left === HEARTS;
     }
   }
+  if (left > before && allClear() && saved.champ[saved.book] && short) {
+    const more = starsShort();
+    $("goal-news").textContent = more ? `星が増えた！ 本気の魔王まで、あと★${more}` : "全部のステージが星3！ 本気の魔王が、目をさました！";
+    if (!more) {
+      $("goal-go").textContent = "城を見に行く";
+      $("goal-go").onclick = () => { stop(); gate(); };
+    }
+  }
+  if (lost) {
+    $("goal-text").textContent = `${name}は、まだそこにいます。ハート${lost.entry.hearts}つで、ボス戦の始まりからもう一度戦えます。`;
+    $("goal-go").textContent = $("look-again").textContent = "ボスにリベンジ";
+    $("goal-go").onclick = $("look-again").onclick = () => bossAgain(lost);
+    $("goal-again").textContent = "ステージの最初から";
+    $("goal-again").hidden = false;
+  }
   chainCard(mark);
   $("goal-text").hidden = Boolean(mark && left && !back); // ハートの数は、すぐ上の星で分かる。そのぶん絵を大きくする
   goalFace(stageBoss(i), left, posy);
@@ -3091,8 +3136,9 @@ $("try-last").onclick = () => lordTryGo(true);
 $("try-real").onclick = () => lordTryGo(true, true);
 $("try-all").onclick = () => lordTryGo(false);
 $("try-no").onclick = () => $("try-box").close();
-// 本気の魔王: 一度でも倒したことがあれば、次からずっと
-const lordReal = () => (lordTry ? lordTry.real : !!saved.champ[saved.book]);
+// 本気の魔王: 魔王に勝ったことがあり、全部のステージが星3のとき
+const starsShort = () => stages.length * HEARTS - starsNow(); // 全部星3まで、あといくつ
+const lordReal = () => (lordTry ? lordTry.real : !!saved.champ[saved.book] && !starsShort());
 const lordName = (real) => `${real ? "本気の" : ""}${BOSSES.lord.name}`;
 function lordFight() {
   finishOpening();
@@ -3170,7 +3216,7 @@ function lordGoal() {
   $("goal-stars").setAttribute("aria-label", `星${left}`);
   $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
   $("goal-text").hidden = false;
-  $("goal-text").textContent = left ? "全部の答えを、取りもどしました。" : `${name}は、まだ城にいます。何度でも挑戦できます。`;
+  $("goal-text").textContent = left ? (name === lordName(true) ? "本当に最後の敵を、倒しました！" : `全部の答えを、取りもどしました。${lordTry ? "" : starsShort() ? `★あと${starsShort()}つで、本気の魔王が目をさまします。` : "そして…本気の魔王が、目をさましました！"}`) : `${name}は、まだ城にいます。何度でも挑戦できます。`;
   $("goal-news").textContent = first ? "城に、朝が来た！" : left ? `${name}に、${saved.champ[saved.book]}回勝ちました。` : "";
   $("goal-days").hidden = true;
   $("goal-map").hidden = $("goal-links").hidden = false;
@@ -3768,6 +3814,9 @@ function lampOn(p) {
   save();
 }
 const HOUSES = [[58, 326, 0, .88], [186, 320, 1, .96], [333, 328, 2, .88], [49, 486, 3, .86], [136, 481, 4, .85], [244, 484, 5, .88], [339, 484, 6, .92], [57, 641, 7, .92], [186, 640, 8, .84], [331, 641, 9, .96]]; // 右・地面・建物の種類・大きさ
+const RISE = [7, 8, 9, 3, 4, 5, 6, 0, 1, 2]; // 村も地図と同じに、下から上へ進む。ステージの順と家の番号は、どちら向きもこの表で変えられる
+const houseOf = (n) => RISE[n % HOUSES.length]; // ステージ → 家
+const stageAt = (k) => townPage * HOUSES.length + RISE[k]; // 今のページの家 → ステージ
 const PANES = [[-40, -67], [-13, -67], [14, -67], [-40, -35], [14, -35]];
 // 村の建物。左右の真ん中が0、地面も0。back: 窓より後ろの絵、panes: 5つの窓 [左, 上, 幅, 高さ, 丸み] か線、door: [真ん中, 幅, 高さ, 色]
 const WALL = "#dcc3a1", WALL2 = "#dcc5b2";
@@ -3828,7 +3877,7 @@ const houseArt = ([x, y, k, s = 1], h, n, on) => {
     const q = panes[w], path = typeof q === "string", [a, b, ww, hh, rx] = path ? [] : q, mark = on.has(p.number) ? GROWN[shownOf(p.number)] || " on" : "";
     const glass = path ? `<path class="glass" d="${q}" stroke-linejoin="round" style="pointer-events:all"/>` : `<rect class="tap" x="${a - 3}" y="${b - 3}" width="${ww + 6}" height="${hh + 8}" fill="transparent"/>${rx > 5 ? `<path class="glass" d="M${a} ${b + hh}V${b + Math.min(ww / 2, hh * .6)}a${ww / 2} ${Math.min(ww / 2, hh * .6)} 0 0 1 ${ww} 0V${b + hh}z" stroke-linejoin="round"/>` : `<rect class="glass" x="${a}" y="${b}" width="${ww}" height="${hh}" rx="${rx}"/>`}`;
     const bars = path ? "" : `<rect x="${a - 2}" y="${b + hh}" width="${ww + 4}" height="2.600" rx="1.300" fill="#f6f1e4" pointer-events="none"/>`; // 窓台
-    return `<g class="pane${mark}" data-n="${p.number}" role="button" tabindex="0">${glass}${bars}</g>`;
+    return `<g class="pane${mark}${mark === GROWN[3] && shaky(p.number) ? " shaky" : ""}" data-n="${p.number}" role="button" tabindex="0">${glass}${bars}</g>`;
   }).join("")}<g pointer-events="none">${front}</g></g>`;
 };
 // 村の人。足もとが0、高さ24くらい。5つとも金になると、玄関の前に出てくる
@@ -3875,12 +3924,14 @@ function townRound() { // 壁と屋根の角を丸くする。同じ色の丸い
     for (const [a, v] of Object.entries({ stroke: c, "stroke-width": 5, "stroke-opacity": 1, "stroke-linejoin": "round" })) e.setAttribute(a, v);
   }
 }
+const warmOf = (on) => { const all = stages.flat(), n = all.filter((p) => on.has(p.number)).length; return n === all.length ? .85 : n / all.length * .35; }; // 空の夕焼け色の濃さ
 function townDraw(on) { // on: 明かりのついている窓
   const from = townPage * HOUSES.length, slots = stages.slice(from, from + HOUSES.length), wide = innerHeight / innerWidth < 1.6;
-  const row = (a, b) => slots.slice(a, b).map((_, k) => houseArt(HOUSES[a + k], a + k, from + a + k, on)).join("");
+  const homes = HOUSES.map((h, k) => [h, stageAt(k)]).filter(([, n]) => n < stages.length);
+  const row = (a, b) => HOUSES.slice(a, b).map((h, j) => (stageAt(a + j) < stages.length ? houseArt(h, a + j, stageAt(a + j), on) : "")).join("");
   $("town-land").innerHTML = `<svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid ${wide ? "meet" : "slice"}"><defs><linearGradient id="tw-sky" x2="0" y2="1"><stop offset=".22" stop-color="#0f3354"/><stop offset=".32" stop-color="#1f5f80"/><stop offset=".42" stop-color="#5ba3b0"/></linearGradient><linearGradient id="tw-warm" x2="0" y2="1"><stop offset=".22" stop-color="#1b4f7a"/><stop offset=".31" stop-color="#3f86a6"/><stop offset=".41" stop-color="#ffd9c8"/></linearGradient><linearGradient id="tw-beam" x1="1" x2="0"><stop stop-color="#fff6cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/></linearGradient><linearGradient id="tw-half" x2="0" y2="1"><stop offset=".5" stop-color="#7897a3"/><stop offset=".5" stop-color="#f3d983"/></linearGradient><linearGradient id="tw-door" x2="0" y2="1"><stop stop-color="#ffedb0"/><stop offset="1" stop-color="#fffbe6"/></linearGradient><linearGradient id="tw-spill" x2="0" y2="1"><stop stop-color="#fff3c4" stop-opacity=".8"/><stop offset="1" stop-color="#fff0b8" stop-opacity="0"/></linearGradient><radialGradient id="tw-glow"><stop stop-color="#fff0b8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>
-<rect x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-sky)"/><rect id="town-warm" x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-warm)"/>${TOWN_SKY}<circle id="town-moon" cx="116" cy="189" r="19" fill="#ffe9ae"/>
-<path d="M-1000 262L-40 268Q40 226 110 252T230 240T350 252T430 246L1400 262V400H-1000z" fill="#6fa3a6" opacity=".55" id="town-far"/><path d="M-1000 290L0 300Q120 262 230 292T390 280L1400 290V1300H-1000z" fill="#71ae91"/>${APPLE}${row(0, 3)}<path d="M-1000 330L0 340Q100 312 210 330T390 330L1400 340V1300H-1000z" fill="#5a9a81"/><path d="M251 342C276 356 222 364 204 384S188 446 194 494" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 334L0 344Q100 316 210 334T390 334L1400 344" fill="none" stroke="#aeb79e" stroke-width="9"/>${row(3, 7)}<path d="M-1000 490L0 496Q130 470 240 490T390 482L1400 490V1300H-1000z" fill="#488673"/><path d="M314 499C326 526 288 538 270 564S259 626 267 664" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 494L0 500Q130 474 240 494T390 486L1400 494" fill="none" stroke="#aeb79e" stroke-width="9"/>${POND}${row(7, 10)}<path d="M-1000 650L0 652Q120 628 220 648T390 640L1400 650V1300H-1000z" fill="#376e61"/><path d="M-1000 654L0 656Q120 632 220 652T390 644L1400 654" fill="none" stroke="#aeb79e" stroke-width="9"/>${slots.map((_, k) => doorLight(HOUSES[k], from + k)).join("")}${slots.map((_, k) => flowerAt(HOUSES[k], from + k)).join("")}${slots.map((_, k) => folkAt(HOUSES[k], from + k)).join("")}<g id="town-thanks" pointer-events="none"></g><g id="town-fire"></g></svg>`;
+<rect x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-sky)"/><rect id="town-warm" style="opacity:${warmOf(on)}" x="-1000" y="-400" width="2400" height="1700" fill="url(#tw-warm)"/>${TOWN_SKY}<circle id="town-moon" cx="116" cy="189" r="19" fill="#ffe9ae"/>
+<path d="M-1000 262L-40 268Q40 226 110 252T230 240T350 252T430 246L1400 262V400H-1000z" fill="#6fa3a6" opacity=".55" id="town-far"/><path d="M-1000 290L0 300Q120 262 230 292T390 280L1400 290V1300H-1000z" fill="#71ae91"/>${APPLE}${row(0, 3)}<path d="M-1000 330L0 340Q100 312 210 330T390 330L1400 340V1300H-1000z" fill="#5a9a81"/><path d="M251 342C276 356 222 364 204 384S188 446 194 494" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 334L0 344Q100 316 210 334T390 334L1400 344" fill="none" stroke="#aeb79e" stroke-width="9"/>${row(3, 7)}<path d="M-1000 490L0 496Q130 470 240 490T390 482L1400 490V1300H-1000z" fill="#488673"/><path d="M314 499C326 526 288 538 270 564S259 626 267 664" fill="none" stroke="#aeb79e" stroke-width="8"/><path d="M-1000 494L0 500Q130 474 240 494T390 486L1400 494" fill="none" stroke="#aeb79e" stroke-width="9"/>${POND}${row(7, 10)}<path d="M-1000 650L0 652Q120 628 220 648T390 640L1400 650V1300H-1000z" fill="#376e61"/><path d="M-1000 654L0 656Q120 632 220 652T390 644L1400 654" fill="none" stroke="#aeb79e" stroke-width="9"/>${homes.map(([h, n]) => doorLight(h, n)).join("")}${homes.map(([h, n]) => flowerAt(h, n)).join("")}${homes.map(([h, n]) => folkAt(h, n)).join("")}<g id="town-thanks" pointer-events="none"></g><g id="town-fire"></g></svg>`;
   townRound();
   for (const pane of $("town-land").querySelectorAll(".pane")) {
     pane.onclick = () => townAsk(pane.dataset.n);
@@ -3909,13 +3960,13 @@ function townCount(on) {
   const all = stages.flat(), n = all.filter((p) => on.has(p.number)).length;
   $("town-n").textContent = n;
   $("town-of").textContent = `/ ${all.length}`;
-  $("town-warm").style.opacity = n === all.length ? .85 : n / all.length * .35;
+  $("town-warm").style.opacity = warmOf(on);
 }
 function paneSet(on, number, lit, all = false) { // all: お話の中の、全部ついた村
   if (!all) newGrow.delete(number);
   if (lit) on.add(number); else on.delete(number);
   const pane = paneOf(number);
-  if (pane) { pane.classList.remove("on", "half", "gold"); if (lit) pane.classList.add(...(all ? " on" : GROWN[growOf(number)] || " on").trim().split(" ")); paneName(pane); }
+  if (pane) { pane.classList.remove("on", "half", "gold", "shaky"); if (lit) pane.classList.add(...(all ? " on" : GROWN[growOf(number)] || " on").trim().split(" ")); paneName(pane); }
   townCount(on);
 }
 const calmTown = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3931,15 +3982,15 @@ function orbFly([x0, y0], [x1, y1], ms, size = 1) { // 光の玉が、弧をえ�
 const HOMES_OF = ["風車", "木の家", "灯台", "パン屋さん", "カフェ", "本屋さん", "ケーキ屋さん", "温室", "汽車", "ねこの家"];
 function townHint() {
   const from = townPage * HOUSES.length;
-  const list = stages.slice(from, from + HOUSES.length).map((s, k) => { const g = s.map((p) => growOf(p.number)); return { k, need: g.filter((v) => v < 3).length, sum: g.reduce((a, b) => a + b, 0) }; }).filter((h) => h.need && h.sum);
+  const list = stages.slice(from, from + HOUSES.length).map((s, k) => { const g = s.map((p) => growOf(p.number)); return { k: houseOf(k), need: g.filter((v) => v < 3).length, sum: g.reduce((a, b) => a + b, 0) }; }).filter((h) => h.need && h.sum);
   if (!list.length) return "";
   const { k, need } = list.sort((a, b) => a.need - b.need || b.sum - a.sum)[0];
   return `${HOMES_OF[k]}は、\n金の窓あと${need}つ！`;
 }
 const THANKS = ["思い出せたよ。\nまた風車が回る！", "ありがとう！\n遊びにきてね", "海まで\n光がとどくよ", "焼きたてだよ。\nありがとう！", "ひと休み\nしていってね", "本の続きを\n思い出せたよ", "ろうそくに\n火がついたよ！", "花が咲いたよ。\nありがとう", "出発できるよ。\nありがとう！", "ねこも\nよろこんでるよ"];
-const thanksOf = (k) => { const n = townPage * HOUSES.length + k; return homeAgain(n) ? THANKS[k] : `金の窓、\nあと${5 - goldsOf(n)}つ！`; };
+const thanksOf = (k) => { const n = stageAt(k); return homeAgain(n) ? THANKS[k] : `金の窓、\nあと${5 - goldsOf(n)}つ！`; };
 let thanksOff = 0;
-function townThanks(k, text = thanksOf(k), ms = 3200, spot = personSpot(HOUSES[k], townPage * HOUSES.length + k)) { // 帰ってきた人を押すと、ひとこと
+function townThanks(k, text = thanksOf(k), ms = 3200, spot = personSpot(HOUSES[k], stageAt(k))) { // 帰ってきた人を押すと、ひとこと
   const [x, y] = spot, rows = text.split("\n"), w = Math.max(...rows.map((r) => r.length)) * 14 + 22, cx = Math.min(Math.max(x, w / 2 + 6), 384 - w / 2), top = y - 80;
   $("town-thanks").innerHTML = `<g class="thanks"><path d="M${x - 6} ${top + 45}l6 9 6-9z" fill="#fff"/><rect x="${cx - w / 2}" y="${top}" width="${w}" height="46" rx="14" fill="#fff"/>${rows.map((r, i) => `<text x="${cx}" y="${top + 19 + i * 18}" text-anchor="middle" font-size="14" fill="#23424a" style="font-family:var(--hand)">${r}</text>`).join("")}</g>`;
   clearTimeout(thanksOff);
@@ -3956,7 +4007,7 @@ let rivalOn = false;
 const rivalKind = (n) => stageBoss(n);
 function rivalFind(number) {
   const n = stages.findIndex((s) => s.some((p) => p.number === number));
-  return n < 0 ? null : { p: stages[n].find((p) => p.number === number), n, k: n % HOUSES.length };
+  return n < 0 ? null : { p: stages[n].find((p) => p.number === number), n, k: houseOf(n) };
 }
 function rivalCount(p) { // 1回の挑戦で何度まちがえても、1回と数える
   const { miss, now, gone } = saved.rival;
@@ -4066,7 +4117,7 @@ function rivalNews() { // 3回まちがえた問題に、住みついた
 const favorNow = () => (saved.rival.day === dayNo() || rivalNow() ? null : favorOf()); // 宿敵とお願いは、同じ日に出さない
 function favorOf() {
   if (saved.favor.day === dayNo()) return null;
-  const list = stages.flatMap((s, n) => (homeAgain(n) ? s.map((p) => ({ p, n, k: n % HOUSES.length, seen: saved.favor.seen[p.number] ?? 0 })) : []));
+  const list = stages.flatMap((s, n) => (homeAgain(n) ? s.map((p) => ({ p, n, k: houseOf(n), seen: saved.favor.seen[p.number] ?? 0 })) : []));
   return list.find((f) => f.p.number === saved.favor.again) ?? list.filter((f) => dayNo() - f.seen >= FAVOR_REST).sort((a, b) => a.seen - b.seen)[0] ?? null;
 }
 function favorAsk(f) {
@@ -4082,7 +4133,7 @@ function favorEnd(p, well) { // お願いが終わって、村へもどった
   saved.favor.again = well ? null : p.number;
   if (well) saved.favor.seen[p.number] = dayNo();
   save();
-  const k = stages.findIndex((s) => s.includes(p)) % HOUSES.length;
+  const k = houseOf(stages.findIndex((s) => s.includes(p)));
   return () => {
     townThanks(k, well ? "そうそう、それ！\nありがとう！" : "いっしょに見たから、\n思い出せそう", 6000);
     townSay(well ? `${NAMES_OF[k]}、\nうれしそう！` : "明日、また\n聞きに来るって");
@@ -4127,7 +4178,7 @@ async function town(back = null, well = false, gift = -1) {
   if (gift >= 0) {
     if (!(await townGift(mine, gift))) return;
     stages.forEach((_, n) => giftsOf(n).length && giftPut(n));
-    for (const e of $("town-land").querySelectorAll(".gifts")) e.innerHTML = flowerRow(HOUSES[e.dataset.h % HOUSES.length], +e.dataset.h);
+    for (const e of $("town-land").querySelectorAll(".gifts")) e.innerHTML = flowerRow(HOUSES[houseOf(e.dataset.h)], +e.dataset.h);
   }
   const dark = all.length - on.size;
   if (!dark && saved.fest[saved.book] !== all.length) return townFest(mine, all.length);
@@ -4136,20 +4187,22 @@ async function town(back = null, well = false, gift = -1) {
   const foe = rivalNow(), call = favorNow();
   if (foe && !cameHome.length && !(back && !well)) return townSay(`${HOMES_OF[foe.k]}に、\n宿敵が出た！`);
   if (call && !cameHome.length && !(back && !well)) return townSay(`${NAMES_OF[call.k]}が、\n呼んでるよ！`);
-  townSay(stepUp && !cameHome.length && !(back && !well) ? stepSay(stepUp) : !dark && !cameHome.length ? townHint() || "みんな、\n帰ってきたね！" : back && !well ? "おしい！\nもう一度やってみよう" : cameHome.length ? (cameHome.length === 1 ? `${NAMES_OF[cameHome[0]]}が、\n帰ってきたよ！` : `${cameHome.length}人、\n帰ってきたよ！`) : townHint() || "暗い窓を\n押してみよう");
+  const calm = steadied && back && well;
+  steadied = null;
+  townSay(calm && !cameHome.length ? "ゆれが止まった！\n金色にもどったね" : back && !well && shaky(back.number) ? "まだ金色だよ。\n次で止めよう！" : stepUp && !cameHome.length && !(back && !well) ? stepSay(stepUp) : !dark && !cameHome.length ? townHint() || "みんな、\n帰ってきたね！" : back && !well ? "おしい！\nもう一度やってみよう" : cameHome.length ? (cameHome.length === 1 ? `${NAMES_OF[cameHome[0]]}が、\n帰ってきたよ！` : `${cameHome.length}人、\n帰ってきたよ！`) : townHint() || "暗い窓を\n押してみよう");
 }
-const homesNow = () => new Set(HOUSES.map((_, k) => k).filter((k) => { const n = townPage * HOUSES.length + k; return n < stages.length && homeAgain(n); }));
+const homesNow = () => new Set(HOUSES.map((_, k) => k).filter((k) => { const n = stageAt(k); return n < stages.length && homeAgain(n); }));
 const NAMES_OF = ["粉ひきさん", "木の家の子", "灯台守さん", "パン屋さん", "カフェの人", "本屋さん", "ケーキ屋さん", "庭師さん", "車掌さん", "おばあさん"];
 let cameHome = [], stepUp = null; // stepUp: 今回、金の窓が増えた家と、その数
 const MOVES = ["風車が、\n回り始めた！", "木に、\n明かりがついた！", "灯台が、\n光り始めた！", "パンの湯気が\n出てきた！", "コーヒーの湯気が\n出てきた！", "本が、\nめくれ始めた！", "ろうそくに、\n火がついた！", "花が、\n咲き始めた！", "汽車の煙が\n出てきた！", "煙突から、\n煙が出てきた！"];
 const stepSay = ({ k, golds }) => ["", `${HOMES_OF[k]}の玄関に、\n明かりがついた！`, MOVES[k], "だれかが、\n顔を出したよ！", `${NAMES_OF[k]}が、\n手をふってるよ！`][golds];
-const goldsNow = () => HOUSES.map((_, k) => { const n = townPage * HOUSES.length + k; return n < stages.length ? goldsOf(n) : 0; });
+const goldsNow = () => HOUSES.map((_, k) => { const n = stageAt(k); return n < stages.length ? goldsOf(n) : 0; });
 function townSteps(before) { // 5つそろう前の、変わったところを動かす
   const up = goldsNow().map((golds, k) => ({ k, golds })).filter(({ k, golds }) => golds > before[k] && golds < 5);
   stepUp = up.sort((a, b) => b.golds - a.golds)[0] ?? null;
   if (calmTown()) return;
   for (const { k, golds } of up) {
-    const n = townPage * HOUSES.length + k, side = sideOf(k), land = $("town-land"), folk = land.querySelector(`.folk-at[data-k="${k}"] .folk`), ease = { duration: 900, easing: "ease-out" };
+    const n = stageAt(k), side = sideOf(k), land = $("town-land"), folk = land.querySelector(`.folk-at[data-k="${k}"] .folk`), ease = { duration: 900, easing: "ease-out" };
     if (!before[k]) land.querySelector(`.door-light[data-h="${n}"]`)?.animate([{ opacity: 0 }, { opacity: 1 }], ease);
     if (golds === 3) folk?.animate([{ transform: `translateX(${-side * 9}px)` }, { transform: `translateX(${-side * 9}px)`, offset: .3 }, { transform: `translateX(${side * 1.5}px)`, offset: .8 }, { transform: "none" }], ease);
     if (golds === 4) folk.querySelector(".folk-hand").style.animationDelay = ".6s"; // 金になってすぐ、手をふる
@@ -4180,7 +4233,7 @@ const giftsOf = (n) => stages[n].filter((p) => saved.gift[p.number]);
 function bringPosy(n) { giftFrom = true; town(null, false, n); }
 function giftPut(n) { for (const p of giftsOf(n)) { saved.bloom[p.number] = true; delete saved.gift[p.number]; } save(); }
 async function townGift(mine, n) {
-  const h = HOUSES[n % HOUSES.length], k = h[2], land = $("town-land"), box = $("town"), had = flowersOf(n), many = giftsOf(n).length, home = goldsOf(n) > 2, side = sideOf(k);
+  const h = HOUSES[houseOf(n)], k = h[2], land = $("town-land"), box = $("town"), had = flowersOf(n), many = giftsOf(n).length, home = goldsOf(n) > 2, side = sideOf(k);
   const row = land.querySelector(`.gifts[data-h="${n}"]`), last = home ? `${NAMES_OF[k]}、\nうれしそう！` : "帰ってきたら、\nよろこぶね！";
   giftPut(n);
   if (calmTown()) { row.innerHTML = flowerRow(h, n); townSay(last); return true; }
@@ -4357,7 +4410,7 @@ async function townFest(mine, n) { // 全部の答えがもどった
   }
 }
 let asked = null;
-const WINDOW_SAY = (number) => { const g = growOf(number); return g === 3 ? "金色の窓" : g === 2 ? "得意な問題　あと1回で金色" : g === 1 && !saved.weak[number] ? "覚えた問題　あと2回で金色" : g ? "リベンジ　あと3回で金色" : "まだ暗い窓　あと3回で金色"; };
+const WINDOW_SAY = (number) => { const g = growOf(number); return g === 3 ? (saved.weak[number] ? "金色がゆれている　答えると止まる" : "金色の窓") : g === 2 ? "得意な問題　あと1回で金色" : g === 1 && !saved.weak[number] ? "覚えた問題　あと2回で金色" : g ? "リベンジ　あと3回で金色" : "まだ暗い窓　あと3回で金色"; };
 function townAsk(number) {
   favorOn = rivalOn = false;
   if ($("town").matches(".story, .near")) return;
@@ -4383,7 +4436,7 @@ $("town-go").onclick = () => {
   trial = { town: true, favor: favorOn, rival: rivalOn, wins: rivalOn ? saved.rival.now.wins : 0, near: 0, i, kind: stageBoss(i), hearts: HEARTS, done: 0, total: 1, open: false, last: null, pranked: true, wrong: new Map() };
   view("trial");
   $("road").className = $("ways").className = $("ask-area").style.visibility = "";
-  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${favorOn ? `<svg viewBox="-15 -30 32 33">${PEOPLE[i % HOUSES.length]}</svg>` : bossPicture(stageBoss(i), "angry")}</span><span id="road-say"></span>`;
+  $("road").innerHTML = `<i style="left:${roadX(0)}%"></i><img id="hero" alt="" hidden style="left:${roadX(0)}%"><span id="road-boss">${favorOn ? `<svg viewBox="-15 -30 32 33">${PEOPLE[houseOf(i)]}</svg>` : bossPicture(stageBoss(i), "angry")}</span><span id="road-say"></span>`;
   if (rivalOn) $("road").className = `rival w${trial.wins}`;
   picture($("hero"), "cheer-tomo-good").catch(() => {});
   forget();
