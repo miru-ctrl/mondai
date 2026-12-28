@@ -2399,8 +2399,9 @@ function drawMade(hot) { // できたところまでの答えと、次の空欄
 const RUN = 15; // 一度に出す穴は15個まで
 const LONG = 24; // 1つの文だけなら24個まで
 const SORO = /(?<=(?<![気天兆徴症斥居伺時測])候)(?!補)/; // 「候（そうろう）」のすぐあとの漢字は、新しい言葉。「候補」「気候」などは分けない
-// 「報ぜん」の「報」と「信ずる」の「信」、「摂護」「外道」の1文字目は、前に漢字が続いていても、新しい言葉。「情報」「果報」などは分けない
-const wordsIn = (text) => [...text.matchAll(/[一-龥々]+?(?<![果情予電急広吉警朗時速自通迷過確返送受発])(?=[報信](?:ぜ|ず[るべ]|じ[てた]))|[一-龥々]+?(?=摂護|外道(?!路))|[一-龥々]+|[ァ-ヴー]{2,}/g)].flatMap((m) => { let at = m.index; return m[0].split(SORO).filter(Boolean).map((word) => ({ word, at: (at += word.length) - word.length })); });
+// 「報ぜん」の「報」と「信ずる」の「信」、「摂護」「衆盲」「諸仏」「弥陀」「二種」「外道」「疑謗」「破滅」の1文字目は、前に漢字が続いていても、新しい言葉。「情報」「果報」などは分けない
+// 「我今回らば」は「我」「今」「回らば」、「（」のすぐあとの「御文章」などは「御」「文章」に分ける
+const wordsIn = (text) => [...text.matchAll(/[一-龥々]+?(?=我今回[らりるれ])|我(?=今回[らりるれ])|(?<=我)今(?=回[らりるれ])|[一-龥々]+?(?<![果情予電急広吉警朗時速自通迷過確返送受発])(?=[報信](?:ぜ|ず[るべ]|じ[てた]))|疑謗(?=破滅)|廃立(?=肝要)|良時(?=吉日)|呵責(?=駆遣)|駆遣(?=呵責)|開山(?=聖人)|(?<=[（(])御(?=[遺文伝一][一-龥々])|[一-龥々]+?(?=摂護|衆盲|(?<![第唯十統])一道|(?<![後来現前今末濁乱治出近当三二一処渡])世を|鬼神|諸仏|疑謗破滅|(?<!阿)弥陀|(?<![一二三四五六七八九十百千第])二種|外道(?!路))|[一-龥々]+|[ァ-ヴー]{2,}/g)].flatMap((m) => { let at = m.index; return m[0].split(SORO).filter(Boolean).map((word) => ({ word, at: (at += word.length) - word.length })); });
 // 文の始まりと、「、。」や、かぎかっこの終わりのすぐあとの、ひらがなの塊。次の漢字かカタカナの言葉の手前まで。「Ⅰ」「(1)」などの番号は選ばせず、次の言葉と一緒に出す
 const leadsIn = (text) => {
   const words = wordsIn(text), first = words[0]?.at ?? text.length;
@@ -2414,8 +2415,8 @@ const TIED = new Set("を が に は と も で の へ や か ね よ ぞ �
 const PARTS = new Set("を が に は と も で の へ や から まで より ので のに だけ ばかり ほど など ながら とも では には とは でも にも こそ さえ".split(" ")); // この後ろは、新しい単語が始まる
 const SURE = "こと もの ため とき ところ この その あの どの これ それ あれ どれ ここ そこ あそこ どこ こう こうした こうして そうした そうして このよう そのよう すべて みんな みな とても もっと もっとも また まさに まず さらに ただ たとえ つまり そして しかし しかも だから いつも いつか いつ いま いちばん ひとつ ふたつ すぐ すでに ともに あらゆる いかなる いかに いのち こころ からだ ひと わたし あなた わたしたち できる でき できた できない わかる わかり なぜ かならず けっして それぞれ おたがい いわく いはく しかれば しかるに されば なんじ われ われら いわんや いはんや たとい たとひ もし いえども いへども かくの いよいよ ことごとく ひとえに ひとへに なんぞ たまたま あやしき おのれ おのれら よろず ようやく やうやう つねに まこと まことに ひとこと ひとごと".split(" ");
 const OMO = /^(?:ば(?!ら)|も(?![っちとらうえよくのろまたしやつてむり]))/;
-const ALWAYS = /もろもろ|(?<!お)ひろ(?:む(?:べ[しきく]|る)?|め|ま[りるれっ])|(?<![てで])いたりて[はも]?|(?<!っ)さかり(?:な[りるれ]|に)?|(?<![まで])すた(?:ら[ぬずん]|る|れ)|(?<![まで])すがた(?![くいぶだ])(?:にて|に|を|の|は|も|で)?|えら[ばびぶべぼん]|(?<![こみ])その|いかよう(?:なる|なれ|な|に)?|さしお[かきくけい]て?|たの[まみむめ]|こころ|おもむ[かきくけい]て?|ばかり(?:であ(?:る|り|っ)|な[りるれ])|おろそか(?:なる|に|な)?|(?<=[にもをが])かな(?:った|って|[いうえわふひはへ])|(?<=[にともはがへで])する|すな[わは]ち|(?<=[をにはもがとで])かけず|(?<![ぁ-ん一-龥々])われら|(?<=[をにはもがとでのへ])われら(?!る)/y; // 必ず分ける単語
-const LINKS = /(?:たま[うふいひえへわはっ]|たもう|たてまつ[らりるれっ]て?|と(?:いう|いい|いっ|いわ|いえ|して|した|なる|なり|なっ|とも|おり|は)|に(?:よっ|より|よる|おい|おけ|つい|とっ|たい|かん|ともな|あた|した|しか|も)|ご[ざさ]い|[てで](?:い[るたてなまくけっき]|お[りいら]|あ[るりっ]|しま|みる|みた|くれ|くだ|もら|いただ|ゆ[くき]|き[たて]|くる|は|も))/y; // 「という」「によって」「ている」などは分けない
+const ALWAYS = /もろもろ|(?<=えらぶこと)なし|(?<![ぁ-ん好起聞生書引置大])きよく|(?<=[をにもはがの])きよく|つとめとす|(?<=者)あ[るり]|(?<=に)おいては|(?<=申し)みだ[さしすせ]|(?<=に)よりてか|(?<![ぁ-ん])あるを|(?<=[にもがはのと])あるを|(?<=(?<![ちき])の|[にもはが])めさ[るれ]|(?<!お)ひろ(?:む(?:べ[しきく]|る)?|め|ま[りるれっ])|(?<![てで])いたりて[はも]?|(?<!っ)さかり(?:な[りるれ]|に)?|(?<![まで])すた(?:ら[ぬずん]|る|れ)|(?<![まで])すがた(?![くいぶだ])(?:にて|に|を|の|は|も|で)?|えら[ばびぶべぼん]|(?<![こみ])その|いかよう(?:なる|なれ|な|に)?|さしお[かきくけい]て?|たの[まみむめ]|こころ|おもむ[かきくけい]て?|ばかり(?:であ(?:る|り|っ)|な[りるれ])|おろそか(?:なる|に|な)?|(?<=[にもをが])かな(?:った|って|[いうえわふひはへ])|(?<=[にともはがへで])する|すな[わは]ち|(?<=[をにはもがとで])かけず|(?<![ぁ-ん一-龥々])われら|(?<=[をにはもがとでのへ])われら(?!る)/y; // 必ず分ける単語
+const LINKS = /(?:たま[うふいひえへわはっ]|たもう|たてまつ[らりるれっ]て?|と(?:いう|いい|いっ|いわ|いえ|して|した|なる|なり|なっ|とも|おり|は)|に(?:よっ|より(?!てか)|よる|おい(?!ては)|おけ|つい|とっ|たい|かん|ともな|あた|した|しか|も)|ご[ざさ]い|[てで](?:い[るたてなまくけっき]|お[りいら]|あ[るりっ]|しま|みる|みた|くれ|くだ|もら|いただ|ゆ[くき]|き[たて]|くる|は|も))/y; // 「という」「によって」「ている」などは分けない
 const kanaWords = (text) => { // ひらがなの単語が始まる場所
   const cuts = new Map(), out = [];
   const small = /[んーっゃゅょぁぃぅぇぉをゎ]/; // この字から始まる単語はない
@@ -2426,6 +2427,8 @@ const kanaWords = (text) => { // ひらがなの単語が始まる場所
     const kin = [...cuts].reduce((n, [i, w]) => (i < from && i + w.length > from ? i + w.length - from : n), -1); // 漢字の単語の、送りがなの長さ
     let last = "", firm = false, end = -1; // 1つ前の単語、そこで切れるのが確かか、確かな単語の終わり
     for (let at = from; at < to; at++) {
+      if ((at > from && text.startsWith("先とせり", at - 2)) || (at - 3 >= from && text.startsWith("えらぶこと", at - 3))) continue; // 「先とせり」「えらぶこと」は、ひとまとまり
+      if (at - 2 >= from && (/^(?:えんひとは|するため)/.test(text.slice(at - 2, at + 3)) || text.startsWith("生ずること", at - 3))) continue; // 「えんひとは」「するため」「生ずること」は、ひとまとまり
       LINKS.lastIndex = at;
       const link = at > from || /[一-龥々ァ-ヴー]/.test(text[at - 1] ?? "") ? LINKS.exec(text) : null;
       if (link && at >= tied && text[at - 1] !== "を") tied = Math.min(to, at + link[0].length);
@@ -2497,11 +2500,14 @@ const SHOWN = 8, AHEAD = 3; // 先の3つまでは、必ず8枚の中にある
 const isKana = (c) => /[ァ-ヴー]/.test(c);
 const HIRA = [..."あいうえおかきくけこさしすせそたちつてとなにねのはひふほまみむめもやゆよわがごだでどば"], LEADS = 3;
 const isHira = (c) => /[ぁ-ん]/.test(c);
-function dealTiles(word, avoid = word, start = false) {
+const TWINS = [[/[（(]$/, { 正: "高", 高: "正", 御: "改教一末執", 教: "御改一末執", 改: "御教一末執", 一: "御改教末執", 末: "御改教一執", 執: "御改教一末" }], [/[（(]御$/, { 文: "一遺伝", 一: "文遺伝", 遺: "文伝一", 伝: "文遺一" }], [/申し$/, { み: "乱", 乱: "み" }], [/$/, { 呵: "駆", 駆: "呵" }]]; // 前の字と、まよわせる字の組。「（御」のあとは、書物の名前の2文字目、「申し」のあとは「みだす」か「乱す」か
+const twinOf = (c, before) => TWINS.find(([head, kin]) => kin[c] && head.test(before))?.[1][c] ?? "";
+function dealTiles(word, avoid = word, start = false, twins = []) { // twins は、答えの字ごとの、まよわせる字
   const others = new Set();
   for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (c !== '々' && !avoid.includes(c)) others.add(c);
-  const deck = { word, next: Math.min(AHEAD, word.length), pool: mix([...others]), shown: [] };
+  const deck = { word, next: Math.min(AHEAD, word.length), pool: mix([...others]), shown: [], twins };
   deck.shown = [...word.slice(0, deck.next)];
+  for (const c of twins.slice(0, deck.next).join("")) if (!deck.shown.includes(c) && deck.shown.length < SHOWN) deck.shown.push(c);
   deck.hira = mix(HIRA.filter((c) => !word.includes(c)));
   if (start || [...word].some(isHira)) while (deck.shown.filter(isHira).length < LEADS && deck.shown.length < SHOWN) deck.shown.push(spareHira(deck));
   while (deck.shown.length < SHOWN) {
@@ -2536,10 +2542,46 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
     if (k < 0) idle.push(n);
     else wait.splice(k, 1);
   });
-  const fresh = deck.next < word.length ? [word[deck.next++]] : [], more = [...word.slice(letters)].some(isHira), kanaIn = fresh.some(isHira);
+  for (const c of deck.twins.slice(letters, deck.next).join("")) { // まよわせる字は、その答えを押すまで残す
+    const k = idle.findIndex((n) => shown[n] === c);
+    if (k >= 0) idle.splice(k, 1);
+  }
+  const rest = [...word.slice(letters, deck.next)], held = deck.next < word.length && shown.some((c, n) => { // まよわせる字として、もう出ている
+    if (n === at) return false;
+    const k = rest.indexOf(c);
+    if (k >= 0) { rest.splice(k, 1); return false; }
+    return c === word[deck.next];
+  });
+  if (held) {
+    const n = idle.findIndex((n) => shown[n] === word[deck.next]);
+    if (n >= 0) idle.splice(n, 1);
+    deck.next++;
+  }
+  const fresh = !held && deck.next < word.length ? [word[deck.next++]] : [], more = [...word.slice(letters)].some(isHira), kanaIn = fresh.some(isHira);
   // ひらがなが残っている間は、ひらがなの使わない札を3枚くらいに保つ。ひらがなの答えだけが、新しく出て目立つことのないように
   const count = shown.filter((c, n) => n !== at && isHira(c)).length + (kanaIn ? 1 : 0), side = more ? idle.filter((n) => isHira(shown[n]) === (count > LEADS)) : [];
   const two = mix([at, ...mix(side.length ? side : idle).slice(0, 1)]);
+  const need = [...word.slice(letters, deck.next), ...(deck.twins[letters] ?? "")];
+  for (let j = letters; j < deck.next; j++) for (const c of deck.twins[j] ?? "") { // まよわせる字を、答えの字といっしょに出す。次に選ぶ字の分が先
+    if (fresh.includes(c) || shown.some((s, n) => s === c && !two.includes(n))) continue;
+    if (fresh.length >= two.length) {
+      const room = idle.find((n) => !two.includes(n)) ?? (j === letters ? shown.findIndex((s, n) => !two.includes(n) && !need.includes(s)) : -1);
+      if (room < 0) continue; // 置く所がなければ、先の分はあとで
+      two.push(room);
+    }
+    fresh.push(c);
+  }
+  const group = (deck.twins[letters] ?? "") + (word[letters] ?? ""); // 次に選ぶ字の組。新しく出る札があれば、前からある札も置きかえて、出方で答えが分からないようにする
+  if (deck.twins[letters] && [...group].some((c) => fresh.includes(c))) for (const c of group) {
+    const n = shown.findIndex((s, k) => s === c && !two.includes(k));
+    if (fresh.includes(c) || n < 0) continue;
+    two.push(n);
+    fresh.push(c);
+  }
+  for (let n = two.length - 1; n > 0; n--) { // 置き場所をまぜる
+    const k = Math.floor(Math.random() * (n + 1));
+    [two[n], two[k]] = [two[k], two[n]];
+  }
   // ひらがなの出番が終わったら、残ったひらがなを全部、漢字に替える
   if (!more) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n)) two.push(n); });
   const left = shown.filter((c, n) => !two.includes(n) && isHira(c)).length + (kanaIn ? 1 : 0);
@@ -2593,7 +2635,7 @@ function showHole() { // 画面が小さいときは、パネルを下に置い�
 }
 const letterOn = (b) => b.firstChild?.data ?? ""; // 札の字。上にのったふとんの字は数えない
 function askWord(base = 0) { // base は、まとまりの何番目の字から始めるか
-  const { word, heads } = trial.holes[trial.hole];
+  const { word, heads, spots } = trial.holes[trial.hole], text = trial.parts.join("");
   trial.base = base;
   trial.letters = trial.since = heads[base];
   trial.slips = 0;
@@ -2602,7 +2644,7 @@ function askWord(base = 0) { // base は、まとまりの何番目の字から�
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = trial.fight ? "tiles boss" : "tiles";
-  trial.deck = dealTiles(heads.slice(base).map((k) => word[k]).join(""), word, !trial.hole);
+  trial.deck = dealTiles(heads.slice(base).map((k) => word[k]).join(""), word, !trial.hole, heads.slice(base).map((k) => twinOf(word[k], text.slice(0, spots[k]))));
   trial.pressed = null;
   $("ways").replaceChildren(...trial.deck.shown.map((c) => {
     const b = document.createElement("button");
@@ -3945,7 +3987,7 @@ function bedDeal() { // 当てるたびに、8枚とも配り直す。残った�
   const part = bed.parts[bed.n], key = bedKey(part);
   bed.slips = 0;
   bed.open = true;
-  $("bed-ways").replaceChildren(...dealTiles(key, part, true).shown.map((c, k) => {
+  $("bed-ways").replaceChildren(...dealTiles(key, part, true, [twinOf(key, bed.parts.slice(0, bed.n).join("") + part.slice(0, part.indexOf(key)))]).shown.map((c, k) => {
     const b = document.createElement("button");
     b.textContent = c;
     b.style.animationDelay = `${k * .02}s`;
