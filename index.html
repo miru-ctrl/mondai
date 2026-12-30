@@ -488,13 +488,14 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #ways.boss button { position: relative; }
 .forgot { display: inline-block; margin: 2px 8px 2px 0; padding: 0 14px; border-radius: 9px; background: rgb(255 255 255 / .13); color: #cbbff0; letter-spacing: .2em; animation: forgot .5s backwards; }
 @keyframes forgot { 0% { opacity: 0; transform: rotateX(90deg) scale(1.1); } 60% { transform: rotateX(-14deg); } }
-.futon { position: absolute; inset: -1px; border-radius: inherit; display: grid; place-items: center; padding-top: 8px; font: 400 1.375rem/1 var(--hand); color: #fff; background: linear-gradient(#f1edff 11px, transparent 11px), radial-gradient(circle at 9px 9px, #a9a3e2 4px, transparent 4.5px) 0 11px / 26px 26px, #8d86cf; animation: futon .45s cubic-bezier(.3, 1.35, .5, 1) backwards; }
-@keyframes futon { 0% { opacity: 0; transform: translateY(-46px) rotate(-6deg); } }
-.futon.off { transition: transform .32s ease-in, opacity .32s ease-in; transform: translateY(44px) rotate(8deg); opacity: 0; animation: none; }
-.ink { position: absolute; inset: -1px; border-radius: inherit; overflow: hidden; pointer-events: none; animation: ink .3s cubic-bezier(.2, 1.6, .5, 1) backwards, dry 1.4s forwards; }
-.ink svg { position: absolute; left: var(--x); top: -10%; width: 54%; height: 120%; }
-@keyframes ink { 0% { opacity: 0; transform: scale(.25); } }
-@keyframes dry { to { opacity: 0; } }
+#made .atode { display: inline-block; margin: 2px 6px; padding: 0 10px; border-radius: 9px; background: #e8a24a; color: #2a1c08; font-size: .875em; }
+#ways.tiles.boss button.asleep { color: transparent; background: radial-gradient(circle at 9px 9px, #a9a3e2 4px, transparent 4.5px) 0 0 / 26px 26px, #6f67b8; box-shadow: inset 0 0 0 2px #cfcaf5; animation: tile-turn .35s; } #ways.boss .asleep::after { content: "Zzz"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 400 1.25rem/1 var(--hand); }
+@keyframes tile-turn { from { transform: scaleX(0); } }
+#ways.tiles .smudge { animation: smudge .9s backwards; } @keyframes smudge { from { filter: blur(9px); opacity: .3; } }
+.caught { position: absolute; inset: 0; display: grid; place-items: center; font: 400 1.125rem/1 var(--hand); font-style: normal; color: #fff; text-shadow: 0 0 4px #12102b, 0 0 2px #12102b; white-space: nowrap; animation: caught .4s cubic-bezier(.3, 1.6, .5, 1) backwards; } @keyframes caught { from { transform: translateY(-40px); opacity: 0; } }
+.caught b { padding: 3px 10px; border-radius: 9px; background: #ffd76a; color: #3a2a08; font: 400 1.0625rem/1.3 var(--hand); text-shadow: none; transform: rotate(-7deg); } .caught:not(.k3) { place-items: start center; justify-content: center; inset: -6px 0 0; } .caught.k1 b { background: #6f67b8; color: #fff; } .caught.k2 b { background: #e8a24a; }
+.caught.k3 { inset: 12% -8px 4%; } .caught.k3 b { width: 100%; height: 100%; padding: 0; background: none; transform: none; } .caught svg { width: 100%; height: 100%; opacity: .93; animation: none; }
+.shot.stolen { padding: 4px 12px; border-radius: 9px; background: #ffd76a; color: #3a2a08; font-size: 1.125rem; font-style: normal; text-shadow: none; }
 #cutin { position: absolute; inset: 0; pointer-events: none; z-index: 5; display: grid; align-items: center; background: rgb(12 8 34 / .62); overflow: hidden; animation: cut-bg 1.45s both; }
 @keyframes cut-bg { 0%, 100% { opacity: 0; } 10%, 88% { opacity: 1; } }
 #cutin div { display: flex; align-items: center; justify-content: center; gap: 14px; height: 190px; margin: 0 -24px; padding: 0 30px; background: linear-gradient(90deg, #5a2f86, #b0446f); border: solid var(--yellow); border-width: 4px 0; transform: rotate(-4deg); animation: cut-band 1.45s both; }
@@ -509,7 +510,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .shot { position: fixed; z-index: 4; font: 400 2.25rem/1 var(--hand); color: var(--yellow); pointer-events: none; text-shadow: 0 2px 8px rgb(0 0 0 / .5); }
 .shot.k1 { color: #d6d0ff; } .shot.k3 { color: #12102b; text-shadow: 0 0 2px #8f88c9; }
 #verdict.tip { color: #ffe9ae; font-size: min(1.0625rem, 4.6vw); }
-@media (prefers-reduced-motion: reduce) { #cutin, #cutin div, #cutin span, .throw svg, .forgot, .futon { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #cutin, #cutin div, #cutin span, .throw svg, .forgot, .caught, #ways.tiles.boss button.asleep { animation: none; } }
 /* リベンジ */
 #rev { align-self: flex-start; flex: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; padding: 3px 14px 4px 9px; border-radius: 16px; background: linear-gradient(90deg, #d8433b, #f0803a); color: #fff; font: 400 1.125rem/1.35 var(--hand); animation: rev-in .55s .25s cubic-bezier(.3, 1.6, .4, 1) backwards; }
 @keyframes rev-in { 0% { opacity: 0; transform: scale(2.6) rotate(-9deg); } 100% { transform: none; } }
@@ -606,7 +607,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #ways b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #1d1b46; color: var(--yellow); font: 400 1.0625rem var(--hand); }
 #ways .right { box-shadow: inset 0 0 0 3px var(--yellow); background: rgb(255 220 107 / .12); }
 #ways .wrong { box-shadow: inset 0 0 0 2px var(--red); color: #cfc6ee; }
-#trial-next { flex: none; margin-top: 14px; }
+#trial-next, #seal { flex: none; margin-top: 14px; } #seal { width: 100%; }
 #road.fight { height: 164px; } #road.fight i { display: none; }
 #road.fight img { left: 15% !important; height: 108px; bottom: 14px; animation: none; }
 #road.fight #road-boss { right: 18px; bottom: 14px; width: 106px; }
@@ -861,8 +862,14 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #made { min-height: 5.1em; flex: none; } #made .got { animation: got .45s ease-out both; } @keyframes got { from { opacity: 0; translate: 0 5px; } }
 @media (prefers-reduced-motion: reduce) { #made .got { animation: none; } }
 #verdict { flex: none; } #ways.tiles .right { background: #fff0b8; color: #3a2208; box-shadow: inset 0 0 0 3px #dc9a1c; }
-#ways.boss .futon { font-size: 1.125rem; }
+
 @media (max-height: 640px) { #road.fight ~ #ask-area #made { min-height: 0; margin-top: 8px; padding: 8px 14px; } }
+#cut-here { flex: none; align-self: center; margin-top: 6px; min-height: 44px; padding: 0 14px; background: none; color: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: 4px; }
+#cut { box-sizing: border-box; width: 100vw; max-width: 680px; height: 100dvh; max-height: none; margin: 0 auto; border: 0; padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px); background: #fff8e8; color: #1c3a4a; } #cut[open] { display: flex; flex-direction: column; } #cut::backdrop { background: #fff8e8; }
+#cut button { font: inherit; color: inherit; border: 0; } #cut-top, #cut-pages { flex: none; display: flex; align-items: center; justify-content: space-between; } #cut-top h2 { margin: 0; font: 400 1.375rem/1.4 var(--hand); color: inherit; } #cut-close, #cut-pages button, #cut-more { min-width: 48px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #dcebee; } #cut > p { flex: none; margin: 8px 0 10px; font-size: .9375rem; line-height: 1.6; color: inherit; } #cut-pages button { font-size: 1.375rem; } #cut-no { font-size: 1.125rem; }
+#cut-text { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; padding: 6px 0; font: 400 1.5rem/2.1 var(--hand); } #cut-text button { min-width: 0; min-height: 0; padding: 3px 1px; margin: 0; border-radius: 7px; background: none; line-height: 1.35; } #cut-text button[aria-pressed="true"] { background: #ffd76a; box-shadow: inset 0 0 0 1.5px #b87c12; }
+#cut-text span { white-space: nowrap; }
+#cut-foot { flex: none; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; } #cut-note { margin: 0; font-size: .9375rem; line-height: 1.5; color: inherit; } #cut-more { flex: none; font-size: .9375rem; }
 #try-box { margin: auto; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); padding: 22px 20px 14px; border: 0; border-radius: 20px; background: #fff8e8; color: #1c3a4a; text-align: center; } #try-box::backdrop { background: rgb(6 20 32 / .6); }
 #quest #try-box .night { color: #fff; background: #1f5566; font-size: 1.0625rem; } #try-box h2 { margin: 0 0 8px; font: 400 min(1.375rem, 6vw)/1.4 var(--hand); color: inherit; } #try-box p { margin: 0 0 16px; font-size: .9375rem; line-height: 1.7; color: inherit; } #try-box button { display: block; width: 100%; min-height: 50px; margin-top: 10px; } #try-box .quiet { color: #1c3a4a; background: none; }
 #trial #road.lord.real { background: linear-gradient(#050309, #1a0a12 55%, #7a4a12); } #trial #road.lord.real::after { background: #0a0508; }
@@ -967,6 +974,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     </details>
     <div class="row line" id="repeat-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9.500A3.500 3.500 0 0 1 7.500 6H20M17 3l3 3-3 3M20 13v1.500a3.500 3.500 0 0 1-3.500 3.500H4M7 21l-3-3 3-3"/></svg><span>繰り返す</span><div class="choices" id="repeats" role="group" aria-label="繰り返す"></div></div>
     <div class="row line" id="boss-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 4H20v5.500L9.500 20 7 17.500 4 20.500 3.500 20l3-3L4 14.500z M6 12.500l5.500 5.500"/></svg><span>ボス戦</span><div class="choices" id="bosses" role="group" aria-label="ボス戦"></div></div>
+    <div class="row line" id="mix-field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></svg><span style="word-break:keep-all">ぼうけん中の<wbr>音楽</span><div class="choices" id="mixes" role="group" aria-label="ぼうけん中に、ほかのアプリの音楽を流したままにする"></div></div>
     <details class="row" name="setting"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z M15.500 9a4 4 0 0 1 0 6 M18 6.500a8 8 0 0 1 0 11"/></svg><span>音声</span><b id="voices-now"></b><svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></summary>
       <div class="choices" id="voices" role="group" aria-label="音声"></div>
     </details>
@@ -983,6 +991,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <button class="quiet" id="pick" hidden>アイコンを選んでホーム画面に入れる</button>
   <div class="tools">
     <button class="remove load">問題集を足す・入れ替える</button>
+    <button class="remove" id="cut-open">言葉の区切りを決める</button>
     <button class="remove" id="copy">記録をコピーする</button>
     <button class="remove" id="paste">コピーした記録を入れる</button>
   </div>
@@ -1085,6 +1094,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="road" aria-hidden="true"></div>
     <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
+    <button id="cut-here" hidden>言葉の区切りを直す</button>
+    <button id="seal" class="night" hidden>これで答えにする</button>
   </div>
   <div id="goal" class="sheet" hidden>
     <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
@@ -1117,6 +1128,13 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 
 <input type="file" id="file" accept=".zip,application/zip" hidden>
 <p id="notice" role="status" hidden></p>
+<dialog id="cut" aria-labelledby="cut-title">
+  <div id="cut-top"><h2 id="cut-title">言葉の区切り</h2><button id="cut-close">閉じる</button></div>
+  <p>色のついた字を、ぼうけんで自分で選びます。字を押すと、色がついたり消えたりします。</p>
+  <div id="cut-pages"><button id="cut-prev" aria-label="前の問題">‹</button><b id="cut-no"></b><button id="cut-next" aria-label="次の問題">›</button></div>
+  <div id="cut-text"></div>
+  <div id="cut-foot"><p id="cut-note" role="status"></p><button id="cut-more" hidden></button></div>
+</dialog>
 <dialog id="ask" aria-labelledby="ask-title">
   <h2 id="ask-title"></h2>
   <p id="ask-text"></p>
@@ -1136,7 +1154,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, solved: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, sealed: false, cuts: [], solo: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, solved: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1729,6 +1747,9 @@ $("paste").onclick = async () => {
   saved.listen = from.listen === true;
   saved.repeat = from.repeat === true;
   saved.boss = from.boss === true;
+  saved.solo = from.solo === true;
+  saved.sealed = from.sealed === true;
+  saved.cuts = (Array.isArray(from.cuts) ? from.cuts : []).filter((c) => Array.isArray(c) && typeof c[0] === "string" && c[0].length < 40 && Number.isInteger(c[1]) && c[1] >= 0 && c[1] < c[0].length && typeof c[2] === "boolean").map(([text, k, on, only]) => (typeof only === "string" ? [text, k, on, only] : [text, k, on]));
   saved.beaten = size(from.beaten);
   saved.weak = Object.fromEntries(Object.entries(from.weak ?? {}).filter(([number, v]) => /^\d{3}-\d{2,3}$/.test(number) && v === true));
   saved.days = Object.fromEntries(Object.entries(from.days ?? {}).filter(([day, number]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(day) && /^\d{3}-\d{2,3}$/.test(number)));
@@ -2089,7 +2110,7 @@ function openMouth() {
   const Context = window.AudioContext ?? window.webkitAudioContext;
   if (!Context) return;
   try {
-    if (navigator.audioSession) navigator.audioSession.type = "playback"; // 消音にしていても、ほかの声と同じように鳴らす
+    if (navigator.audioSession) navigator.audioSession.type = saved.solo ? "playback" : "ambient"; // ambient は、ほかのアプリの音楽を止めない（消音のときは声が出ない）。playback は、消音でも声が出る
     if (!mouth) {
       mouth = new Context({ latencyHint: "interactive" });
       for (const who of Object.keys(READERS)) for (const way of ["on", "off"]) {
@@ -2109,7 +2130,7 @@ function openMouth() {
 function shutMouth() {
   if (!mouth) return;
   mouth.suspend().catch(() => {});
-  if (navigator.audioSession) navigator.audioSession.type = "auto";
+  if (navigator.audioSession) navigator.audioSession.type = saved.solo || closing || $("quest").hidden ? "auto" : "ambient"; // ぼうけんを出るまでは、音楽と一緒に鳴らすまま
 }
 const BREATH = 0.12; // 指をはなしてから話し始めるまでの間（秒）。すぐすぎると落ち着かない
 const mouthOpen = () => mouth?.state === "running" && Object.keys(shouts).length === 4;
@@ -2375,6 +2396,9 @@ function pose() {
   $("rival-news")?.remove();
   trial.veil = trial.rival || trial.real ? 3 : veilOf(p);
   trial.hole = trial.hid = trial.last1 = 0;
+  trial.tail = trial.want = trial.turning = false;
+  $("cut-here").hidden = true;
+  $("seal").hidden = true;
   trial.trips = {}; // 場所ごとの、まちがえた回数
   trial.n = trial.parts.length > 3 ? 1 : 0; // 長い答えは、はじめの部分を見せておく
   trial.missed = false;
@@ -2387,6 +2411,10 @@ function pose() {
     askWord();
     veilNote();
     veilBadge();
+    if (!saved.sealed && sealing()) { // 1回決めるまでは、やり方を出しておく
+      $("verdict").className = "tip";
+      $("verdict").textContent = "全部入れたら、下のボタンで決めよう";
+    }
   } else askNext(); // 穴にできる言葉がない答えだけ、3択にする
   $("ask-area").scrollTop = 0;
   showHole();
@@ -2467,7 +2495,7 @@ const kanaIn = (text) => { // 選ばせるひらがな全部。文の始まり�
   });
   return out;
 };
-function holesFor(parts) { // 部分をまたいで、漢字とカタカナが15個までまとめる。spots は字の場所、from は何番目の部分の字か
+function holesFor(parts, bare = false) { // 部分をまたいで、漢字とカタカナが15個までまとめる。spots は字の場所、from は何番目の部分の字か
   const holes = [], leads = kanaIn(parts.join(""));
   let start = 0, now = null, most = RUN;
   const add = (word, at, part, heads, count) => {
@@ -2493,9 +2521,113 @@ function holesFor(parts) { // 部分をまたいで、漢字とカタカナが15
     }
     start += text.length;
   });
-  holes.forEach((h, n) => { if (holes[n + 1]) h.end = Math.min(h.end, holes[n + 1].spots[0]); }); // 次のまとまりの言葉は、まだ見せない
-  return holes;
+  const made = bare || !saved.cuts.length ? holes : recut(holes, parts);
+  made.forEach((h, n) => { if (made[n + 1]) h.end = Math.min(h.end, made[n + 1].spots[0]); }); // 次のまとまりの言葉は、まだ見せない
+  return made;
 }
+// ---- 言葉の区切りを、自分で決める ----
+function cutsIn(text, number) { // この文の何文字目を、自分で選ぶか（選ばないか）。あとから決めたほうが勝つ
+  const out = new Map();
+  for (const [word, k, on, only] of saved.cuts) {
+    if (only && only !== number) continue;
+    for (let i = text.indexOf(word); i >= 0; i = text.indexOf(word, i + 1)) out.set(i + k, on);
+  }
+  return out;
+}
+function recut(holes, parts) {
+  const text = parts.join(""), p = problems.find((p) => { const all = whole(p); return all.startsWith(text) || all.endsWith(text); }), all = p ? whole(p) : text;
+  const skip = all.startsWith(text) ? 0 : all.length - text.length, ends = []; // ボス戦では、答えを2つに分けて使う
+  let sum = 0;
+  for (const part of parts) ends.push(sum += part.length);
+  for (const [at, on] of [...cutsIn(all, p?.number)].sort((a, b) => a[0] - b[0])) {
+    const spot = at - skip;
+    if (spot < 0 || spot >= text.length) continue;
+    let h = holes.find((h) => h.spots.includes(spot)), k = h ? h.spots.indexOf(spot) : -1;
+    if (!on) { if (h) h.heads = h.heads.filter((x) => x !== k); continue; }
+    if (!h) {
+      h = holes.findLast((h) => h.spots[0] < spot) ?? holes[0];
+      const part = ends.findIndex((e) => spot < e);
+      if (!h) holes.push(h = { word: "", heads: [], spots: [], from: [], count: 0, end: 0 });
+      k = h.spots.filter((s) => s < spot).length;
+      h.word = h.word.slice(0, k) + text[spot] + h.word.slice(k);
+      h.spots.splice(k, 0, spot);
+      h.from.splice(k, 0, part);
+      h.heads = h.heads.map((x) => (x >= k ? x + 1 : x));
+      h.end = Math.max(h.end, ends[part]);
+    }
+    if (!h.heads.includes(k)) h.heads = [...h.heads, k].sort((a, b) => a - b);
+  }
+  const out = holes.filter((h) => h.heads.length);
+  for (const h of out) { // 初めの字は、いつも自分で選ぶ字
+    const k = h.heads[0];
+    h.word = h.word.slice(k); h.spots = h.spots.slice(k); h.from = h.from.slice(k); h.heads = h.heads.map((x) => x - k);
+  }
+  return out.length ? out : holesFor(parts, true); // 選ぶ字が1つもなくなるなら、元の区切りのまま
+}
+const headsOf = (p, bare) => holesFor(pieces(whole(p)), bare).flatMap((h) => h.heads.map((k) => h.spots[k]));
+const STILL = /[\s、。，．！？「」『』（）()［］・…―〈〉《》]/;
+let cutAt = 0, cutLast = null;
+function openCut(p) {
+  cutAt = Math.max(0, problems.indexOf(p));
+  cutLast = null;
+  drawCut();
+  $("cut").showModal();
+  $("cut-text").scrollTop = 0;
+}
+function drawCut() {
+  const p = problems[cutAt], text = whole(p), heads = new Set(headsOf(p));
+  $("cut-no").textContent = p.number.replace(/^0+/, "").replace(/-0+/, "-");
+  $("cut-text").replaceChildren(...[...text.matchAll(/[\s\S]/g)].map(({ 0: c, index }) => {
+    if (c === "\n") return document.createElement("br");
+    if (STILL.test(c)) return document.createTextNode(c);
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.setAttribute("aria-pressed", heads.has(index));
+    b.onclick = () => setCut(index);
+    return b;
+  }));
+  for (const b of $("cut-text").querySelectorAll("button")) { // 「、」や「。」だけが、次の行へ行かないように
+    let mark = b.nextSibling;
+    if (mark?.nodeType !== 3) continue;
+    const keep = document.createElement("span");
+    b.before(keep);
+    keep.append(b);
+    while (mark?.nodeType === 3 && !/[「『（(［〈《]/.test(mark.data)) { const next = mark.nextSibling; keep.append(mark); mark = next; }
+  }
+  $("cut-more").hidden = !cutLast?.others && !cutLast?.only;
+  $("cut-more").textContent = cutLast?.only ? "ほかの問題も同じにする" : "この問題だけにする";
+  if (!cutLast) $("cut-note").textContent = "";
+}
+function setCut(at) {
+  const p = problems[cutAt], text = whole(p), heads = headsOf(p), on = !heads.includes(at);
+  if (!on && heads.length < 2) return void ($("cut-note").textContent = "1つは残しておいてください。");
+  const a = heads.filter((h) => h < at).at(-1) ?? 0, z = heads.find((h) => h > at) ?? text.length;
+  let from = Math.max(a, at - 6), to = Math.min(z, at + 6); // となりの色つきの字まで。ほかの問題の同じ言葉を見つけるため
+  for (let k = at - 1; k >= from; k--) if (STILL.test(text[k])) from = k + 1;
+  for (let k = at + 1; k < to; k++) if (STILL.test(text[k])) to = k;
+  if (to - from < 3) from = Math.max(0, to - 3); // 短すぎると、関係のない所まで変わる
+  const word = text.slice(from, to), before = new Map(problems.map((q) => [q, headsOf(q).join()]));
+  saved.cuts = saved.cuts.filter((c) => !(c[0] === word && c[1] === at - from));
+  if (headsOf(p).includes(at) !== on) saved.cuts.push([word, at - from, on]);
+  const others = problems.filter((q) => q !== p && headsOf(q).join() !== before.get(q)).length;
+  cutLast = { word, k: at - from, on, others, only: false };
+  $("cut-note").textContent = others ? `ほかの${others}問の同じ言葉も、変わりました。` : "変えました。";
+  save();
+  drawCut();
+}
+$("cut-more").onclick = () => {
+  const { word, k, on, only } = cutLast, p = problems[cutAt], at = whole(p).indexOf(word);
+  saved.cuts = saved.cuts.filter((c) => !(c[0] === word && c[1] === k));
+  if (only || headsOf(p).includes(at + k) !== on) saved.cuts.push(only ? [word, k, on] : [word, k, on, p.number]);
+  cutLast.only = !only;
+  $("cut-note").textContent = only ? "ほかの問題の同じ言葉も、変えました。" : "この問題だけにしました。";
+  save();
+  drawCut();
+};
+for (const [id, step] of [["cut-prev", -1], ["cut-next", 1]]) $(id).onclick = () => { cutAt = (cutAt + step + problems.length) % problems.length; cutLast = null; drawCut(); $("cut-text").scrollTop = 0; };
+$("cut-close").onclick = () => $("cut").close();
+$("cut-open").onclick = () => { if (problems.length) openCut(problems[0]); };
+$("cut-here").onclick = () => openCut(queue[at]);
 // パネルはいつも8枚。押すと2枚（押した札と、使わない札1枚）だけ入れかわり、残りは動かない
 // 押した札だけを変えると、変わった札が先の答えだと分かってしまう
 const SHOWN = 8, AHEAD = 3; // 先の3つまでは、必ず8枚の中にある
@@ -2537,8 +2669,26 @@ function spareHira(deck) { // 使わないひらがな
   deck.hira.push(c);
   return c;
 }
+function stayPut(old, shown) { // 前から見えていた字は、同じ場所に残す。動くと、押そうとしていた札を押しまちがえる
+  for (let n = 0; n < shown.length; n++) {
+    const p = old[n] === shown[n] ? -1 : old.findIndex((c, k) => c === shown[n] && shown[k] !== c);
+    if (p < 0) continue;
+    [shown[n], shown[p]] = [shown[p], shown[n]];
+    n--;
+  }
+  return shown;
+}
+function goHome(deck, old, two) { // 一度消えた字がまた出るときは、前にあった場所へもどす
+  const { shown, home = {} } = deck;
+  for (const n of two) {
+    const c = shown[n], p = home[c];
+    if (p === undefined || p === n || old.includes(c) || !two.includes(p) || old[p] === shown[p] || home[shown[p]] === p) continue;
+    [shown[n], shown[p]] = [shown[p], shown[n]];
+  }
+  deck.home = { ...home, ...Object.fromEntries(old.map((c, n) => [c, n])), ...Object.fromEntries(shown.map((c, n) => [c, n])) };
+}
 function swapTiles(deck, at, letters) { // at 番目を押したあと。変わった札の番号を返す
-  const { word, shown } = deck, wait = [...word.slice(letters, deck.next)], idle = [];
+  const { word, shown } = deck, old = [...shown], wait = [...word.slice(letters, deck.next)], idle = [];
   shown.forEach((c, n) => {
     if (n === at) return;
     const k = wait.indexOf(c);
@@ -2561,13 +2711,14 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
     if (n >= 0) idle.splice(n, 1);
     deck.next++;
   }
+  const later = word.slice(letters), calm = idle.filter((n) => !later.includes(shown[n])); // あとで答えになる字は、なるべく消さない。消えて別の場所に出直すと、押しまちがえる
   const fresh = [...new Set([...lost, ...(!held && deck.next < word.length ? [word[deck.next++]] : [])])], more = [...word.slice(letters)].some(isHira), kanaIn = fresh.some(isHira);
   // ひらがなが残っている間は、ひらがなの使わない札を3枚くらいに保つ。ひらがなの答えだけが、新しく出て目立つことのないように
-  const count = shown.filter((c, n) => n !== at && isHira(c)).length + (kanaIn ? 1 : 0), side = more ? idle.filter((n) => isHira(shown[n]) === (count > LEADS)) : [];
-  const two = mix([at, ...mix(side.length ? side : idle).slice(0, 1)]);
-  if (lost.includes(word[letters])) for (const n of idle) if (!two.includes(n)) two.push(n); // 次の答えが新しく出るときは、使わない札も全部替えて、どれが答えか分からないようにする
+  const count = shown.filter((c, n) => n !== at && isHira(c)).length + (kanaIn ? 1 : 0), side = more ? (calm.length ? calm : idle).filter((n) => isHira(shown[n]) === (count > LEADS)) : [];
+  const two = mix([at, ...mix(side.length ? side : calm.length ? calm : idle).slice(0, 1)]);
+  if (lost.includes(word[letters])) for (const n of calm) if (!two.includes(n)) two.push(n); // 次の答えが新しく出るときは、使わない札も全部替えて、どれが答えか分からないようにする
   while (fresh.length > two.length) { // 待っていた答えの置き場所。なければ、いちばん先の答えは、もう少し待つ
-    const n = idle.find((n) => !two.includes(n));
+    const n = [...calm, ...idle].find((n) => !two.includes(n));
     if (n === undefined) fresh.pop();
     else two.push(n);
   }
@@ -2575,7 +2726,7 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
   for (let j = letters; j < deck.next; j++) for (const c of deck.twins[j] ?? "") { // まよわせる字を、答えの字といっしょに出す。次に選ぶ字の分が先
     if (fresh.includes(c) || shown.some((s, n) => s === c && !two.includes(n))) continue;
     if (fresh.length >= two.length) {
-      const room = idle.find((n) => !two.includes(n)) ?? (j === letters ? shown.findIndex((s, n) => !two.includes(n) && !need.includes(s)) : -1);
+      const room = [...calm, ...idle].find((n) => !two.includes(n)) ?? (j === letters ? shown.findIndex((s, n) => !two.includes(n) && !need.includes(s)) : -1);
       if (room < 0) { // 置く所がなければ、先の分はあとで。次に選ぶ字の組は、先の答えを待たせてでも、全部並べる
         if (j !== letters) continue;
         const k = fresh.findLastIndex((s) => !pair.includes(s)), n = [...word.slice(letters, deck.next)].map((s) => (pair.includes(s) ? -1 : shown.findIndex((x, n) => x === s && !two.includes(n)))).findLast((n) => n >= 0);
@@ -2601,11 +2752,13 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
   if (!more) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n)) two.push(n); });
   const left = shown.filter((c, n) => !two.includes(n) && isHira(c)).length + (kanaIn ? 1 : 0);
   two.forEach((n, k) => { shown[n] = fresh[k] ?? ((more && (kanaIn || left < LEADS) ? spareHira(deck) : "") || spareTile(deck) || shown[n]); });
+  stayPut(old, shown);
+  goHome(deck, old, two);
   return two;
 }
 function drawHoles(done) {
   const { parts, holes, hole, letters, since } = trial, { word, spots, end } = holes[hole], text = parts.join("");
-  const to = done ? end : hole || letters ? spots[letters] : 0; // まだ何も当てていなければ、一文字も見せない
+  const to = done || trial.tail ? end : hole || letters ? spots[letters] : 0; // まだ何も当てていなければ、一文字も見せない
   const from = letters > since ? (since ? spots[since] : hole ? spots[0] : 0) : to;
   let start = 0, part = 0;
   { // 今当てた所のまとまりだけ残し、その前は隠す
@@ -2631,6 +2784,7 @@ function drawHoles(done) {
   const made = [...Array.from({ length: part }, (_, k) => forgotBox(k < trial.hid)), text.slice(start, from)];
   trial.hid = part;
   const turn = trial.turn = (trial.turn ?? 0) + 1;
+  if (!done && to) remind();
   if (trial.veil > 2 && to > from) {
     const mine = trial;
     setTimeout(() => trial === mine && !trial.over && trial.turn === turn && !done && $("made").querySelector(".got") && hideMade(), 1100);
@@ -2640,6 +2794,27 @@ function drawHoles(done) {
   $("made").replaceChildren(...made);
   showHole();
 }
+const REMIND = 20000; // 用事で手が止まっても、どこまで答えたか分かるように
+function remind(wait = REMIND) {
+  const mine = trial, turn = trial.turn;
+  if (trial.veil < 3 || trial.hay || trial.peek) return;
+  setTimeout(() => {
+    if (trial !== mine || trial.over || trial.turn !== turn || trial.peek) return;
+    if (!trial.open) return remind(1000); // いたずらなどの途中
+    lookBack();
+  }, wait);
+}
+function lookBack() {
+  if (trial.side || trial.more) return;
+  // 1つ前に当てた言葉を、次を当てるまで見せる
+  trial.peek = true;
+  trial.since = trial.letters;
+  drawHoles();
+}
+document.addEventListener("visibilitychange", () => { // ほかのアプリや画面ロックからもどったら、待たずに見せる
+  if (document.hidden || !trial?.holes || !(trial.veil > 2) || trial.hay || trial.over || trial.peek || !trial.open || !(trial.hole || trial.letters)) return;
+  lookBack();
+});
 function showHole() { // 画面が小さいときは、パネルを下に置いたまま、今の穴が見える所まで動かす
   const area = $("ask-area"), ways = $("ways"), box = $("made").querySelector(".now") ?? [...$("made").querySelectorAll(".got")].at(-1);
   if (!ways.classList.contains("tiles") || !box) return;
@@ -2655,21 +2830,74 @@ function askWord(base = 0) { // base は、まとまりの何番目の字から�
   trial.letters = trial.since = heads[base];
   trial.slips = 0;
   trial.open = true;
-  if (!trial.fight && !trial.hay) $("trial-count").textContent = trial.holes.length > 1 ? `${trial.hole + 1} / ${trial.holes.length}` : "";
+  trial.tail = trial.turning = false;
+  $("seal").hidden = !sealing();
+  if (sealing()) $("trial-count").textContent = ""; // あと何枚かを出すと、答えの終わりが分かってしまう
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = trial.fight ? "tiles boss" : "tiles";
   trial.deck = dealTiles(heads.slice(base).map((k) => word[k]).join(""), word, !trial.hole, heads.slice(base).map((k) => twinOf(word[k], text.slice(0, spots[k]))));
   trial.pressed = null;
+  stayPut([...$("ways").children].map(letterOn), trial.deck.shown);
+  layTiles();
+  aimTile();
+  drawHoles();
+  if (trial.want) seal();
+}
+function layTiles() {
   $("ways").replaceChildren(...trial.deck.shown.map((c) => {
     const b = document.createElement("button");
     b.textContent = c;
     b.onclick = () => pressTile(b);
     return b;
   }));
-  aimTile();
-  drawHoles();
 }
+// ---- これで答えにする: 終わりも自分で決める。全部入れたあとも、続きがあるときと同じように札を出す ----
+const sealing = () => !trial.fight && !trial.hay;
+function askTail() { // 答えは全部入った。札は、ほかの問題の字だけ
+  trial.tail = trial.open = true;
+  trial.turning = false;
+  trial.pressed = null;
+  trial.slips = 0;
+  trial.since = trial.letters;
+  $("verdict").className = $("verdict").textContent = "";
+  const other = mix(problems.filter((p) => p.question !== null && p !== queue[at])).slice(0, 12).flatMap((p) => holesFor(pieces(whole(p)))).filter((h) => h.heads.length);
+  const from = other[Math.floor(Math.random() * other.length)], word = from ? from.heads.map((k) => from.word[k]).join("") : "";
+  const start = Math.floor(Math.random() * Math.max(1, word.length - AHEAD));
+  trial.deck = dealTiles(word.slice(start), word);
+  stayPut([...$("ways").children].map(letterOn), trial.deck.shown);
+  layTiles();
+  drawHoles();
+  if (trial.want) seal();
+}
+function seal() {
+  if (!trial || !sealing()) return;
+  if (trial.turning) return void (trial.want = true); // 札が入れかわる間に押した
+  if (!trial.open || !trial.holes?.length) return;
+  trial.want = false;
+  if (!trial.tail) return wrongTile(null, "まだ続きがあるよ");
+  trial.open = false;
+  trial.sealedAt = Date.now();
+  if (!saved.sealed) { saved.sealed = true; save(); }
+  complete();
+}
+function tooMuch(button) { // 終わっているのに、札を押した
+  const mine = trial;
+  trial.open = false;
+  trial.n = trial.holes[trial.hole].from.at(-1);
+  chainUp(false);
+  miss();
+  if (!trial.missed) {
+    trial.missed = true;
+    trial.hearts--;
+    hearts(true);
+  }
+  button.classList.add("wrong");
+  $("verdict").className = "no";
+  $("verdict").textContent = "答えは、もう終わっていたよ";
+  setTimeout(() => trial === mine && complete(), 1500);
+}
+$("seal").onclick = seal;
 function aimTile() { // 次に押すパネル。2回ちがったら、光らせて教える
   const c = trial.holes[trial.hole].word[trial.letters];
   let found = false;
@@ -2725,38 +2953,44 @@ function goBack() {
     $("verdict").textContent = "このまとまりの初めから、もう一度！";
   }, 1000);
 }
-function pressTile(button) {
-  if (!trial?.open || button.disabled) return;
-  if (trial.pressed === button && Date.now() - trial.pressedAt < 400) return; // 2度押し。もう次の字に変わっている
-  const bed = button.querySelector(".futon:not(.off)");
-  if (bed) return wake(bed); // 眠っている札は、起こすだけ
-  const mine = trial, { word, heads, from } = trial.holes[trial.hole], end = () => (mine.fight ? fightEnd(mine.hearts > 0) : complete());
-  if (letterOn(button) !== word[trial.letters]) {
-    trial.n = from[trial.letters]; // あとで見直すとき、赤くする所
-    if (!trial.fight && !trial.hay) chainUp(false);
-    miss();
-    if (trial.fight) scold();
-    trial.slips++;
-    const spot = trial.holes[trial.hole].spots[trial.letters];
-    trial.trips[spot] = (trial.trips[spot] ?? 0) + 1;
-    trial.peek = trial.veil > 1;
-    if (trial.fight || !trial.missed) { // ハートが減るのは、1問につき1つまで。ボス戦では、まちがえるたびに減る
-      trial.missed = true;
-      trial.hearts--;
-      hearts(true);
-    }
-    $("verdict").className = "no";
-    $("verdict").textContent = "その字じゃないよ";
-    pebbleMiss();
+function wrongTile(button, say) {
+  const mine = trial, { from } = trial.holes[trial.hole], end = () => (mine.fight ? fightEnd(mine.hearts > 0) : complete());
+  trial.n = from[trial.letters]; // あとで見直すとき、赤くする所
+  if (!trial.fight && !trial.hay) chainUp(false);
+  miss();
+  heal(SLIP);
+  if (trial.fight) scold();
+  trial.slips++;
+  const spot = trial.holes[trial.hole].spots[trial.letters];
+  trial.trips[spot] = (trial.trips[spot] ?? 0) + 1;
+  trial.peek = trial.veil > 1;
+  if (trial.fight || !trial.missed) { // ハートが減るのは、1問につき1つまで。ボス戦では、まちがえるたびに減る
+    trial.missed = true;
+    trial.hearts--;
+    hearts(true);
+  }
+  $("verdict").className = "no";
+  $("verdict").textContent = say;
+  pebbleMiss();
+  if (button) {
     button.classList.remove("wrong");
     void button.offsetWidth; // 続けて押しても、ゆれるように
     button.classList.add("wrong");
     setTimeout(() => button.classList.remove("wrong"), 450);
-    aimTile();
-    if (trial.hearts) return trial.kime?.on ? kimeBack() : goBack();
-    trial.open = false;
-    return void setTimeout(() => trial === mine && end(), 1000);
   }
+  aimTile();
+  if (trial.hearts) return trial.kime?.on ? kimeBack() : goBack();
+  trial.open = false;
+  return void setTimeout(() => trial === mine && end(), 1000);
+}
+function pressTile(button) {
+  if (trial?.side?.sleep && !trial.open) return trial.side.sleep(); // もう覚えた
+  if (!trial?.open || button.disabled) return;
+  if (trial.pressed === button && Date.now() - trial.pressedAt < 400) return; // 2度押し。もう次の字に変わっている
+  if (trial.side) return sideTile(button);
+  if (trial.tail) return tooMuch(button);
+  const mine = trial, { word, heads, from } = trial.holes[trial.hole], end = () => (mine.fight ? fightEnd(mine.hearts > 0) : complete());
+  if (letterOn(button) !== word[trial.letters]) return wrongTile(button, "その字じゃないよ");
   const step = heads.indexOf(trial.letters) + 1;
   trial.since = trial.letters;
   trial.letters = heads[step] ?? word.length;
@@ -2783,7 +3017,7 @@ function pressTile(button) {
   if (trial.fight) {
     if (from[trial.letters] !== from[trial.since] && !trial.kime?.on) trial.missed = false; // 次のまとまりへ
     smack();
-    if (!done && !trial.pranked && !trial.kime?.on && trial.hits > 3 && trial.hit >= Math.min(trial.hits, trial.kime?.hit ?? trial.hits) / 2) {
+    if (!done && !trial.pranked && !trial.kime?.on && trial.hits > 3 && trial.hit >= Math.min(trial.hits, trial.kime?.hit ?? trial.hits) / 2 && (trial.trick = trickFor(heads.indexOf(trial.letters)))) {
       aimTile();
       trial.open = false;
       return void setTimeout(() => trial === mine && prank(), 650);
@@ -2791,11 +3025,13 @@ function pressTile(button) {
   }
   if (!done) return aimTile();
   trial.open = false;
+  trial.turning = sealing();
   setTimeout(() => {
     if (trial !== mine) return;
     trial.hole++;
     if (trial.kime && trial.hole === trial.kime.hole) kimeStart();
     else if (trial.hole < trial.holes.length) askWord();
+    else if (sealing()) { trial.hole--; askTail(); }
     else end();
   }, trial.kime?.on && trial.hit === trial.hits ? 1700 : 850); // とどめの一撃は、当たる所を見せてから
 }
@@ -2806,14 +3042,14 @@ function smack() { // 1つ当てるたびに、ボスに1発
     kimeGlow();
     if (left) return; // 光をためている間は、ボスの体力は減らない
     const mine = trial;
-    return void setTimeout(() => trial === mine && bossScene("hit", "とどめの一撃！"), kimeShoot());
+    return void setTimeout(() => trial === mine && bossScene("hit", lifeAfter() ? "あと少し！" : "とどめの一撃！"), kimeShoot());
   }
-  bossScene("hit", left ? "バシッ！" : "とどめの一撃！");
+  bossScene("hit", left ? "バシッ！" : lifeAfter() ? "あと少し！" : "とどめの一撃！");
   if (left) setTimeout(() => trial === mine && !trial.over && trial.hit === hit && $("road-boss").className === "hit" && bossScene("angry"), 600);
 }
 function scold() {
   const mine = trial;
-  bossScene("grin");
+  bossScene("grin", trial.lord ? "" : "体力が回復！");
   if (trial.hearts) setTimeout(() => trial === mine && !trial.over && trial.hearts && $("road-boss").className === "" && bossScene("angry"), 800);
 }
 const forgotBox = (still, k = 0) => {
@@ -2888,6 +3124,9 @@ function choose(button, ok) {
 function complete() { // 答えを全部見せて、次へ進む
   const p = queue[at], fell = !trial.hearts;
   trial.n = trial.parts.length;
+  trial.tail = false;
+  $("seal").hidden = true;
+  $("cut-here").hidden = !sealing() || !trial.holes.length;
   showAnswer(p);
   $("verdict").className = fell ? "no" : "";
   $("verdict").textContent = fell ? "ハートがなくなった…" : trial.missed ? "答えが完成！" : "ぜんぶ正解！";
@@ -3032,7 +3271,7 @@ function bossScene(face, say = "") {
   $("road-boss").innerHTML = bossPicture(trial.kind, face);
   $("road-boss").className = face === "hit" ? "hit" : "";
   $("road-say").textContent = say;
-  $("road-hp").style.width = `${100 * (1 - (trial.fight ? (trial.kime?.on && trial.hit < trial.hits ? trial.kime.hit : trial.hit) / trial.hits : trial.n / trial.parts.length))}%`;
+  $("road-hp").style.width = `${100 * (trial.fight ? bossLife() : 1 - trial.n / trial.parts.length)}%`;
 }
 // ---- とどめの一撃: 最後の一文は、当てるたびにランタンに光がたまり、続けて全部当てると放てる。まちがえると、文の初めから ----
 function lastLine(parts) { // 最後の一文が、何番目の部分から始まるか。押す字が3つより少なければ、前へのばす
@@ -3071,7 +3310,7 @@ function kimeStart() { // 合図を出してから、最後の一文へ
   kimeGlow();
   cut.id = "cutin";
   cut.className = "kime";
-  cut.innerHTML = "<div><span><img alt=\"\"></span><p>とどめの一撃<b>最後まで、続けて当てよう</b></p></div>";
+  cut.innerHTML = `<div><span><img alt=""></span><p>${lifeAfter() ? "全力の一撃" : "とどめの一撃"}<b>最後まで、続けて当てよう</b></p></div>`;
   picture(cut.querySelector("img"), "cheer-tomo-good").catch(() => {});
   $("trial").append(cut);
   setTimeout(() => cut.remove(), 1450);
@@ -3101,7 +3340,7 @@ function kimeBack() { // まちがえた。光が消えて、文の初めから
     $("trial-count").textContent = `あと${trial.hits - trial.hit}回`;
     askWord();
     $("verdict").className = "tip";
-    $("verdict").textContent = "とどめの初めから、もう一度！";
+    $("verdict").textContent = "最後の文の初めから、もう一度！";
   }, 1100);
 }
 function kimeShoot() { // たまった光が、頭の上をこえてボスへ飛ぶ
@@ -3117,29 +3356,43 @@ function kimeShoot() { // たまった光が、頭の上をこえてボスへ飛
   return 520;
 }
 function fight() {
-  const p = trial.last, mine = trial;
+  const p = trial.last;
   if (!trial.daily && !trial.lord) trial.entry = { hearts: trial.hearts, queue }; // 負けたときに、ここからやり直す
-  queue = [...queue, p]; at = queue.length - 1;
-  trial.parts = pieces(whole(p));
-  trial.n = 0;
-  trial.missed = trial.open = false;
   stop();
+  Object.assign(trial, { round: 1, power: 1, behind: 0, fought: new Set(), more: null }); // power: この問題で減らせる体力　behind: そのあとに残る分
   $("road").className = trial.lord ? `fight lord rage${trial.real ? " real" : ""}` : "fight";
   heroLight();
-  rematch(trial.daily ? p : null); // ステージのボスは、さっき出た問題なので印をつけない
   $("road").insertAdjacentHTML("beforeend", `<div id="road-name">${BOSSES[trial.kind].name}<div><b id="road-hp"></b></div></div>${trial.lord ? "" : '<p id="road-say"></p>'}`);
-  bossScene("angry", trial.lord ? "いよいよ、最後の1問！" : "ボスがあらわれた！");
+  bout(p, trial.lord ? "いよいよ、最後の1問！" : "ボスがあらわれた！", trial.daily ? p : null); // ステージのボスは、さっき出た問題なので印をつけない
+}
+function bout(p, say, again) { // ボス戦の1問。倒しきれなければ、次の1問へ続く
+  const mine = trial;
+  queue = [...queue, p]; at = queue.length - 1;
+  trial.parts = pieces(whole(p));
+  trial.n = trial.wound = 0; // wound: まちがいで回復した分。おかえしで減る
+  trial.missed = trial.open = trial.peek = false;
+  trial.side = trial.trick = null;
+  trial.fought.add(p);
+  if (trial.round > 1) trial.pranked = false;
+  $("road").classList.remove("kime");
+  $("kime-glow")?.remove();
+  rematch(again);
+  trial.fight = true;
+  trial.hit = 0;
+  trial.hits = 1;
+  trial.kime = null;
+  bossScene("angry", say);
   $("trial-count").textContent = "";
   $("trial-next").hidden = true;
   $("ask-area").style.visibility = "hidden";
   $("ask-q").textContent = p.question;
   drawMade(-1);
-  trial.fight = true;
   trial.veil = Math.max(trial.real ? 3 : 2, veilOf(p)); // ボスが、同じ問題のふつうの時よりやさしくならないように
   trial.holes = fightHoles(trial.parts);
   trial.hole = trial.hit = trial.hid = trial.last1 = 0;
   trial.trips = {};
   trial.hits = trial.holes.reduce((n, h) => n + h.heads.length, 0); // ボスの体力
+  if (trial.kind === 3 && !trial.pranked) setTimeout(readyFaces, 1500);
   $("ways").replaceChildren();
   $("verdict").className = "tip";
   $("verdict").textContent = trial.veil > 2 ? "当てた言葉も隠れるよ。一文字目は？" : "答えの始まりの一文字目は？";
@@ -3157,51 +3410,273 @@ function fight() {
     play("q").catch(() => {});
   }, 1300);
 }
+// ---- 倒しきれなかったら、もう1問 ----
+const SLIP = .15, TRICKED = .25, PAID = .2, BOUT = .35; // まちがい・いたずらの失敗で回復する分、おかえしで減る分、2問目からの1問で減らせる分
+function bossLife() {
+  const { hit, hits, kime, power = 1, behind = 0, wound = 0 } = trial, done = (kime?.on && hit < hits ? kime.hit : hit) / hits;
+  if (hit === hits && (!lifeAfter() || trial.over)) return 0;
+  const life = behind + power * (1 - done) + wound;
+  return Math.max(0, Math.min(1, trial.lord || hit === hits ? life : Math.max(.04, life))); // 答え終わるまでは、倒れない
+}
+const lifeAfter = () => (trial.lord || trial.round > 2 ? 0 : Math.max(0, Math.round((trial.behind + trial.wound) * 100) / 100)); // この問題のあとに残る体力。3問目では必ず倒れる
+function heal(much) {
+  if (trial.fight && !trial.lord) trial.wound += much;
+}
+function moreProblem() { // 次に出す問題。このステージでまちがえた問題、前にまちがえた問題、このステージのほかの問題の順
+  const ok = (p) => p.question !== null && !trial.fought.has(p) && holesFor(pieces(whole(p))).length, today = dayNo();
+  const lists = [[...trial.wrong.keys()], problems.filter((p) => saved.weak[p.number]), (stages[trial.i] ?? []).filter((p) => saved.solved[p.number] !== today), stages[trial.i] ?? []];
+  for (const list of lists) {
+    const [p] = mix(list.filter(ok));
+    if (p) return p;
+  }
+  return null;
+}
+function moreFight() {
+  const p = trial.more, left = lifeAfter(), again = saved.weak[p.number] && !trial.wrong.has(p) ? p : null;
+  stop();
+  trial.more = null;
+  trial.round++;
+  trial.power = trial.round > 2 ? left : Math.min(left, BOUT);
+  trial.behind = left - trial.power;
+  bout(p, "まだまだ！", again);
+}
 function hideMade() { // 当てた所までの答えを、全部「？？？」にする。大王のいたずらで使う
   const made = $("made"), now = made.querySelector(".box"), old = made.querySelectorAll(".forgot").length;
   made.replaceChildren(...Array.from({ length: trial.seen }, (_, k) => forgotBox(k < old, k - old)), ...(now ? [now] : []));
 }
 // ---- ボスのいたずら: 4つ以上に区切れる答えで、2つ目を当てたあとに1回だけ。いたずらではハートは減らない ----
+// いたずらの間は、本すじから外れて1〜3問だけ出す（trial.side）。k は、今の穴の何番目の「自分で選ぶ字」か
 const PRANKS = [
-  { name: "わすれんぼうビーム", throw: "？", tip: "前の部分を思い出して、続きを当てよう", aims: () => [$("made")], play() { // 大王: できたところまでの答えが「？？？」になる。次を正しく選ぶと戻る
-    hideMade();
+  { name: "言葉どろぼう", throw: "？", back: "ぺしゃんこ！", tips: ["盗まれた言葉は？　取り返そう"], ask(here) { // 大王: 前に当てた言葉を1つ持っていく。思い出すと取り返せる
+    const k = here > 1 ? Math.floor(Math.random() * (here - 1)) : 0;
+    return { next: here, list: [{ k, gone: true, show: () => [...lead(k), nowBox(), ...(k + 1 < here ? [saidOf(k + 1)] : [])] }] };
   } },
-  { name: "おやすみぶとん", throw: "Z", tip: "ふとんを押すと、起きるよ", aims: (cards) => cards.slice(0, 2), play(cards) { // 男爵: 札が2枚、ふとんで眠る。押すと起きる
-    cards.slice(0, 2).forEach((card, k) => {
-      const bed = document.createElement("i");
-      bed.className = "futon";
-      bed.textContent = "Zzz…";
-      bed.style.animationDelay = `${k * .22}s`;
-      card.append(bed);
-    });
+  { name: "ねむり札", throw: "Z", back: "ねむっちゃった！", tips: ["その次の字は、どこだった？"], ask(here, left) { // 男爵: 3つ数えると、札が全部裏返る。この先の2つの言葉を思い出して、場所を覚えておく
+    return { next: here + Math.min(2, left), list: Array.from({ length: Math.min(2, left) }, (_, n) => ({ k: here + n, hit: true, sleep: !n, keep: !!n, show: () => [...lead(here + n), ...said(here + n - 1), nowBox()] })) };
   } },
-  { name: "いれかえタイム", throw: "↻", tip: "札の場所が変わったよ", aims: (cards) => cards, play(cards) { // 伯爵: 札の場所が入れかわる
-    const all = [...$("ways").children], from = new Map(cards.map((b) => [b, b.getBoundingClientRect()])), spots = cards.map((b) => all.indexOf(b));
-    cards.forEach((_, k) => { all[spots[k]] = cards[(k + 1) % cards.length]; });
-    $("ways").append(...all);
-    cards.forEach((b, k) => {
-      const a = from.get(b), z = b.getBoundingClientRect(), x = a.x - z.x, y = a.y - z.y, tilt = k % 2 ? -5 : 5;
-      b.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${x}px, ${y - 10}px) rotate(${tilt}deg)`, offset: .22 }, { transform: `translate(0, -10px) rotate(${tilt}deg)`, offset: .82 }, { transform: "none" }], { duration: 1150, easing: "ease-in-out" });
-    });
+  { name: "あとまわし", throw: "↻", back: "あとまわし！", tips: ["1つ飛ばして、その次の言葉は？", "あとまわしにした言葉は？"], ask(here, left) { // 伯爵: 1つ飛ばして先を聞く。飛ばした言葉は、そのあとで答える
+    const far = Math.min(2, left - 1), after = (n) => Array.from({ length: n }, (_, m) => saidOf(here + 1 + m));
+    const list = Array.from({ length: far }, (_, n) => ({ k: here + 1 + n, hit: true, tip: 0, show: () => [...lead(here), ...said(here - 1), Object.assign(document.createElement("span"), { className: "atode", textContent: "あとで" }), ...after(n), nowBox()] }));
+    return { next: here + far + 1, list: [...list, { k: here, hit: true, tip: 1, show: () => [...lead(here), ...said(here - 1), nowBox(), ...after(far)] }] };
   } },
-  { name: "インクばらまき", throw: "●", tip: "インクは、少し待つと消えるよ", aims: (cards) => cards, play(cards) { // インク: 字がかくれる。しばらくすると消える
-    cards.forEach((card, k) => {
-      const ink = document.createElement("i");
-      ink.className = "ink";
-      ink.style.setProperty("--x", `${[30, 52, 40, 22][k % 4]}%`);
-      ink.style.animationDelay = `${k * .13}s, ${4 + k * .13}s`;
-      ink.innerHTML = '<svg viewBox="-14 -6 146 72" preserveAspectRatio="none" aria-hidden="true"><path d="M22 14Q30-2 52 6T92 4Q116 10 108 28T104 50Q84 62 64 52T24 54Q0 46 10 32T22 14z" fill="#12102b"/><circle cx="-7" cy="16" r="5" fill="#12102b"/><circle cx="125" cy="42" r="6" fill="#12102b"/><circle cx="118" cy="2" r="3.500" fill="#12102b"/><path d="M34 14Q42 8 54 11" stroke="#5b558f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
-      card.append(ink);
-      setTimeout(() => ink.remove(), 5600);
-    });
+  { name: "にじみ字", throw: "●", back: "インクまみれ！", tips: ["よく似た字に、だまされないで"], ask(here, left) { // インク: 札が、形のよく似た字だらけになる
+    return { next: here + Math.min(2, left), list: Array.from({ length: Math.min(2, left) }, (_, n) => ({ k: here + n, hit: true, alike: true, show: () => [...lead(here + n), ...said(here + n - 1), nowBox()] })) };
   } },
 ];
-function wake(bed) {
-  bed.className = "futon off";
-  setTimeout(() => bed.remove(), 340);
+const INK = '<svg viewBox="-14 -6 146 72" preserveAspectRatio="none" aria-hidden="true"><path d="M22 14Q30-2 52 6T92 4Q116 10 108 28T104 50Q84 62 64 52T24 54Q0 46 10 32T22 14z" fill="#12102b"/><circle cx="-7" cy="16" r="5" fill="#12102b"/><circle cx="125" cy="42" r="6" fill="#12102b"/><circle cx="118" cy="2" r="3.500" fill="#12102b"/><path d="M34 14Q42 8 54 11" stroke="#5b558f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+const nowBox = () => Object.assign(document.createElement("span"), { className: "box now" });
+function wordAt(n) { // 今の穴の n 番目の言葉。次に選ぶ字の手前まで
+  const { heads, spots, end } = trial.holes[trial.hole];
+  return trial.parts.join("").slice(spots[heads[n]], n + 1 < heads.length ? spots[heads[n + 1]] : end);
+}
+const saidOf = (n) => document.createTextNode(wordAt(n));
+const said = (n) => (n < 0 || trial.veil > 2 ? [] : [saidOf(n)]); // 得意な問題では、当てた言葉も見せない
+const lead = (n) => { const { heads, spots } = trial.holes[trial.hole]; return spots[heads[n]] ? [forgotBox(true)] : []; };
+function trickFor(here) { // どのいたずらにするか。伯爵は、飛ばす言葉がないと何もできない
+  const left = trial.holes[trial.hole].heads.length - here;
+  if (trial.kind !== 2 || left > 1) return PRANKS[trial.kind];
+  return trial.hole + 1 < (trial.kime?.hole ?? trial.holes.length) ? null : PRANKS[0];
+}
+let faces = null; // 字の形。よく似た字を探すため、漢字を全部、小さな絵にして比べる
+const GLYPH = 28;
+function faceOf(chars) {
+  const board = document.createElement("canvas"), wide = 64;
+  board.width = GLYPH * wide;
+  board.height = GLYPH * Math.ceil(chars.length / wide);
+  const pen = board.getContext("2d", { willReadFrequently: true });
+  pen.font = `${GLYPH - 2}px "Hiragino Sans", "Yu Gothic", sans-serif`;
+  pen.textAlign = "center";
+  pen.textBaseline = "middle";
+  chars.forEach((c, n) => pen.fillText(c, (n % wide + .5) * GLYPH, (Math.floor(n / wide) + .5) * GLYPH));
+  const { data } = pen.getImageData(0, 0, board.width, board.height);
+  const G = 7, soft = Array.from({ length: GLYPH }, (_, p) => Array.from({ length: G }, (_, g) => Math.exp(-((p + .5 - (g + .5) * GLYPH / G) ** 2) / 18))); // 少しずれていても、同じ形と見る
+  const even = (face, from, to) => { // こさのちがいをそろえる
+    let mean = 0, size = 0;
+    for (let k = from; k < to; k++) mean += face[k] / (to - from);
+    for (let k = from; k < to; k++) size += (face[k] -= mean) ** 2;
+    size = Math.sqrt(size) || 1;
+    for (let k = from; k < to; k++) face[k] /= size;
+  };
+  return chars.map((_, n) => {
+    const face = new Float32Array(G * G * 5), rows = new Float32Array(GLYPH * G * 5); // こさ と、線の向き4つ
+    const x0 = n % wide * GLYPH, y0 = Math.floor(n / wide) * GLYPH, dot = (x, y) => (x < 0 || y < 0 || x >= GLYPH || y >= GLYPH ? 0 : data[((y0 + y) * board.width + x0 + x) * 4 + 3]);
+    for (let y = 0; y < GLYPH; y++) for (let x = 0; x < GLYPH; x++) {
+      const here = dot(x, y), dx = dot(x + 1, y) - dot(x - 1, y), dy = dot(x, y + 1) - dot(x, y - 1);
+      if (!here && !dx && !dy) continue;
+      const far = Math.hypot(dx, dy) || 1, c2 = (dx * dx - dy * dy) / far, s2 = 2 * dx * dy / far, v = [here, Math.max(0, c2), Math.max(0, -c2), Math.max(0, s2), Math.max(0, -s2)];
+      for (let g = 0; g < G; g++) for (let d = 0; d < 5; d++) rows[(y * G + g) * 5 + d] += v[d] * soft[x][g];
+    }
+    for (let y = 0; y < GLYPH; y++) for (let r = 0; r < G; r++) for (let g = 0; g < G; g++) for (let d = 0; d < 5; d++) face[(d * G + r) * G + g] += rows[(y * G + g) * 5 + d] * soft[y][r];
+    even(face, 0, G * G);
+    even(face, G * G, G * G * 5);
+    return face;
+  });
+}
+let kanji = null;
+function moreFaces(count) { // 漢字の形を、count 字ぶん調べる。まだ残っていれば true
+  if (!kanji) {
+    const code = [];
+    for (let a = 0x88; a <= 0x97; a++) for (let b = 0x40; b <= 0xfc; b++) if (b !== 0x7f && (a > 0x88 || b >= 0x9f)) code.push(a, b);
+    kanji = [...new TextDecoder("shift_jis").decode(new Uint8Array(code))].filter((x) => /[一-龥]/.test(x) && !OLD.includes(x));
+    faces = [];
+  }
+  const some = kanji.slice(faces.length, faces.length + count);
+  if (some.length) { const drawn = faceOf(some); faces.push(...some.map((x, n) => [x, drawn[n]])); }
+  return faces.length < kanji.length;
+}
+function readyFaces() { // 画面が止まらないように、少しずつ用意する
+  if (trial?.fight && !trial.over && moreFaces(24)) setTimeout(readyFaces, 30);
+}
+const OLD = "曾曽冨富嶋島埜野凜凛亙亘淵渕檜桧龍竜籠篭竈竃蠣蛎鴬鶯濱浜澤沢邊辺嶽岳壺壷餠餅讃賛薮藪礪砺蘂蕊彌弥禰祢蝿蠅鰺鯵鹸噛頚頸侠撹諌溌醤嘗甞";
+function alike(c) { // c とよく似た字を7つ
+  const near = (list, face) => list.map(([x, f]) => [x, f.reduce((a, v, k) => a + v * face[k], 0)]).sort((a, b) => b[1] - a[1]).map(([x]) => x);
+  if (isHira(c) || isKana(c)) {
+    const list = [...(isHira(c) ? "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだでどばびぶべぼ" : "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンガギグゲゴザジズゼゾダデドバビブベボ")].filter((x) => x !== c);
+    const [face, ...rest] = faceOf([c, ...list]);
+    return near(list.map((x, n) => [x, rest[n]]), face).slice(0, SHOWN - 1);
+  }
+  while (moreFaces(200));
+  return near(faces.filter(([x]) => x !== c), faceOf([c])[0]).slice(0, SHOWN - 1);
+}
+function sideStart(trick, here) {
+  const { heads } = trial.holes[trial.hole];
+  trial.side = { ...trick.ask(here, heads.length - here), trick, n: 0, clean: true };
+}
+function sideShow() { // いたずらの問いを1つ出す
+  const mine = trial, side = trial.side, item = side.list[side.n], { word, heads, spots } = trial.holes[trial.hole], text = trial.parts.join("");
+  const at = heads[item.k], rest = heads.slice(item.k);
+  trial.turn = (trial.turn ?? 0) + 1; // 前の「しばらくしたら見せる」を止める
+  trial.letters = trial.since = at;
+  trial.slips = 0;
+  trial.pressed = null;
+  if (item.keep) { // 裏返ったまま、2つ目へ
+    aimTile();
+    if ($("ways").querySelector("[data-right]")) {
+      $("made").replaceChildren(...item.show());
+      showHole();
+      sideTip($("ways").querySelector(".asleep") ? side.trick.tips[0] : "その次の字は？");
+      return void (trial.open = true);
+    }
+  }
+  if (item.alike) trial.deck = { shown: mix([word[at], ...alike(word[at])]) };
+  else {
+    trial.deck = dealTiles(rest.map((k) => word[k]).join(""), word, false, rest.map((k) => twinOf(word[k], text.slice(0, spots[k]))));
+    stayPut([...$("ways").children].map(letterOn), trial.deck.shown);
+  }
+  layTiles();
+  aimTile();
+  if (item.alike && !matchMedia("(prefers-reduced-motion: reduce)").matches) for (const b of $("ways").children) b.classList.add("smudge");
+  $("made").replaceChildren(...item.show());
+  showHole();
+  sideTip(side.trick.tips[item.tip ?? 0]);
+  if (!item.sleep) return void (trial.open = true);
+  trial.open = false;
+  const live = (ms, work) => setTimeout(() => { if (trial === mine && trial.side === side) work(); }, ms);
+  const many = side.list.length > 1 ? "次の2つの字の場所を覚えて！" : "次の字の場所を覚えて！";
+  side.sleep = () => { // 3つ数えるか、もう覚えたと札を押したら
+    side.sleep = null;
+    for (const b of $("ways").children) b.classList.add("asleep");
+    sideTip("札が眠った。1つ目の字は、どこだった？");
+    live(350, () => { trial.open = true; });
+  };
+  for (const n of [3, 2, 1]) live((3 - n) * 1000 + 300, () => side.sleep && sideTip(`${many}　${n}`));
+  live(3300, () => side.sleep?.());
+}
+function sideTip(text) {
+  $("verdict").className = "tip";
+  $("verdict").textContent = text;
+}
+function sideTile(button) {
+  const mine = trial, side = trial.side, item = side.list[side.n], hole = trial.holes[trial.hole], at = hole.heads[item.k];
+  const slept = button.classList.contains("asleep");
+  if (letterOn(button) !== hole.word[at]) {
+    side.clean = false;
+    if (slept) { // 場所を忘れただけなので、ハートは減らない
+      for (const b of $("ways").children) b.classList.remove("asleep");
+      heal(SLIP);
+      scold();
+      return sideTip("そこじゃなかった。みんな起きたよ");
+    }
+    trial.n = hole.from[at];
+    miss();
+    heal(TRICKED);
+    scold();
+    trial.slips++;
+    trial.trips[hole.spots[at]] = (trial.trips[hole.spots[at]] ?? 0) + 1;
+    trial.missed = true;
+    trial.hearts--;
+    hearts(true);
+    $("verdict").className = "no";
+    $("verdict").textContent = "その字じゃないよ";
+    button.classList.remove("wrong", "smudge");
+    void button.offsetWidth;
+    button.classList.add("wrong");
+    setTimeout(() => button.classList.remove("wrong"), 450);
+    aimTile();
+    if (trial.hearts) return;
+    trial.open = false;
+    trial.side = null;
+    return void setTimeout(() => trial === mine && fightEnd(false), 1000);
+  }
+  trial.open = false;
+  button.classList.remove("asleep"); // 当てた札だけ、表になる
+  if (!side.list[side.n + 1]?.keep) for (const b of $("ways").children) b.classList.remove("asleep");
+  button.disabled = true;
+  button.classList.add("used");
+  $("verdict").className = "";
+  $("verdict").textContent = item.gone ? "取り返した！" : "";
+  $("made").querySelector(".now")?.replaceWith(Object.assign(document.createElement("em"), { className: "got", textContent: wordAt(item.k) }));
+  if (item.hit) smack();
+  setTimeout(() => {
+    if (trial !== mine) return;
+    if (++side.n < side.list.length) return sideShow();
+    if (side.clean && trial.hit < trial.hits) payBack(side); else sideEnd(side);
+  }, 900);
+}
+function sideEnd({ next }) { // 本すじへもどる
+  const { heads, spots } = trial.holes[trial.hole];
+  trial.side = null;
+  trial.peek = false;
+  trial.missed = false;
+  if (next >= heads.length) return nextHole();
+  trial.last1 = spots[heads[next - 1]];
+  askWord(next);
+}
+function nextHole() {
+  trial.hole++;
+  if (trial.kime && trial.hole === trial.kime.hole) kimeStart();
+  else if (trial.hole < trial.holes.length) askWord();
+  else fightEnd(trial.hearts > 0);
+}
+function payBack(side) { // 一発で当てたら、いたずらがボスへもどっていく
+  const mine = trial, cut = document.createElement("div"), then = (ms, work) => setTimeout(() => { if (trial === mine) work(); }, ms);
+  cut.id = "cutin";
+  cut.className = "kime";
+  cut.innerHTML = `<div><span><img alt=""></span><p>おかえし！<b>いたずらを、はね返した</b></p></div>`;
+  picture(cut.querySelector("img"), "cheer-tomo-good").catch(() => {});
+  $("trial").append(cut);
+  setTimeout(() => cut.remove(), 1450);
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  then(1400, () => {
+    const a = $("made").getBoundingClientRect(), z = $("road-boss").getBoundingClientRect(), shot = document.createElement("i");
+    if (still) return;
+    shot.className = `shot k${trial.kind}`;
+    shot.textContent = side.trick.throw;
+    shot.style.left = `${a.x + a.width / 2}px`;
+    shot.style.top = `${a.y + 20}px`;
+    $("trial").append(shot);
+    const dx = z.x + z.width / 2 - a.x - a.width / 2, dy = z.y + z.height / 2 - a.y - 20;
+    shot.animate([{ transform: "translate(-50%, -50%) scale(.6)" }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.9) rotate(360deg)` }], { duration: 420, easing: "ease-in", fill: "both" }).onfinish = () => shot.remove();
+  });
+  then(1820, () => {
+    heal(-PAID); // 大ダメージ。まちがい1回分より、少し多い
+    bossScene("hit", side.trick.back);
+    $("road-boss").insertAdjacentHTML("beforeend", `<span class="caught k${trial.kind}"><b>${["？？？", "Zzz…", "あとで", INK][trial.kind]}</b></span>`);
+  });
+  then(3300, () => sideEnd(side));
 }
 function prank() { // 合図 → ボスから飛んでいく → いたずら → どうすればいいかのひとこと
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, mine = trial, trick = PRANKS[trial.kind], cards = mix([...$("ways").children].filter((b) => !b.disabled));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, mine = trial, trick = trial.trick, here = trial.holes[trial.hole].heads.indexOf(trial.letters);
   const then = (ms, work) => setTimeout(() => { if (trial === mine) work(); }, ms);
   trial.open = false;
   trial.pranked = true;
@@ -3214,7 +3689,7 @@ function prank() { // 合図 → ボスから飛んでいく → いたずら �
     bossScene("grin", trick.name);
     $("road-boss").className = "throw";
     const a = $("road-boss").getBoundingClientRect(), x = a.x + a.width / 2, y = a.y + a.height / 2;
-    if (!still) trick.aims(cards).forEach((aim, k) => {
+    if (!still) (trick === PRANKS[0] ? [$("made")] : mix([...$("ways").children]).slice(0, 4)).forEach((aim, k) => {
       const z = aim.getBoundingClientRect(), shot = document.createElement("i");
       shot.className = `shot k${trial.kind}`;
       shot.textContent = trick.throw;
@@ -3225,14 +3700,35 @@ function prank() { // 合図 → ボスから飛んでいく → いたずら �
       shot.animate([{ transform: "translate(-50%, -50%) scale(.3)" }, { transform: `translate(calc(-50% + ${dx * .45}px), calc(-50% + ${dy * .3 - 40}px)) scale(1.5) rotate(-160deg)`, offset: .45 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.1) rotate(-360deg)` }], { duration: 620, delay: k * 90, easing: "ease-in", fill: "both" }).onfinish = () => shot.remove();
     });
   });
-  then(2080, () => trick.play(cards));
-  then(2750, () => {
-    $("verdict").className = "tip";
-    $("verdict").textContent = trick.tip;
+  then(2080, () => {
+    sideStart(trick, here);
+    if (trick !== PRANKS[0]) return sideShow();
+    $("made").replaceChildren(...trial.side.list[0].show()); // 言葉が、ボスのほうへ持っていかれる
+    const from = $("made").querySelector(".now").getBoundingClientRect(), to = $("road-boss").getBoundingClientRect();
+    if (still) return sideShow();
+    const word = Object.assign(document.createElement("i"), { className: "shot stolen", textContent: "？？？" });
+    word.style.left = `${from.x + from.width / 2}px`;
+    word.style.top = `${from.y + from.height / 2}px`;
+    $("trial").append(word);
+    word.animate([{ transform: "translate(-50%, -50%)" }, { transform: "translate(-50%, -110%) scale(1.15)", offset: .3 }, { transform: `translate(calc(-50% + ${to.x + to.width / 2 - from.x - from.width / 2}px), calc(-50% + ${to.y + to.height / 2 - from.y - from.height / 2}px)) scale(.6)` }], { duration: 800, easing: "ease-in", fill: "both" }).onfinish = () => word.remove();
+    then(800, sideShow);
   });
-  then(3100, () => { trial.open = true; });
 }
 function fightEnd(won) {
+  trial.more = won && lifeAfter() ? moreProblem() : null;
+  if (trial.more) { // まだ倒れていない
+    const p = queue[at];
+    trial.open = false;
+    bossScene("angry", "まだまだ！");
+    showAnswer(p);
+    $("verdict").className = "";
+    $("verdict").textContent = "答えが完成！　でも、ボスの体力が残っている";
+    $("trial-count").textContent = "";
+    $("trial-next").textContent = "もう1問で攻撃する";
+    $("trial-next").hidden = false;
+    if (trial.round > 1 && !trial.wrong.has(p)) revenge(p);
+    return void play("a").catch(() => {});
+  }
   if (won && trial.lord) trial.hp = 0;
   if (trial.lord) lordRoad(won ? "down" : "grin", won ? "魔王を倒した！" : "ニヤッ");
   else if (won) bossScene("down", "ボスを倒した！");
@@ -3245,7 +3741,7 @@ function fightEnd(won) {
   $("trial-next").textContent = "けっかを見る";
   $("trial-next").hidden = false;
   play("a").catch(() => {});
-  if (won && !trial.wrong.size) revenge(queue[at]);
+  if (won && (trial.round > 1 ? !trial.wrong.has(queue[at]) : !trial.wrong.size)) revenge(queue[at]);
 }
 function showAnswer(p) { // 答えを全部、はじめから見せる
   $("made").replaceChildren(...p.answer.map(([text, ways]) => (ways.length ? Object.assign(document.createElement("em"), { textContent: text }) : document.createTextNode(text))));
@@ -3253,7 +3749,9 @@ function showAnswer(p) { // 答えを全部、はじめから見せる
   $("ask-area").scrollTop += $("made").getBoundingClientRect().top - $("ask-area").getBoundingClientRect().top - 8;
 }
 $("trial-next").onclick = () => {
+  if (Date.now() - (trial.sealedAt ?? 0) < 500) return; // 決めるボタンの2度押しで、答えを飛ばさない
   if (trial.town) return town(queue[at], !trial.missed);
+  if (trial.more) return moreFight();
   if (!trial.hearts || trial.over) return goal();
   if (trial.done === trial.total) return trial.last ? fight() : goal();
   at++;
@@ -4025,7 +4523,7 @@ function bedDeal() { // 当てるたびに、8枚とも配り直す。残った�
   const part = bed.parts[bed.n], key = bedKey(part);
   bed.slips = 0;
   bed.open = true;
-  $("bed-ways").replaceChildren(...dealTiles(key, part, true, [twinOf(key, bed.parts.slice(0, bed.n).join("") + part.slice(0, part.indexOf(key)))]).shown.map((c, k) => {
+  $("bed-ways").replaceChildren(...stayPut([...$("bed-ways").children].map((b) => b.textContent), dealTiles(key, part, true, [twinOf(key, bed.parts.slice(0, bed.n).join("") + part.slice(0, part.indexOf(key)))]).shown).map((c, k) => {
     const b = document.createElement("button");
     b.textContent = c;
     b.style.animationDelay = `${k * .02}s`;
@@ -5771,6 +6269,7 @@ function home() {
   $("boss-field").hidden = !FIGHT || !saved.listen;
   choices("repeats", [false, true], "repeat", (v) => (v ? "オン" : "オフ"));
   choices("bosses", [false, true], "boss", (v) => (v ? "オン" : "オフ"), home);
+  choices("mixes", [true, false], "solo", (v) => (v ? "オフ" : "オン"));
   choices("gaps", GAPS, "gap", (v) => `${v}秒`);
   choices("voices", [...listed(), "音なし"], "voice", (v) => v);
   choices("speeds", SPEEDS, "speed", (v) => `${v}倍`);
