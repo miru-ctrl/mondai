@@ -869,6 +869,11 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #cut button { font: inherit; color: inherit; border: 0; } #cut-top, #cut-pages { flex: none; display: flex; align-items: center; justify-content: space-between; } #cut-top h2 { margin: 0; font: 400 1.375rem/1.4 var(--hand); color: inherit; } #cut-close, #cut-pages button, #cut-more { min-width: 48px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #dcebee; } #cut > p { flex: none; margin: 8px 0 10px; font-size: .9375rem; line-height: 1.6; color: inherit; } #cut-pages button { font-size: 1.375rem; } #cut-no { font-size: 1.125rem; }
 #cut-text { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; padding: 6px 0; font: 400 1.5rem/2.1 var(--hand); } #cut-text button { min-width: 0; min-height: 0; padding: 3px 1px; margin: 0; border-radius: 7px; background: none; line-height: 1.35; } #cut-text button[aria-pressed="true"] { background: #ffd76a; box-shadow: inset 0 0 0 1.5px #b87c12; }
 #cut-text span { white-space: nowrap; }
+#cut-pages { margin-top: 8px; } #cut-by { flex: none; display: flex; gap: 4px; margin-top: 8px; padding: 4px; border-radius: 14px; background: #dcebee; } #cut-by button { flex: 1; min-height: 44px; border-radius: 11px; background: none; } #cut-by button[aria-pressed="true"] { background: #1f5566; color: #fff; }
+#cut-text button:disabled { opacity: 1; color: inherit; } #cut-text button.kin { background: linear-gradient(#ca5e65, #ca5e65) 50% calc(100% - 3px) / 70% 3px no-repeat #ffd76a; } #cut-text button[aria-current] { background-color: #1f5566; color: #fff; box-shadow: none; }
+#kin { flex: none; margin-top: 8px; padding: 8px 12px 10px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1.5px #c9d9dc; } #kin[hidden], #cut-tip[hidden] { display: none; } #kin-top { display: flex; align-items: center; justify-content: space-between; } #kin-title { font-size: 1rem; } #cut #kin-close { min-height: 44px; padding: 0 12px; background: none; font-size: .9375rem; text-decoration: underline; text-underline-offset: 4px; }
+#kin-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 7px; max-height: min(150px, 24dvh); overflow-y: auto; padding: 2px; } #cut #kin-list button { min-width: 0; min-height: 44px; padding: 0; border-radius: 10px; background: #fff3dc; box-shadow: inset 0 0 0 1px #d9c08a; font: 400 1.375rem/1 var(--hand); } #cut #kin-list button[aria-pressed="true"] { background: #ffd76a; box-shadow: inset 0 0 0 2.5px #b87c12; } #kin-list small { grid-column: 1 / -1; font-size: .875rem; }
+#kin-form { display: flex; gap: 8px; margin-top: 8px; } #kin-type { box-sizing: border-box; flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; border: 1.5px solid #8fa9b0; border-radius: 10px; background: #fff; color: #1c3a4a; font: inherit; font-size: 1rem; } #cut #kin-form button { min-height: 44px; padding: 0 16px; border-radius: 10px; background: #dcebee; }
 #cut-foot { flex: none; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 10px; } #cut-note { margin: 0; font-size: .9375rem; line-height: 1.5; color: inherit; } #cut-more { flex: none; font-size: .9375rem; }
 #try-box { margin: auto; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); padding: 22px 20px 14px; border: 0; border-radius: 20px; background: #fff8e8; color: #1c3a4a; text-align: center; } #try-box::backdrop { background: rgb(6 20 32 / .6); }
 #quest #try-box .night { color: #fff; background: #1f5566; font-size: 1.0625rem; } #try-box h2 { margin: 0 0 8px; font: 400 min(1.375rem, 6vw)/1.4 var(--hand); color: inherit; } #try-box p { margin: 0 0 16px; font-size: .9375rem; line-height: 1.7; color: inherit; } #try-box button { display: block; width: 100%; min-height: 50px; margin-top: 10px; } #try-box .quiet { color: #1c3a4a; background: none; }
@@ -991,7 +996,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <button class="quiet" id="pick" hidden>アイコンを選んでホーム画面に入れる</button>
   <div class="tools">
     <button class="remove load">問題集を足す・入れ替える</button>
-    <button class="remove" id="cut-open">言葉の区切りを決める</button>
+    <button class="remove" id="cut-open">言葉の区切りと迷わせる字を決める</button>
     <button class="remove" id="copy">記録をコピーする</button>
     <button class="remove" id="paste">コピーした記録を入れる</button>
   </div>
@@ -1094,7 +1099,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="road" aria-hidden="true"></div>
     <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
-    <button id="cut-here" class="night" hidden>言葉の区切りを直す</button>
+    <button id="cut-here" class="night" hidden>区切り・迷わせる字を直す</button>
     <button id="seal" class="gold" hidden>答え合わせ</button>
   </div>
   <div id="goal" class="sheet" hidden>
@@ -1130,9 +1135,11 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 <p id="notice" role="status" hidden></p>
 <dialog id="cut" aria-labelledby="cut-title">
   <div id="cut-top"><h2 id="cut-title">言葉の区切り</h2><button id="cut-close">閉じる</button></div>
-  <p>色のついた字を、ぼうけんで自分で選びます。字を押すと、色がついたり消えたりします。</p>
+  <div id="cut-by"><button id="cut-by-word" aria-pressed="true">区切り</button><button id="cut-by-kin" aria-pressed="false">迷わせる字</button></div>
+  <p id="cut-tip"></p>
   <div id="cut-pages"><button id="cut-prev" aria-label="前の問題">‹</button><b id="cut-no"></b><button id="cut-next" aria-label="次の問題">›</button></div>
   <div id="cut-text"></div>
+  <div id="kin" hidden><div id="kin-top"><b id="kin-title"></b><button id="kin-close">たたむ</button></div><div id="kin-list"></div><form id="kin-form"><input id="kin-type" aria-label="ほかの字を入れる" placeholder="ほかの字を入れる" autocomplete="off" enterkeyhint="done"><button>入れる</button></form></div>
   <div id="cut-foot"><p id="cut-note" role="status"></p><button id="cut-more" hidden></button></div>
 </dialog>
 <dialog id="ask" aria-labelledby="ask-title">
@@ -1154,7 +1161,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, sealed: false, cuts: [], solo: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, solved: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, sealed: false, cuts: [], kins: [], solo: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, solved: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1749,6 +1756,7 @@ $("paste").onclick = async () => {
   saved.boss = from.boss === true;
   saved.solo = from.solo === true;
   saved.sealed = from.sealed === true;
+  saved.kins = (Array.isArray(from.kins) ? from.kins : []).filter((c) => Array.isArray(c) && typeof c[0] === "string" && c[0].length < 40 && typeof c[1] === "string" && c[1] && c[1].length <= SHOWN && new Set(c[1]).size === c[1].length).map(([head, kin, only]) => (typeof only === "string" ? [head, kin, only] : [head, kin]));
   saved.cuts = (Array.isArray(from.cuts) ? from.cuts : []).filter((c) => Array.isArray(c) && typeof c[0] === "string" && c[0].length < 40 && Number.isInteger(c[1]) && c[1] >= 0 && c[1] < c[0].length && typeof c[2] === "boolean").map(([text, k, on, only]) => (typeof only === "string" ? [text, k, on, only] : [text, k, on]));
   saved.beaten = size(from.beaten);
   saved.weak = Object.fromEntries(Object.entries(from.weak ?? {}).filter(([number, v]) => /^\d{3}-\d{2,3}$/.test(number) && v === true));
@@ -2569,8 +2577,7 @@ const STILL = /[\s、。，．！？「」『』（）()［］・…―〈〉《
 let cutAt = 0, cutLast = null;
 function openCut(p) {
   cutAt = Math.max(0, problems.indexOf(p));
-  cutLast = null;
-  drawCut();
+  setMode(false);
   $("cut").showModal();
   $("cut-text").scrollTop = 0;
 }
@@ -2583,7 +2590,12 @@ function drawCut() {
     const b = document.createElement("button");
     b.textContent = c;
     b.setAttribute("aria-pressed", heads.has(index));
-    b.onclick = () => setCut(index);
+    if (kinMode) {
+      b.disabled = !heads.has(index);
+      if (heads.has(index) && kinOf(c, text.slice(0, index), p.number)) b.className = "kin";
+      if (kin?.at === index) b.setAttribute("aria-current", "true");
+      b.onclick = () => openKin(index);
+    } else b.onclick = () => setCut(index);
     return b;
   }));
   for (const b of $("cut-text").querySelectorAll("button")) { // 「、」や「。」だけが、次の行へ行かないように
@@ -2594,9 +2606,11 @@ function drawCut() {
     keep.append(b);
     while (mark?.nodeType === 3 && !/[「『（(［〈《]/.test(mark.data)) { const next = mark.nextSibling; keep.append(mark); mark = next; }
   }
-  $("cut-more").hidden = !cutLast?.others && !cutLast?.only;
-  $("cut-more").textContent = cutLast?.only ? "ほかの問題も同じにする" : "この問題だけにする";
-  if (!cutLast) $("cut-note").textContent = "";
+  drawKin();
+  const last = kinMode ? kin : cutLast;
+  $("cut-more").hidden = !last?.others && !last?.only;
+  $("cut-more").textContent = last?.only ? "ほかの問題も同じにする" : "この問題だけにする";
+  if (!last) $("cut-note").textContent = "";
 }
 function setCut(at) {
   const p = problems[cutAt], text = whole(p), heads = headsOf(p), on = !heads.includes(at);
@@ -2616,6 +2630,10 @@ function setCut(at) {
   drawCut();
 }
 $("cut-more").onclick = () => {
+  if (kinMode) {
+    kin.only = kin.only ? undefined : problems[cutAt].number;
+    return saveKin();
+  }
   const { word, k, on, only } = cutLast, p = problems[cutAt], at = whole(p).indexOf(word);
   saved.cuts = saved.cuts.filter((c) => !(c[0] === word && c[1] === k));
   if (only || headsOf(p).includes(at + k) !== on) saved.cuts.push(only ? [word, k, on] : [word, k, on, p.number]);
@@ -2624,7 +2642,7 @@ $("cut-more").onclick = () => {
   save();
   drawCut();
 };
-for (const [id, step] of [["cut-prev", -1], ["cut-next", 1]]) $(id).onclick = () => { cutAt = (cutAt + step + problems.length) % problems.length; cutLast = null; drawCut(); $("cut-text").scrollTop = 0; };
+for (const [id, step] of [["cut-prev", -1], ["cut-next", 1]]) $(id).onclick = () => { cutAt = (cutAt + step + problems.length) % problems.length; cutLast = kin = null; drawCut(); $("cut-text").scrollTop = 0; };
 $("cut-close").onclick = () => $("cut").close();
 $("cut-open").onclick = () => { if (problems.length) openCut(problems[0]); };
 $("cut-here").onclick = () => openCut(queue[at]);
@@ -2636,6 +2654,128 @@ const HIRA = [..."あいうえおかきくけこさしすせそたちつてと�
 const isHira = (c) => /[ぁ-ん]/.test(c);
 const TWINS = [[/[（(]$/, { 正: "高悲", 高: "正悲", 悲: "正高", 御: "改教一末執口歎", 改: "御教一末執口歎", 教: "御改一末執口歎", 一: "御改教末執口歎", 末: "御改教一執口歎", 執: "御改教一末口歎", 口: "御改教一末執歎", 歎: "御改教一末執口", 涅: "大観阿般因華", 大: "涅観阿般因華", 観: "涅大阿般因華", 阿: "涅大観般因華", 般: "涅大観阿因華", 因: "涅大観阿般華", 華: "涅大観阿般因" }], [/[（(]御$/, { 文: "一遺伝", 一: "文遺伝", 遺: "文伝一", 伝: "文遺一" }], [/[（(『「]教行信証[』」]?$/, { 総: "後信行証化真", 後: "総信行証化真", 信: "総後行証化真", 行: "総後信証化真", 証: "総後信行化真", 化: "総後信行証真", 真: "総後信行証化" }], [/[（(]大$/, { 無: "阿集", 阿: "無集", 集: "無阿" }], [/[（(]阿$/, { 弥: "含", 含: "弥" }], [/申し$/, { み: "乱", 乱: "み" }], [/$/, { 呵: "駆", 駆: "呵" }]]; // 前の字と、まよわせる字の組。「（御」のあとは、書物の名前の2文字目、「申し」のあとは「みだす」か「乱す」か
 const twinOf = (c, before) => TWINS.find(([head, kin]) => kin[c] && head.test(before))?.[1][c] ?? "";
+// ---- 迷わせる字を、自分で選ぶ ----
+const kinOf = (c, before, number, rules = saved.kins) => { // この問題だけの決まり、自分の決まり、前からある組の順
+  const own = (only) => rules.findLast(([head, kin, n]) => n === only && kin.includes(c) && ("^" + before).endsWith(head));
+  const rule = own(number) ?? own(undefined);
+  return rule ? rule[1].replace(c, "") : twinOf(c, before);
+};
+function twinAt(text, spot) { // text は答えの全部か、ボス戦で2つに分けた片方
+  const p = problems.find((p) => { const all = whole(p); return all.startsWith(text) || all.endsWith(text); });
+  if (!p) return twinOf(text[spot], text.slice(0, spot));
+  const all = whole(p), at = spot + (all.startsWith(text) ? 0 : all.length - text.length);
+  return kinOf(all[at], all.slice(0, at), p.number);
+}
+function kinHead(text, at, heads) { // 「同じ言葉のあと」を見分けるための、前の言葉。「（」があれば、そこから
+  const from = Math.max(heads.filter((h) => h < at).at(-1) ?? 0, at - 8), head = text.slice(from, at), open = Math.max(...[..."「『（(［〈《"].map((c) => head.lastIndexOf(c)));
+  return open >= 0 ? head.slice(open) : (from ? "" : "^") + head;
+}
+function kinSet(rules, head, before, c, kin, only, number) { // c の組を c + kin にする。組をぬけた字どうしは、組のまま
+  const group = (x) => x + kinOf(x, before, number, rules), all = c + kin, sets = [all];
+  if ([...group(c)].sort().join("") === [...all].sort().join("") && !only === !kinOnly(rules, c, before, number)) return rules;
+  for (const x of group(c) + kin) {
+    const rest = [...group(x)].filter((y) => !all.includes(y) && !sets.some((s) => s.includes(y))).join("");
+    if (rest) sets.push(rest);
+  }
+  const moved = sets.join("");
+  return [...rules.map(([h, k, n]) => (h === head && n === only ? [h, [...k].filter((x) => !moved.includes(x)).join(""), ...(n ? [n] : [])] : [h, k, ...(n ? [n] : [])])).filter(([, k]) => k), ...sets.map((s) => [head, s, ...(only ? [only] : [])])];
+}
+const kinOnly = (rules, c, before, number) => (rules.some(([head, kin, n]) => n === number && kin.includes(c) && ("^" + before).endsWith(head)) ? number : undefined);
+const KIN_CHAR = /^[\p{L}\p{N}々ー]$/u;
+let kinMode = false, kin = null; // kin は、今選んでいる字
+function kinTiles() { // すすめる字。ほかの問題で同じ言葉のあとに来る字と、形が似た字
+  const { c, head } = kin, near = [], list = [...kin.set];
+  for (const p of problems) {
+    const text = whole(p);
+    for (const at of headsOf(p)) {
+      let same = 0;
+      while (same < head.length && ("^" + text)[at - same] === head[head.length - 1 - same]) same++;
+      if (text[at] !== c && KIN_CHAR.test(text[at]) && (same === head.length || same > 1)) near.push([text[at], same]);
+    }
+  }
+  near.sort((a, b) => b[1] - a[1]);
+  const add = (all, most) => { let n = 0; for (const x of all) if (n < most && x !== c && !list.includes(x)) { list.push(x); n++; } };
+  add(near.map(([x]) => x), 10);
+  if (!kin.wait) add(alike(c), SHOWN - 1);
+  return list;
+}
+function readyKin() { // 似た字を探す用意。画面が止まらないように、少しずつ
+  if (!$("cut").open || !kinMode) return;
+  if (moreFaces(24)) return void setTimeout(readyKin, 30);
+  if (!kin?.wait) return;
+  kin.wait = false;
+  for (const x of kinTiles()) if (!kin.tiles.includes(x)) kin.tiles.push(x);
+  drawKin();
+}
+function openKin(at) {
+  const p = problems[cutAt], text = whole(p), heads = headsOf(p), c = text[at], before = text.slice(0, at);
+  if (kin?.at === at) kin = null;
+  else {
+    kin = { at, c, before, head: kinHead(text, at, heads), rules: saved.kins, set: [...kinOf(c, before, p.number)], only: kinOnly(saved.kins, c, before, p.number), wait: !isHira(c) && !isKana(c) && (!faces || faces.length < kanji.length) };
+    kin.tiles = kinTiles();
+  }
+  $("cut-note").textContent = "";
+  drawCut();
+  if (!kin) return;
+  $("kin-list").scrollTop = 0;
+  $("cut-text").querySelector("[aria-current]")?.scrollIntoView({ block: "center" });
+  if (kin.wait) readyKin();
+}
+function saveKin() {
+  const p = problems[cutAt], state = () => new Map(problems.map((q) => [q, headsOf(q).map((h) => [...kinOf(whole(q)[h], whole(q).slice(0, h), q.number)].sort().join("")).join()]));
+  saved.kins = kin.rules;
+  const old = state();
+  saved.kins = kinSet(kin.rules, kin.head, kin.before, kin.c, kin.set.join(""), kin.only, p.number);
+  const now = state();
+  kin.others = problems.filter((q) => q !== p && old.get(q) !== now.get(q)).length;
+  $("cut-note").textContent = kin.only ? "この問題だけで使います。" : kin.others ? `ほかの${kin.others}問でも使われます。` : "変えました。";
+  save();
+  drawCut();
+}
+function pickKin(c) {
+  const on = kin.set.includes(c);
+  if (!on && kin.set.length >= SHOWN - 1) return void ($("cut-note").textContent = `選べるのは${SHOWN - 1}つまでです。どれかを外してください。`);
+  kin.set = on ? kin.set.filter((x) => x !== c) : [...kin.set, c];
+  saveKin();
+}
+function typeKin() { // 候補にない字を、自分で入れる
+  const typed = [...new Set($("kin-type").value.normalize("NFC"))].filter((x) => KIN_CHAR.test(x) && x.length === 1 && x !== kin.c), fresh = typed.filter((x) => !kin.set.includes(x));
+  if (!typed.length) return void ($("cut-note").textContent = "ほかの字を入れてください。");
+  $("kin-type").value = "";
+  kin.tiles = [...new Set([...typed, ...kin.tiles])];
+  const room = SHOWN - 1 - kin.set.length;
+  kin.set = [...kin.set, ...fresh.slice(0, room)];
+  saveKin();
+  if (fresh.length > room) $("cut-note").textContent = `選べるのは${SHOWN - 1}つまでです。どれかを外してください。`;
+  $("kin-list").scrollTop = 0;
+}
+function drawKin() {
+  $("kin").hidden = !kin;
+  $("cut-tip").hidden = !!kin;
+  if (!kin) return;
+  $("kin-title").textContent = `「${kin.c}」と並べる字　${kin.set.length} / ${SHOWN - 1}`;
+  $("kin-list").replaceChildren(...kin.tiles.map((c) => {
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.setAttribute("aria-pressed", kin.set.includes(c));
+    b.onclick = () => pickKin(c);
+    return b;
+  }), ...(kin.wait ? [Object.assign(document.createElement("small"), { textContent: "似た字を探しています…" })] : []));
+}
+function setMode(on) {
+  kinMode = on;
+  kin = cutLast = null;
+  $("cut-by-word").setAttribute("aria-pressed", !on);
+  $("cut-by-kin").setAttribute("aria-pressed", on);
+  $("cut-title").textContent = on ? "迷わせる字" : "言葉の区切り";
+  $("cut-tip").textContent = on ? "色のついた字を押すと、いっしょに並べて迷わせる字を選べます。赤い線は、もう選んである字です。" : "色のついた字を、ぼうけんで自分で選びます。字を押すと、色がついたり消えたりします。";
+  drawCut();
+  if (on) readyKin();
+}
+$("cut-by-word").onclick = () => setMode(false);
+$("cut-by-kin").onclick = () => setMode(true);
+$("kin-close").onclick = () => openKin(kin.at);
+$("kin-form").onsubmit = (e) => { e.preventDefault(); typeKin(); };
 function dealTiles(word, avoid = word, start = false, twins = []) { // twins は、答えの字ごとの、まよわせる字
   const others = new Set();
   for (const p of problems) if (p.question !== null) for (const w of wordsIn(whole(p))) for (const c of w.word) if (c !== '々' && !avoid.includes(c)) others.add(c);
@@ -2749,7 +2889,7 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
     [two[n], two[k]] = [two[k], two[n]];
   }
   // ひらがなの出番が終わったら、残ったひらがなを全部、漢字に替える
-  if (!more) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n)) two.push(n); });
+  if (!more) shown.forEach((c, n) => { if (n !== at && isHira(c) && !two.includes(n) && !deck.twins.slice(letters, deck.next).join("").includes(c)) two.push(n); });
   const left = shown.filter((c, n) => !two.includes(n) && isHira(c)).length + (kanaIn ? 1 : 0);
   two.forEach((n, k) => { shown[n] = fresh[k] ?? ((more && (kanaIn || left < LEADS) ? spareHira(deck) : "") || spareTile(deck) || shown[n]); });
   stayPut(old, shown);
@@ -2836,7 +2976,7 @@ function askWord(base = 0) { // base は、まとまりの何番目の字から�
   $("verdict").className = "";
   $("verdict").textContent = "";
   $("ways").className = trial.fight ? "tiles boss" : "tiles";
-  trial.deck = dealTiles(heads.slice(base).map((k) => word[k]).join(""), word, !trial.hole, heads.slice(base).map((k) => twinOf(word[k], text.slice(0, spots[k]))));
+  trial.deck = dealTiles(heads.slice(base).map((k) => word[k]).join(""), word, !trial.hole, heads.slice(base).map((k) => twinAt(text, spots[k])));
   trial.pressed = null;
   stayPut([...$("ways").children].map(letterOn), trial.deck.shown);
   layTiles();
@@ -3572,7 +3712,7 @@ function sideShow() { // いたずらの問いを1つ出す
   }
   if (item.alike) trial.deck = { shown: mix([word[at], ...alike(word[at])]) };
   else {
-    trial.deck = dealTiles(rest.map((k) => word[k]).join(""), word, false, rest.map((k) => twinOf(word[k], text.slice(0, spots[k]))));
+    trial.deck = dealTiles(rest.map((k) => word[k]).join(""), word, false, rest.map((k) => twinAt(text, spots[k])));
     stayPut([...$("ways").children].map(letterOn), trial.deck.shown);
   }
   layTiles();
@@ -4535,7 +4675,7 @@ function bedDeal() { // 当てるたびに、8枚とも配り直す。残った�
   const part = bed.parts[bed.n], key = bedKey(part);
   bed.slips = 0;
   bed.open = true;
-  $("bed-ways").replaceChildren(...stayPut([...$("bed-ways").children].map((b) => b.textContent), dealTiles(key, part, true, [twinOf(key, bed.parts.slice(0, bed.n).join("") + part.slice(0, part.indexOf(key)))]).shown).map((c, k) => {
+  $("bed-ways").replaceChildren(...stayPut([...$("bed-ways").children].map((b) => b.textContent), dealTiles(key, part, true, [twinAt(bed.parts.join(""), bed.parts.slice(0, bed.n).join("").length + part.indexOf(key))]).shown).map((c, k) => {
     const b = document.createElement("button");
     b.textContent = c;
     b.style.animationDelay = `${k * .02}s`;
