@@ -921,8 +921,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #town.fest :is(.rival-at, .peep-at) { visibility: hidden; } #town.dawn #town-voice { color: #1d3d4a; }
 .drift { animation: tw-drift 44s ease-in-out infinite alternate; } @keyframes tw-drift { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
 #town.noon, #town.noon #town-land path[fill^="#"], #town.noon #town-land path[stroke="#aeb79e"], #town.noon :is(h2, #town-of, #town-n) { animation-name: none !important; }
-@media (prefers-reduced-motion: reduce) { .drift { animation: none; } }
-.arm { transform-box: fill-box; transform-origin: 100% 100%; } .flap { animation: tw-flap .26s ease-in-out infinite alternate; } @keyframes tw-flap { to { transform: scaleX(.25); } }
+@media (prefers-reduced-motion: reduce) { .drift, #quest .chou-w { animation: none; } }
+.arm { transform-box: fill-box; transform-origin: 100% 100%; } .chou-w { transform-box: fill-box; transform-origin: 50% 100%; animation: tw-flap .26s ease-in-out infinite alternate; } @keyframes tw-flap { to { transform: scaleX(.25); } }
 #gold-photo { position: absolute; inset: 0; pointer-events: none; border: 11px solid #fffaf000; border-bottom-width: calc(env(safe-area-inset-bottom) + 22px); border-radius: 4px; box-sizing: border-box; } #gold-photo i { position: absolute; inset: -11px -11px -60px; background: #fffdf2; opacity: 0; }
 #town:has(#gold-photo) #town-voice { z-index: 1; color: #5a4636; } #town:has(#gold-photo) #town-fest { left: 24px; }
 .tea { animation: tw-tea 2.6s ease-out infinite; } @keyframes tw-tea { from { transform: translateY(2px); opacity: 0; } 40% { opacity: .75; } to { transform: translateY(-5px); opacity: 0; } }
@@ -957,6 +957,26 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #lands-list span { display: block; font-size: .875rem; line-height: 1.4; } #lands-list small { display: flex; justify-content: center; gap: 12px; padding: 3px 0 11px; font-size: .8125rem; color: #574c78; }
 #lands-list i { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 99px; background: var(--yellow); font: 400 .875rem/1.4 var(--hand); }
 @media (prefers-reduced-motion: reduce) { #lands { animation: none; } #lands.bye { transition: none; } }
+
+#scroll { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; gap: 14px; padding: calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 22px); background: rgb(var(--panel)); color: #fff; animation: lands .22s ease-out; }
+#scroll[hidden], #scroll [hidden] { display: none; }
+#scroll-bar { flex: none; display: grid; grid-template-columns: 84px 1fr 84px; align-items: center; } #scroll-back { justify-self: start; } #scroll-bar h2 { font: 400 min(1.25rem, 5.2vw)/1.3 var(--hand); text-align: center; white-space: nowrap; } #scroll-page { justify-self: end; font-size: .9375rem; }
+#scroll-body { flex: 1; min-height: 0; overflow-y: auto; border-radius: 20px; padding: 18px 14px; background: #fdf5e0; color: #3b2a1e; -webkit-overflow-scrolling: touch; }
+#scroll.got { background: linear-gradient(#12304f, #2b6478 60%, #37634d); } #scroll.got #scroll-body { background: none; color: #fff; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(16px, 2vh); text-align: center; }
+#scroll.got h3 { font: 400 min(1.875rem, 4.4vh)/1.35 var(--hand); color: #ffe9b0; } #scroll.got h4 { font: 400 min(1.625rem, 3.8vh)/1.3 var(--hand); } #scroll.got p { font-size: .9375rem; }
+#scroll .maki { width: min(260px, 34vh); height: auto; } #scroll .maki text, #room-list .maki text { font-family: var(--hand); }
+#scroll-two { display: flex; justify-content: center; gap: 30px; } #scroll-two img { height: min(230px, 25vh); width: auto; }
+.talk { display: flex; gap: 9px; margin-bottom: 14px; } .talk.si { flex-direction: row-reverse; }
+.talk i { flex: none; width: 50px; height: 50px; border-radius: 50%; overflow: hidden; background: #cfe8dc; } .talk.si i { background: #dcdcf3; } .talk i img { display: block; width: 190%; max-width: none; margin: 1px 0 0 -45%; }
+.talk p { background: #fff; border-radius: 16px; padding: 9px 13px; font-size: 1rem; line-height: 1.6; word-break: auto-phrase; } .talk.si p { background: #e9e8fa; } .talk mark { background: linear-gradient(transparent 62%, #ffd86b 62%); color: inherit; font-weight: 700; }
+.nb { white-space: nowrap; }
+.money { background: #fff; border-radius: 16px; padding: 12px 13px; font-size: .875rem; } .money div { display: flex; align-items: center; margin-top: 6px; } .money span { flex: none; width: 88px; } .money u, .money s { text-decoration: none; text-align: center; padding: 5px 0; background: #8fd0a8; border-radius: 6px; white-space: nowrap; } .money s { background: #e3d3c4; margin-left: 2px; font-size: .75rem; padding: 6.5px 0; }
+.recall { text-align: center; padding: 4px 0 16px; } .recall p { font: 400 min(1.3125rem, 5.4vw)/1.75 var(--hand); word-break: auto-phrase; } .recall b { display: inline-block; min-width: 3.4em; border-bottom: 3px solid #4b8f6d; color: #23633f; letter-spacing: .1em; } .recall em { display: inline-block; margin-top: 8px; padding: 3px 18px; border-radius: 99px; background: #d8efdf; color: #1f6040; font-style: normal; font-weight: 700; }
+.recall div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 270px; margin: 14px auto 0; } .recall button { min-height: 52px; border-radius: 14px; background: #fff; color: #3b2a1e; box-shadow: 0 3px 0 #dcc99c; font: 400 1.375rem/1 var(--hand); } .recall button:disabled { opacity: .35; }
+#scroll-note { margin-top: 4px; text-align: center; font-size: .75rem; line-height: 1.6; color: #6d5845; }
+#scroll-go, #scroll-later { flex: none; }
+#quest #room-list section.shelf > div { display: block; } #room-list .shelf button { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 10px 12px; text-align: left; font-size: 1rem; } #room-list .shelf svg { flex: none; width: 74px; height: auto; margin: 0; background: none; } #room-list .shelf small { display: block; margin-top: 2px; font-size: .8125rem; color: var(--yellow); }
+@media (prefers-reduced-motion: reduce) { #scroll { animation: none; } }
 </style>
 </head>
 <body>
@@ -1151,6 +1171,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <button id="room-open" class="gold" hidden></button>
     <div id="room-list"></div>
   </div>
+  <div id="scroll" role="dialog" aria-labelledby="scroll-title" hidden><div id="scroll-bar"><button id="scroll-back" class="night">‹ もどる</button><h2 id="scroll-title"></h2><span id="scroll-page"></span></div><div id="scroll-body"></div><button id="scroll-go" class="gold"></button><button id="scroll-later" class="night">あとで読む</button></div>
   <div id="look" class="sheet" hidden>
     <div class="bar-top"><h2>まちがえた所</h2><button id="look-back" class="night">‹ もどる</button></div>
     <p id="look-note">まちがえた所を、赤くしています。</p>
@@ -1189,7 +1210,7 @@ const READ = 6; // 音なしで聞き流すとき、1秒に読む文字の数（
 
 // 記録。この端末の中だけに残す
 const KEY = "mondai-app";
-let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, sealed: false, cuts: [], kins: [], solo: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, chain: { now: 0, best: 0 }, lamps: {}, solved: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
+let saved = { results: {}, grown: {}, run: 0, best: 0, book: null, places: {}, listen: false, repeat: false, sealed: false, cuts: [], kins: [], solo: false, boss: false, beaten: 0, quest: {}, weak: {}, days: {}, kept: {}, backDay: null, champ: {}, rolls: [], read: [], chain: { now: 0, best: 0 }, lamps: {}, solved: {}, deep: {}, crown: {}, favor: { day: 0, again: null, seen: {} }, eve: 0, rival: { miss: {}, now: null, day: 0, lost: false, gone: {} }, fell: {}, hay: { day: 0, wins: 0, best: 0, seen: false }, bloom: {}, gift: {}, fest: {}, sun: {}, tale: false, trips: {}, daily: null, found: [], wear: {}, mute: {}, bed: null, gap: 5, voice: null, speed: 1, limit: 0, limits: [] };
 try { saved = { ...saved, ...JSON.parse(localStorage.getItem(KEY)) }; } catch {}
 let lordTry = null; // 試験用のラスボス。遊んでいる間は記録を書きこまず、終わったら始める前にもどす
 const save = () => { if (lordTry) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
@@ -1809,6 +1830,8 @@ $("paste").onclick = async () => {
   const whole0 = (n) => (Number.isInteger(n) && n > 0 ? n : 0), run0 = whole0(from.chain?.now);
   saved.chain = { now: run0, best: Math.max(run0, whole0(from.chain?.best)) };
   saved.champ = Object.fromEntries(Object.entries(from.champ ?? {}).filter(([book, n]) => (numbers(Number(book)) || book === String(ALL)) && Number.isInteger(n) && n > 0));
+  saved.rolls = [...new Set(Array.isArray(from.rolls) ? from.rolls : [])].filter((n) => Number.isInteger(n) && numbers(n));
+  saved.read = [...new Set(Array.isArray(from.read) ? from.read : [])].filter((n) => Number.isInteger(n) && n >= 0 && n < saved.rolls.length);
   saved.kept = {};
   for (const [book, list] of Object.entries(from.kept ?? {})) {
     if (!numbers(Number(book)) && book !== String(ALL)) continue;
@@ -1956,7 +1979,7 @@ function drawSky() {
 }
 for (const [id, name] of [["quest", "data-sky"], ["town", "class"], ["bed", "class"]]) new MutationObserver(relight).observe($(id), { attributeFilter: [name] });
 $("sky-next").onclick = () => { skyPick = (skyPick + 1) % SKIES.length; drawSky(); };
-function view(name) { hayEnd(); $("hay-visit")?.remove(); if (!["trial", "goal", "look"].includes(name)) lordTryEnd(); drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove();  if (name === "gate") openMouth(); else shutMouth(); settle(); }
+function view(name) { hayEnd(); $("scroll").hidden = true; $("hay-visit")?.remove(); if (!["trial", "goal", "look"].includes(name)) lordTryEnd(); drawSky(); for (const id of ["gate", "map", "trial", "goal", "look", "chest", "room", "town", "bed"]) $(id).hidden = id !== name; topColor(); if (name !== "bed") bed = null; townTurn++; for (const id of ["cutin", "lord-in", "lord-cut", "lord-light"]) $(id)?.remove(); $("party")?.remove();  if (name === "gate") openMouth(); else shutMouth(); settle(); }
 
 // 入り口。押した所から夕焼けが広がる。途中で押すと、すぐにそろう
 let opening = [], closing = false;
@@ -4152,6 +4175,12 @@ function lordGoal() {
   $("goal-map").hidden = $("goal-links").hidden = false;
   $("goal-go").textContent = first ? "朝の景色を見る" : left ? "スタート画面へ" : "もう一度挑戦する";
   $("goal-go").onclick = left ? () => { stop(); gate(); } : lordFight;
+  const roll = left ? winScroll(name === lordName(true)) : -1;
+  if (roll >= 0) { // 初めて本気の魔王を倒した号では、巻物が先
+    $("goal-news").textContent = "魔王がかくしていた巻物を、見つけた！";
+    $("goal-go").textContent = "巻物を見る";
+    $("goal-go").onclick = () => { stop(); openScroll(roll, "got", gate); };
+  }
   $("goal-map").onclick = () => map(goingTo());
   $("goal-look").hidden = !wrong.size;
   $("goal-look").onclick = () => look(wrong);
@@ -4854,10 +4883,116 @@ function drawScene() {
   const left = boxes();
   $("gate-room").innerHTML = `飾り${left ? `<b>${left}</b>` : ""}`;
   $("gate-room").setAttribute("aria-label", left ? `飾り。宝箱が${left}個とどいています` : "飾り");
-  $("gate-room").hidden = !left && !n;
+  $("gate-room").hidden = !left && !n && !scrollsHeld();
   $("gate-news").hidden = !grew;
   if (grew) $("gate-news").innerHTML = `<span>飾りが${grew}個になった！</span>${nano ? "" : `<br>${STEPS.find(([s]) => s === grew)[1]}`}`;
   news = null;
+}
+
+// ---- お金の巻物: 号の本気の魔王を倒すと、1本ずつ手に入る。倒した順に開く。中身は公式の情報で確かめて書く ----
+const SCROLLS = [{
+  name: "NISAって何？", checked: "金融庁のページで、2026年12月30日に確かめた内容です。制度は変わることがあります。",
+  pages: [[
+    ["to", "NISAって、よく聞くけど、何を買うの？"],
+    ["si", "NISAは、買うものの名前じゃないよ。<mark>投資でふえた分に、税金がかからない口座</mark>のこと。"],
+    ["to", "税金って、そんなにかかるの？"],
+    ["si", "ふつうの口座だと、ふえた分の約20％。1万円ふえたら、<span class=\"nb\">約2,000円</span>だよ。"],
+    ["", '<b>1万円ふえたとき、手元に残るお金</b><div><span>ふつうの口座</span><u style="width:46%">約8,000円</u><s style="width:12%">税金</s></div><div><span>NISA</span><u style="width:58.6%">10,000円</u></div>'],
+  ], [
+    ["to", "じゃあ、NISAなら必ず得するんだ！"],
+    ["si", "それはちがうよ。投資だから、<mark>入れたお金より減ることもある</mark>。NISAでも、それは同じ。"],
+    ["to", "そっか。いくらでも入れていいの？"],
+    ["si", "18歳からの上限は、1年に360万円、全部で1,800万円。でも、上限まで入れなくていいんだよ。"],
+    ["to", "口座は、いくつも作れる？"],
+    ["si", "1人に1つだけ。だから、どこで作るかは、ゆっくり選ぼう。"],
+  ]],
+  recall: [["NISAは、投資でふえた分に、", "税金", "がかからない口座。", "利手息料"], ["NISAでも、入れたお金より", "減る", "ことがある。", "増え戻残"]],
+}];
+const makiPicture = (n) => `<svg class="maki" viewBox="0 0 220 130" aria-hidden="true"><path d="M34 26H186V104H34z" fill="#fff4d6"/><path d="M34 90H186V104H34z" fill="#f0dcae"/><rect x="18" y="14" width="22" height="102" rx="11" fill="#d9a45f"/><rect x="180" y="14" width="22" height="102" rx="11" fill="#d9a45f"/><path d="M32 14a11 11 0 0 1 8 11v80a11 11 0 0 1-8 11zM194 14a11 11 0 0 1 8 11v80a11 11 0 0 1-8 11z" fill="#bd8546"/><text x="110" y="60" text-anchor="middle" font-size="20" fill="#4a2f1c">お金の巻物</text><text x="110" y="84" text-anchor="middle" font-size="15" fill="#7a5636">${n + 1}本目</text></svg>`;
+const scrollsHeld = () => Math.min(saved.rolls.length, SCROLLS.length); // まだ書いていない巻物は、できた時に本だなへ入る
+function winScroll(real) { // 本気の魔王に勝ったとき。号ごとに1回だけ。手に入れば、その番号を返す
+  if (!real || saved.book === ALL || saved.rolls.includes(saved.book)) return -1;
+  saved.rolls.push(saved.book);
+  save();
+  return saved.rolls.length <= SCROLLS.length ? saved.rolls.length - 1 : -1;
+}
+function openScroll(n, step, leave) { // step: got = 手に入れた所、0から = 会話、最後 = 思い出す
+  const roll = SCROLLS[n], page = typeof step === "number" ? roll.pages[step] : null, body = $("scroll-body"), end = step === roll.pages.length;
+  const face = (img, key) => { if (PORTRAITS[key]) img.src = pictures[key] ??= URL.createObjectURL(webpOf(key)); }; // 紙の上なので、空の光は当てない
+  $("scroll").className = step === "got" ? "got" : "";
+  $("scroll-title").textContent = step === "got" ? "" : end ? "思い出してみよう" : roll.name;
+  $("scroll-page").textContent = page ? `${step + 1} / ${roll.pages.length}` : "";
+  $("scroll-back").hidden = step === "got";
+  $("scroll-back").onclick = step ? () => openScroll(n, step - 1, leave) : leave;
+  $("scroll-later").hidden = step !== "got";
+  $("scroll-later").onclick = leave;
+  $("scroll-go").hidden = end;
+  $("scroll-go").textContent = step === "got" ? "読む（2分くらい）" : step === roll.pages.length - 1 ? "思い出してみる" : "つぎへ";
+  $("scroll-go").onclick = () => openScroll(n, step === "got" ? 0 : step + 1, leave);
+  body.replaceChildren();
+  if (step === "got") {
+    body.innerHTML = `<h3>${saved.rolls[n]}号の答えを、<br>全部取りもどした！</h3>${makiPicture(n)}<h4>「${roll.name}」</h4><p>魔王がかくしていた巻物を、手に入れた。</p><div id="scroll-two"><img alt=""><img alt=""></div>`;
+    const [a, b] = body.querySelectorAll("img");
+    face(a, "cheer-tomo-happy"); face(b, "cheer-shiori-happy");
+  } else if (page) {
+    for (const [who, text] of page) {
+      const line = document.createElement("div");
+      line.className = who ? `talk ${who}` : "money";
+      line.innerHTML = who ? `<i><img alt="${who === "to" ? "トモ" : "シオリ"}"></i><p>${text}</p>` : text;
+      if (who) face(line.querySelector("img"), who === "to" ? "cheer-tomo-good" : "cheer-shiori-good");
+      body.append(line);
+    }
+  } else recallScroll(roll, 0, body, n, leave);
+  body.scrollTop = 0;
+  $("scroll").hidden = false;
+}
+function recallScroll(roll, i, body, n, leave) { // 答えの字を、順に押す。まちがえた字は、うすくなるだけ
+  const [before, word, after, others] = roll.recall[i], part = document.createElement("div"), keys = document.createElement("div");
+  part.className = "recall";
+  part.innerHTML = `<p>${before}<b aria-live="polite">&nbsp;</b>${after}</p>`;
+  let got = "";
+  keys.append(...mix([...word, ...others]).map((c) => {
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.onclick = () => {
+      b.disabled = true;
+      if (c !== word[got.length]) { // 順番がちがうだけの字は、もう一度押せる
+        if (word.includes(c)) setTimeout(() => { b.disabled = false; }, 500);
+        return;
+      }
+      got += c;
+      part.querySelector("b").textContent = got;
+      if (got !== word) return;
+      keys.remove();
+      part.insertAdjacentHTML("beforeend", "<em>正解！</em>");
+      if (i + 1 < roll.recall.length) return recallScroll(roll, i + 1, body, n, leave);
+      const note = document.createElement("p");
+      note.id = "scroll-note";
+      note.textContent = `${roll.checked}巻物は「飾り」の本だなで、いつでも読めます。`;
+      body.append(note);
+      if (!saved.read.includes(n)) { saved.read.push(n); save(); }
+      $("scroll-go").textContent = "巻物を本だなにしまう";
+      $("scroll-go").onclick = leave;
+      $("scroll-go").hidden = false;
+      note.scrollIntoView({ block: "end" });
+    };
+    return b;
+  }));
+  part.append(keys);
+  body.append(part);
+}
+function shelf() { // 飾りの画面のいちばん上
+  const part = document.createElement("section"), row = document.createElement("div");
+  part.className = "shelf";
+  part.innerHTML = "<h3>本だな</h3>";
+  row.append(...SCROLLS.slice(0, scrollsHeld()).map((roll, n) => {
+    const b = document.createElement("button");
+    b.innerHTML = `${makiPicture(n)}<span>${roll.name}<small>${saved.read.includes(n) ? `${saved.rolls[n]}号で手に入れた巻物` : "まだ読んでいません"}</small></span>`;
+    b.onclick = () => openScroll(n, 0, () => { $("scroll").hidden = true; drawRoom(); });
+    return b;
+  }));
+  part.append(row);
+  return part;
 }
 
 // 飾りを選ぶ画面
@@ -4874,7 +5009,7 @@ function drawRoom() {
   $("room-next").textContent = next ? `あと${next[0] - n}個で、景色が変わる` : "ぜんぶ集めた！";
   $("room-open").hidden = !left;
   $("room-open").textContent = `宝箱を開ける（あと${left}個）`;
-  $("room-list").replaceChildren(...Object.entries(PLACES_OF).map(([place, title]) => {
+  $("room-list").replaceChildren(...(scrollsHeld() ? [shelf()] : []), ...Object.entries(PLACES_OF).map(([place, title]) => {
     const part = document.createElement("section"), head = document.createElement("h3"), row = document.createElement("div");
     head.textContent = title;
     const tile = (id, name, html, has) => {
@@ -5909,7 +6044,7 @@ function breeze(field, dice, people, many = 38) { // そよ風。花がゆれて
     g.firstChild.animate([{ transform: `rotate(${turn}deg) scaleX(1)` }, { transform: `rotate(${turn + 150}deg) scaleX(.35)` }, { transform: `rotate(${turn + 300}deg) scaleX(1)` }], { duration: 2300 + dice() * 1200, iterations: 4 });
   }
   for (const [k, [x0, y0, x1, y1, color]] of [[-14, 706, 150, 560, "#fff3c4"], [404, 690, 236, 520, "#bfe0f7"], [404, 600, 330, 372, "#ffd0dc"]].entries()) {
-    const g = svgPart(`<g transform="scale(1.5)"><g class="flap"><path d="M0 0Q-9-9-9.500-2Q-9 3 0 1.500Q-7 4-5 7.500Q-2 9 0 2z" fill="${color}"/></g><g class="flap"><path d="M0 0Q9-9 9.500-2Q9 3 0 1.500Q7 4 5 7.500Q2 9 0 2z" fill="${color}"/></g><path d="M0-2.500V5" stroke="#7a5c48" stroke-width="1.300" stroke-linecap="round"/></g>`, null, top);
+    const g = svgPart(`<g transform="scale(1.5)"><g class="chou-w"><path d="M0 0Q-9-9-9.500-2Q-9 3 0 1.500Q-7 4-5 7.500Q-2 9 0 2z" fill="${color}"/></g><g class="chou-w"><path d="M0 0Q9-9 9.500-2Q9 3 0 1.500Q7 4 5 7.500Q2 9 0 2z" fill="${color}"/></g><path d="M0-2.500V5" stroke="#7a5c48" stroke-width="1.300" stroke-linecap="round"/></g>`, null, top);
     g.animate(Array.from({ length: 15 }, (_, j) => { const q = j / 14; return { transform: `translate(${(x0 + (x1 - x0) * q + Math.sin(q * 11 + k) * 16).toFixed(1)}px, ${(y0 + (y1 - y0) * q + Math.sin(q * 17 + k * 2) * 9).toFixed(1)}px) rotate(${(Math.sin(q * 13) * 14).toFixed(0)}deg)`, opacity: j === 14 ? 0 : 1 }; }), { duration: 6800 + k * 700, delay: 500 + k * 900, fill: "both" }).finished.then(() => g.remove()).catch(() => {});
   }
 }
@@ -6038,7 +6173,7 @@ function townLife(field) {
       if (!kid) return;
       front(kid); kid.at(204, 556);
       if (still) return;
-      const wing = '<g class="flap"><path d="M0 0Q-9-9-9.500-2Q-9 3 0 1.500Q-7 4-5 7.500Q-2 9 0 2z" fill="#ffe08a"/></g><g class="flap"><path d="M0 0Q9-9 9.500-2Q9 3 0 1.500Q7 4 5 7.500Q2 9 0 2z" fill="#ffe08a"/></g><path d="M0-2.500V5" stroke="#7a5c48" stroke-width="1.300" stroke-linecap="round"/>';
+      const wing = '<g class="chou-w"><path d="M0 0Q-9-9-9.500-2Q-9 3 0 1.500Q-7 4-5 7.500Q-2 9 0 2z" fill="#ffe08a"/></g><g class="chou-w"><path d="M0 0Q9-9 9.500-2Q9 3 0 1.500Q7 4 5 7.500Q2 9 0 2z" fill="#ffe08a"/></g><path d="M0-2.500V5" stroke="#7a5c48" stroke-width="1.300" stroke-linecap="round"/>';
       const fly = put(`<g>${wing}</g>`, 0, 0).firstChild;
       let bx = 224, by = 520;
       fly.setAttribute("transform", `translate(${bx} ${by})`);
