@@ -1095,7 +1095,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
     <button id="cut-here" class="night" hidden>言葉の区切りを直す</button>
-    <button id="seal" class="gold" hidden>完成！</button>
+    <button id="seal" class="gold" hidden>答え合わせ</button>
   </div>
   <div id="goal" class="sheet" hidden>
     <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
@@ -2852,7 +2852,7 @@ function layTiles() {
     return b;
   }));
 }
-// ---- 完成！: 終わりも自分で決める。全部入れたあとも、続きがあるときと同じように札を出す ----
+// ---- 答え合わせ: 終わりも自分で決める。全部入れたあとも、続きがあるときと同じように札を出す ----
 const sealing = () => !trial.fight && !trial.hay;
 function askTail() { // 答えは全部入った。札は、ほかの問題の字だけ
   trial.tail = trial.open = true;
