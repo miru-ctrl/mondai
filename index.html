@@ -864,7 +864,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #verdict { flex: none; } #ways.tiles .right { background: #fff0b8; color: #3a2208; box-shadow: inset 0 0 0 3px #dc9a1c; }
 
 @media (max-height: 640px) { #road.fight ~ #ask-area #made { min-height: 0; margin-top: 8px; padding: 8px 14px; } }
-#cut-here { flex: none; align-self: center; margin-top: 6px; min-height: 44px; padding: 0 14px; background: none; color: inherit; font-size: .9375rem; text-decoration: underline; text-underline-offset: 4px; }
+#cut-here { flex: none; align-self: center; margin-top: 14px; min-height: 44px; padding: 0 20px; font-size: .9375rem; }
 #cut { box-sizing: border-box; width: 100vw; max-width: 680px; height: 100dvh; max-height: none; margin: 0 auto; border: 0; padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 14px); background: #fff8e8; color: #1c3a4a; } #cut[open] { display: flex; flex-direction: column; } #cut::backdrop { background: #fff8e8; }
 #cut button { font: inherit; color: inherit; border: 0; } #cut-top, #cut-pages { flex: none; display: flex; align-items: center; justify-content: space-between; } #cut-top h2 { margin: 0; font: 400 1.375rem/1.4 var(--hand); color: inherit; } #cut-close, #cut-pages button, #cut-more { min-width: 48px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: #dcebee; } #cut > p { flex: none; margin: 8px 0 10px; font-size: .9375rem; line-height: 1.6; color: inherit; } #cut-pages button { font-size: 1.375rem; } #cut-no { font-size: 1.125rem; }
 #cut-text { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; padding: 6px 0; font: 400 1.5rem/2.1 var(--hand); } #cut-text button { min-width: 0; min-height: 0; padding: 3px 1px; margin: 0; border-radius: 7px; background: none; line-height: 1.35; } #cut-text button[aria-pressed="true"] { background: #ffd76a; box-shadow: inset 0 0 0 1.5px #b87c12; }
@@ -1094,8 +1094,8 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <div id="road" aria-hidden="true"></div>
     <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
-    <button id="cut-here" hidden>言葉の区切りを直す</button>
-    <button id="seal" class="night" hidden>これで答えにする</button>
+    <button id="cut-here" class="night" hidden>言葉の区切りを直す</button>
+    <button id="seal" class="gold" hidden>答え合わせ</button>
   </div>
   <div id="goal" class="sheet" hidden>
     <h2 id="goal-title"></h2><p id="goal-stars" class="stars"></p><p id="goal-text"></p><p id="goal-news"></p>
@@ -2852,7 +2852,7 @@ function layTiles() {
     return b;
   }));
 }
-// ---- これで答えにする: 終わりも自分で決める。全部入れたあとも、続きがあるときと同じように札を出す ----
+// ---- 答え合わせ: 終わりも自分で決める。全部入れたあとも、続きがあるときと同じように札を出す ----
 const sealing = () => !trial.fight && !trial.hay;
 function askTail() { // 答えは全部入った。札は、ほかの問題の字だけ
   trial.tail = trial.open = true;
@@ -2922,6 +2922,18 @@ function chainUp(ok) {
   save();
 }
 // ---- まちがえたら、「、。」のまとまりの初めから言い直す。初めの字でまちがえたときは、そのまま ----
+function bracketStart() { // 今の字が「（」の中なら、「（」のすぐあとの、最初に押す字。at は、その1つ前の言葉の場所
+  const text = trial.parts.join(""), now = trial.holes[trial.hole].spots[trial.letters];
+  let open = -1;
+  for (let k = now - 1, shut = 0; k >= 0 && open < 0; k--) {
+    if (/[）)]/.test(text[k])) shut++;
+    else if (/[（(]/.test(text[k]) && !shut--) open = k;
+  }
+  if (open < 0) return null;
+  const first = trial.kime?.on ? trial.kime.hole : 0, all = trial.holes.flatMap((h, hole) => (hole < first ? [] : h.heads.map((k, base) => ({ hole, base, spot: h.spots[k] }))));
+  const n = all.findIndex(({ spot }) => spot > open);
+  return { ...all[n], skip: n, at: all[n - 1]?.spot ?? (trial.kime?.on ? trial.kime.spot : 0) };
+}
 function partStart() { // 今のまとまりの、最初に押す字。まとまりが前の札の組から続いていれば、そこまで戻る
   const part = trial.holes[trial.hole].from[trial.letters], floor = trial.kime?.on ? trial.kime.hole : 0;
   for (let h = floor; h <= trial.hole; h++) {
@@ -2930,7 +2942,7 @@ function partStart() { // 今のまとまりの、最初に押す字。まとま
   }
 }
 function goBack() {
-  const mine = trial, { hole, base } = partStart(), here = trial.holes[trial.hole].heads.indexOf(trial.letters);
+  const mine = trial, bracket = bracketStart(), { hole, base } = bracket ?? partStart(), here = trial.holes[trial.hole].heads.indexOf(trial.letters);
   if (hole === trial.hole && base === here) { // もう初めにいる
     if (trial.peek) { trial.since = trial.letters; drawHoles(); }
     return;
@@ -2942,7 +2954,7 @@ function goBack() {
   setTimeout(() => {
     if (trial !== mine) return;
     trial.hole = hole;
-    trial.last1 = trial.parts.slice(0, part).join("").length;
+    trial.last1 = bracket ? bracket.at : trial.parts.slice(0, part).join("").length;
     if (trial.fight) {
       trial.hit -= steps - base; // ボスの体力も、そのぶんもどる
       $("trial-count").textContent = `あと${trial.hits - trial.hit}回`;
@@ -2950,7 +2962,7 @@ function goBack() {
     }
     askWord(base);
     $("verdict").className = "tip";
-    $("verdict").textContent = "このまとまりの初めから、もう一度！";
+    $("verdict").textContent = bracket ? "「（」のあとから、もう一度！" : "このまとまりの初めから、もう一度！";
   }, 1000);
 }
 function wrongTile(button, say) {
@@ -3326,21 +3338,21 @@ function kimeGlow() { // 当てた数だけ、光が大きくなる
   if (glow) glow.style.setProperty("--p", (trial.hit - hit) / (trial.hits - hit));
 }
 function kimeBack() { // まちがえた。光が消えて、文の初めから
-  const mine = trial, { kime } = trial;
+  const mine = trial, { kime } = trial, bracket = bracketStart();
   trial.open = false;
-  trial.hit = kime.hit;
+  trial.hit = kime.hit + (bracket?.skip ?? 0);
   kimeGlow();
-  $("kime-glow")?.classList.add("out");
-  $("verdict").textContent = "光が消えた…";
+  if (!bracket) $("kime-glow")?.classList.add("out");
+  $("verdict").textContent = bracket ? "その字じゃないよ" : "光が消えた…";
   setTimeout(() => {
     if (trial !== mine) return;
-    trial.hole = kime.hole;
-    trial.last1 = kime.spot;
+    trial.hole = bracket?.hole ?? kime.hole;
+    trial.last1 = bracket?.at ?? kime.spot;
     $("kime-glow")?.classList.remove("out");
     $("trial-count").textContent = `あと${trial.hits - trial.hit}回`;
-    askWord();
+    askWord(bracket?.base);
     $("verdict").className = "tip";
-    $("verdict").textContent = "最後の文の初めから、もう一度！";
+    $("verdict").textContent = bracket ? "「（」のあとから、もう一度！" : "最後の文の初めから、もう一度！";
   }, 1100);
 }
 function kimeShoot() { // たまった光が、頭の上をこえてボスへ飛ぶ
