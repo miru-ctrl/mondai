@@ -941,6 +941,22 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #gate.nano #gate-moon { left: min(50% + 127 * var(--k), 100% - 68px); top: calc(50% - 142 * var(--k)); height: 84px; } /* 月は、右の雲の上 */
 #gate.nano .cho { display: none; } #quest:is([data-sky="day"], [data-sky="morning"]) #gate.nano .cho { display: inline; }
 #gate.nano .hotaru { display: none; } #quest[data-sky="night"] #gate.nano .hotaru { display: inline; }
+
+#gate-lands { --k: max(100cqw / 390, 100cqh / 844); position: absolute; left: calc(50% + 14 * var(--k)); top: calc(50% + (62 + var(--up, 0)) * var(--k)); width: calc(112 * var(--k)); height: calc(104 * var(--k)); translate: -50% 0; z-index: 1; padding: 0; background: none; } /* 道のわきの、道しるべ */
+#gate.nano #gate-lands { left: calc(50% - 13 * var(--k)); top: calc(50% + (66 + var(--up, 0)) * var(--k)); }
+#gate-lands[hidden] { display: none; } #gate-lands svg { display: block; width: 100%; height: 100%; overflow: visible; } #gate-lands text { font: 400 17px var(--hand); fill: #4a2f1c; text-anchor: middle; }
+#lands { position: absolute; inset: 0; z-index: 6; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 92px) 20px calc(env(safe-area-inset-bottom) + 28px); background: rgb(var(--panel)); text-align: center; animation: lands .22s ease-out; }
+#lands[hidden] { display: none; } #lands.bye { opacity: 0; transition: opacity .4s; } @keyframes lands { from { opacity: 0; } }
+#lands-back { position: absolute; left: 20px; top: calc(env(safe-area-inset-top) + 16px); }
+#lands h2 { font: 400 1.875rem/1.3 var(--hand); color: #fff; margin-bottom: 22px; }
+#lands-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 440px; margin: 0 auto; }
+#lands-list button { position: relative; display: block; padding: 0; border-radius: 18px; overflow: hidden; background: #fffaf0; color: #2a2050; text-align: center; box-shadow: 0 4px 0 rgb(0 0 0 / .28); }
+#lands-list button[aria-pressed="true"] { outline: 4px solid var(--yellow); outline-offset: 0; }
+#lands-list svg { display: block; width: 100%; height: auto; }
+#lands-list strong { display: block; padding-top: 9px; font: 400 1.375rem/1.2 var(--hand); } #lands-list strong svg { display: inline; width: 1.1em; height: auto; vertical-align: -.1em; }
+#lands-list span { display: block; font-size: .875rem; line-height: 1.4; } #lands-list small { display: flex; justify-content: center; gap: 12px; padding: 3px 0 11px; font-size: .8125rem; color: #574c78; }
+#lands-list i { position: absolute; left: 8px; top: 8px; padding: 2px 10px; border-radius: 99px; background: var(--yellow); font: 400 .875rem/1.4 var(--hand); }
+@media (prefers-reduced-motion: reduce) { #lands { animation: none; } #lands.bye { transition: none; } }
 </style>
 </head>
 <body>
@@ -1071,9 +1087,10 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
     <dialog id="try-box" aria-labelledby="try-title"><h2 id="try-title">わすれんぼう魔王を試す</h2><p>試し用です。倒しても、負けても、記録は変わりません。</p><button id="try-last" class="gold">最後の1問だけ</button><button id="try-real" class="night">本気の魔王、最後の1問</button><button id="try-all" class="night">最初から（10問）</button><button id="try-no" class="quiet">やめる</button></dialog>
     <p id="gate-news" aria-live="polite" hidden></p>
     <div id="gate-head"><p id="gate-book"></p><h2>ぼうけん</h2><span>わすれんぼう大王たちから、答えを取りもどせ</span></div>
-    <button id="gate-tomo" class="reader" hidden><img alt=""></button><button id="gate-shiori" class="reader" hidden><img alt=""></button><p id="gate-say" aria-live="polite" hidden></p>
+    <button id="gate-lands" aria-label="ほかの号へ" hidden></button><button id="gate-tomo" class="reader" hidden><img alt=""></button><button id="gate-shiori" class="reader" hidden><img alt=""></button><p id="gate-say" aria-live="polite" hidden></p>
     <button id="daily" hidden><span id="daily-small"></span><strong id="daily-title"></strong></button>
     <button id="gate-moon" hidden><strong></strong></button>
+    <div id="lands" role="dialog" aria-label="行き先を選ぶ" hidden><button id="lands-back" class="night">‹ もどる</button><h2>どこへ行く？</h2><div id="lands-list"></div></div>
     <div id="gate-foot"><button id="gate-go" class="gold">ぼうけんに出る<span id="gate-stage"></span></button><div id="gate-two"><button id="gate-map" class="night">地図<b id="gate-stars"></b></button><button id="gate-town" class="night">村<b id="gate-lamps"></b><i id="gate-new" hidden></i></button></div></div>
   </div>
   <div id="town" hidden>
@@ -2012,11 +2029,14 @@ addEventListener("resize", () => {
   stretch();
   if (!$("gate").hidden) drawScene();
 });
-async function openQuest() {
+function makeStages() { // 今の号の問題を、ステージに分ける。問題が足りなければ false
   stages = [];
   const ready = problems.filter((p) => p.question !== null && whole(p));
   for (let i = 0; i < ready.length; i += STEP) stages.push(ready.slice(i, i + STEP));
-  if (new Set(ready.map(whole)).size < 3) return notice("ぼうけんには、文章のある問題が3問いります。");
+  return new Set(ready.map(whole)).size >= 3;
+}
+async function openQuest() {
+  if (!makeStages()) return notice("ぼうけんには、文章のある問題が3問いります。");
   stop();
   readyCalls();
   await Promise.all(Object.keys(CHEERS).flatMap((who) => [drawReader(who), picture(new Image(), beside(who, "off")), picture(new Image(), beside(who, "good"))])).catch(() => {});
@@ -2034,6 +2054,7 @@ async function openQuest() {
   opening = [wide, ...sweep([
     [$("gate").querySelector("svg"), [[0, { transform: "scale(1.14)" }, "ease-out"], [1000, { transform: "none" }], [end, { transform: "none" }]]],
     [$("daily"), [[0, { opacity: 0 }], [800, { opacity: 0 }], [1100, { opacity: 1 }], [end, { opacity: 1 }]]],
+    [$("gate-lands"), [[0, { opacity: 0 }], [800, { opacity: 0 }], [1100, { opacity: 1 }], [end, { opacity: 1 }]]],
     [$("gate-head"), come("translateY(-40px)", 390, 790)],
     [$("gate-tomo"), come("translateX(-130px)", 540, 940)],
     [$("gate-shiori"), come("translateX(130px)", 640, 1040)],
@@ -2074,6 +2095,9 @@ function gate() {
   const i = goingTo(), all = stages.reduce((n, _, k) => n + starsOf(k), 0);
   const mood = skyMood();
   $("gate-book").innerHTML = `${saved.champ[saved.book] ? CROWN : ""}${bookName()}`;
+  $("gate-lands").hidden = books.length < 2;
+  $("gate-lands").innerHTML = signPost(!nanohana());
+  if (!switching) $("lands").hidden = true;
   $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? (lordReal() ? "城の魔王にいどむ" : "もう一度いどむ") : "ぼうけんに出る";
   $("gate-stage").textContent = mood ? (!lordTry && mood === "morning" && starsShort() ? `あと★${starsShort()}で、本気の魔王` : lordName(lordReal())) : `ステージ${i + 1}　${stageName(i)}`;
   $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
@@ -4817,11 +4841,12 @@ function drawScene() {
   put("sc-sky", (n < 15 || nano ? "" : later(15, '<path d="M-600 150Q-60 70 60 170T230 180T400 130L1000 90V250L400 270Q300 250 230 300T60 290T-600 280z" fill="url(#sc-a)"/><path d="M-600 220Q0 140 110 215T290 215T1000 160V300Q330 260 280 310T100 320T-600 330z" fill="url(#sc-a)" opacity=".7"/>')) + worn("sky"));
   put("sc-far", all(10, [[12, 493, .66, FAR], [37, 481, .52, FAR, 1], [243, 451, .42, FAR, 1], [376, 484, .62, FAR]], home, .15) + all(15, [[261, 455, .5, FAR], [355, 478, .45, FAR]], home, .15));
   put("sc-near", all(10, [[24, 574, .95, NEAR, 1]], home) + (wear.hill ? "" : all(15, [[366, 557, .9, NEAR, 1]], home)) + worn("hill"));
-  put("sc-road", all(5, [[143, 551, .95], [117, 573, 1.05], [242, 580, 1.1], [237, 605, 1.2], [108, 628, 1.25]], flower, .16)
+  put("sc-road", all(5, [[143, 551, .95], [117, 573, 1.05], [270, 572, 1.05], [231, 613, 1.2], [108, 628, 1.25]], flower, .16)
     + all(10, [[168, 505, 1.3], [210, 486, 1.1], [36, 608, 1.8], [62, 630, 1.5], [150, 520, 1.4], [262, 590, 1.8], [338, 622, 1.7], [310, 634, 1.4]], fly, .1)
     + all(15, [[104, 640, 1.2]], flower, .16) + `<g id="sc-prop">${worn("road")}</g>`);
   // 小さい画面では、手前の物がボタンに隠れないように上げる
   const box = $("gate").getBoundingClientRect(), foot = $("gate-foot").getBoundingClientRect().top - box.top, k = Math.max(box.width / 390, box.height / 844);
+  $("gate").style.setProperty("--up", Math.max(-60, Math.min(0, Math.round((foot - box.height / 2) / k + 422 - 594))));
   const feet = $("gate-tomo").getBoundingClientRect(); // ランタンの光は、トモの足元に
   if (feet.width) { $("j-lamp").setAttribute("cx", Math.round((feet.left - box.left + feet.width * .36 - box.width / 2) / k + 195)); $("j-lamp").setAttribute("cy", Math.round((feet.bottom - box.top - box.height / 2) / k + 420)); }
   if (box.width) $("sc-prop").setAttribute("transform", `translate(0 ${Math.max(-110, Math.min(0, Math.round((foot - box.height / 2) / k + 422 - 656)))})`); // 花は動かさない。動かすと、空中や城の上に出てしまう
@@ -6397,6 +6422,48 @@ function bookButtons() {
     return b;
   }));
 }
+// ---- 行き先（号）を選ぶ ----
+const LANDS = { 1: "菜の花畑" }, landName = (book) => LANDS[book] ?? "お城の丘";
+const landPicture = (book) => book === 1
+  ? '<svg viewBox="0 0 160 92" aria-hidden="true"><path d="M0 0H160V62H0z" fill="#6fc4c0"/><path d="M0 62V40Q14 26 30 36Q44 30 50 44L56 62zM104 62Q102 42 120 40Q130 24 148 32L160 36V62z" fill="#f4fbf6"/><path d="M0 58Q60 52 160 58V92H0z" fill="#bccf5c"/><path d="M0 63Q70 57 160 63V92H0z" fill="#fbdc42"/><path d="M106 60Q108 72 74 92H104Q114 74 108 60z" fill="#f3dfb4"/><path d="M75 63Q79 54 77 44H87Q85 54 90 63z" fill="#9b6f4c"/><path d="M50 40Q42 32 50 25Q54 15 66 18Q76 8 90 15Q104 12 108 24Q120 32 112 41Q104 50 92 45Q82 51 70 45Q56 49 50 40z" fill="#4fa35a"/><path d="M50 40Q82 46 113 37Q112 48 92 45Q82 51 70 45Q56 49 50 40z" fill="#3a8a50"/></svg>'
+  : '<svg viewBox="0 0 160 92" aria-hidden="true"><path d="M0 0H160V92H0z" fill="#7fbbe4"/><path d="M0 62L26 34L48 54L74 30L104 56L130 36L160 58V92H0z" fill="#c3dcdd"/><path d="M58 60V28L66 14L74 28V34H78V30H84V34H88V28L96 14L104 28V60z" fill="#7d9fb0"/><path d="M77 60V50Q77 45 81 45T85 50V60z" fill="#ffe9a0"/><path d="M0 66Q40 52 84 57T160 66V92H0z" fill="#a9d38f"/><path d="M79 57Q112 66 98 78H84Q100 68 76 57z" fill="#f6ecc9"/><path d="M0 82Q50 66 100 76T160 80V92H0z" fill="#62ac40"/><path d="M96 75Q70 78 66 92H92Q88 82 104 76z" fill="#fff3d0"/></svg>';
+const signPost = (left) => `<svg viewBox="0 0 112 104" aria-hidden="true"><g${left ? ' transform="translate(112 0) scale(-1 1)"' : ""}><ellipse cx="25" cy="99" rx="17" ry="3.5" fill="#1d2b2a" opacity=".28"/><path d="M20 30H28L29 99H19z" fill="#8a5f3e"/><path d="M25 30H28L29 99H25z" fill="#6f4a30"/><path d="M4 14Q3 9 8 9L94 7L110 26L95 46L8 44Q3 44 4 39z" fill="#e9c594"/><path d="M4 36L102 38L95 46L8 44Q3 44 4 39z" fill="#cfa56f"/></g><text x="${left ? 58 : 54}" y="31">ほかの号へ</text></svg>`;
+async function openLands() {
+  if (switching) return;
+  finishOpening();
+  const files = await store("readonly", (box) => books.map((b) => box.get(bookKey(b))));
+  if ($("gate").hidden) return;
+  $("lands-list").replaceChildren(...books.map((book, n) => {
+    const ready = files[n].problems.filter((p) => p.question !== null && whole(p)), all = Math.ceil(ready.length / STEP) * HEARTS;
+    const stars = Object.values(saved.quest[book] ?? {}).reduce((a, b) => a + b, 0), lamps = ready.filter((p) => saved.lamps[p.number]).length, here = book === saved.book;
+    const b = document.createElement("button");
+    b.innerHTML = `${landPicture(book)}<strong>${saved.champ[book] ? CROWN : ""}${book}号</strong><span>${landName(book)}</span><small><b>★ ${stars} / ${all}</b><b>村 ${lamps} / ${ready.length}</b></small>${here ? "<i>今ここ</i>" : ""}`;
+    b.setAttribute("aria-pressed", here);
+    b.setAttribute("aria-label", `${book}号、${landName(book)}。星${all}のうち${stars}、村の明かり${ready.length}のうち${lamps}${here ? "。今ここ" : ""}`);
+    b.onclick = () => (here ? shutLands() : goLand(book));
+    return b;
+  }));
+  $("lands").className = "";
+  $("lands").hidden = false;
+  $("lands").scrollTop = 0;
+}
+function shutLands() { $("lands").hidden = true; }
+async function goLand(book) {
+  if (switching) return;
+  switching = true;
+  const from = saved.book;
+  try {
+    await use(book);
+    if (!makeStages()) { await use(from); makeStages(); notice(`${book}号のぼうけんには、文章のある問題が3問いります。`); return; }
+    home(); // うしろの「はじめの画面」も、同じ号にそろえる
+    gate();
+    topColor();
+    $("lands").classList.add("bye");
+    setTimeout(shutLands, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400);
+  } catch (e) { notice(`${book}号を開けませんでした。（${e.message}）`); } finally { switching = false; }
+}
+$("gate-lands").onclick = openLands;
+$("lands-back").onclick = shutLands;
 function home() {
   setListening(false);
   stop();
