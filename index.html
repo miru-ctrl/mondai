@@ -1001,7 +1001,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 .hushed #sound { visibility: hidden; } /* 音を消している間は「もう一度聞く」を出さない */
 #oto { margin: auto; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); padding: 26px 20px 20px; border: 0; border-radius: 20px; background: #fff8e8; color: #1c3a4a; text-align: center; } #oto::backdrop { background: rgb(6 20 32 / .6); }
 #oto h2 { margin: 0 0 20px; font: 400 min(1.375rem, 6vw)/1.4 var(--hand); color: inherit; } #oto button { display: block; width: 100%; min-height: 56px; border-radius: 14px; font-size: 1.0625rem; font-weight: 700; }
-#oto-no { background: #1f5566; color: #fff; } #oto-yes { margin-top: 12px; background: none; color: #1c3a4a; box-shadow: inset 0 0 0 2px #1f5566; }
+#oto-yes { background: #1f5566; color: #fff; } #oto-no { margin-top: 12px; background: none; color: #1c3a4a; box-shadow: inset 0 0 0 2px #1f5566; }
 #trial .hush { margin-left: auto; } #bed-top .hush { margin-right: 6px; } #bed #bed-lamps { left: 54px; right: 142px; } /* 明かりは、月と音のボタンの間 */
 #quest #bed:not(.day) .hush { background: rgb(74 66 138 / .6); }
 @media (max-width: 350px) { #trial .bar-top { gap: 6px; } #quest .hush { width: 44px; } #quest #trial-back { padding: 0 9px; } #bed-moon { display: none; } #bed #bed-lamps { left: 0; } }
@@ -1226,7 +1226,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="cut-foot"><p id="cut-note" role="status"></p><button id="cut-more" hidden></button></div>
 </dialog>
 <dialog id="ari" aria-labelledby="ari-title"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg><h2 id="ari-title"><span>音声がオンに</span><span>なっています</span></h2><button id="ari-go">このまま始める</button><button id="ari-hush">音を消して始める</button><button id="ari-no">もどる</button></dialog>
-<dialog id="oto" aria-labelledby="oto-title"><h2 id="oto-title">音をオンにしますか？</h2><button id="oto-no">オフのまま</button><button id="oto-yes">オンにする</button></dialog>
+<dialog id="oto" aria-labelledby="oto-title"><h2 id="oto-title">音をオンにしますか？</h2><button id="oto-yes">オンにする</button><button id="oto-no">オフのまま</button></dialog>
 <dialog id="ask" aria-labelledby="ask-title">
   <h2 id="ask-title"></h2>
   <p id="ask-text"></p>
