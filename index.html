@@ -990,6 +990,11 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #gate.umi .kamome { display: none; } #quest:is([data-sky="day"], [data-sky="morning"], [data-sky="eve"]) #gate.umi .kamome { display: inline; }
 #gate.umi #sc-near { transform: translate(195px, 64px); } #gate.umi #sc-road { transform: translate(84px, -4px); } #gate.umi:has(#sc-near > *) .um-kusa { display: none; } /* 飾りは、灯台とぶつからない右の砂浜へ */
 #gate.umi #gate-lands { left: calc(50% - 18 * var(--k)); top: calc(50% + (88 + var(--up, 0)) * var(--k)); }
+#quest[data-sky="lord"] #gate.umi { --s0: #281d45; --us0: #281d45; --us1: #553765; --us2: #9a5273; --us3: #e48878; --us4: #f8c79c; --ucl: #c98a94; --ucl2: #a56c86; --usea0: #d98f84; --usea1: #7a628c; --usea2: #41436f; --ufoam: #f3cdbd; --uwave: #d79c98; --usand0: #d9ab8c; --usand1: #b98876; --usand2: #6d5063; --upath: #ebc6a4; --uedge: #9c7068; --urock: #544a66; --urock2: #3f3752; --utow: #e8cfc8; --utow2: #b897a6; --ured: #b94652; --ured2: #8b3346; --uglass: #ffdf86; --udoor: #4e3642; --uisle: #6d5a82; --ushell: #cf7672; --ustar: #cc6748; --ugrass: #5d6a5a; }
+#quest[data-sky="lord"] #gate.nano { --s0: #2b1d42; --a0: #2b1d42; --a1: #5c3762; --a2: #a65670; --a3: #e28c76; --a4: #f6c79a; --ka: #c58a98; --kb: #a57188; --oka: #75597c; --f0: #a98a5c; --f1: #927a52; --f2: #7a6a4a; --f3: #61573f; --y0: #e6b04c; --y1: #eaa83e; --ha: #43594a; --hb: #5b6f50; --hc: #33463f; --mk: #5f4340; --ml: #4a3336; --mi: #d9ac86; --ku: #5f6a3a; --si: #3a3a34; }
+#quest[data-sky="lord"] #gate.umi .akari { display: inline; opacity: .6; }
+#gate.dark:is(.umi, .nano) #daily { left: calc(50% + 48 * var(--k)); top: calc(50% + 151 * var(--k)); } /* 今日のボスは、手前の道の上 */
+#gate.dark.nano #daily { top: calc(50% + 130 * var(--k)); }
 </style>
 </head>
 <body>
@@ -1982,8 +1987,9 @@ function topColor() { // 時計のまわりの色。閉じている時は、も�
   document.documentElement.style.background = document.body.style.background = color;
   document.querySelector('meta[name="theme-color"]').content = color || "#1d3a31";
 }
-const nanohana = () => saved.book === 1 && skyMood() !== "dark"; // 1号は菜の花畑。ラスボスがいる間は、お城の前に着いている
-const umibe = () => saved.book === 2 && skyMood() !== "dark"; // 2号は砂浜と海。道は灯台の横を通って、先の岬まで続く
+const nanohana = () => saved.book === 1; // 1号は菜の花畑
+const umibe = () => saved.book === 2; // 2号は砂浜と海。道は灯台の横を通って、先の岬まで続く
+const lordSpot = () => ({ 1: "大きな木", 2: "灯台" })[saved.book] ?? "城"; // ラスボスがいる所
 const betsu = () => nanohana() || umibe(); // 6号のお城の丘ではない景色
 function drawSky() {
   const sky = SKIES[skyPick][1] || skyNow();
@@ -2138,7 +2144,7 @@ function gate() {
   $("gate-lands").hidden = books.length < 2;
   $("gate-lands").innerHTML = signPost(!betsu());
   if (!switching) $("lands").hidden = true;
-  $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? (lordReal() ? "城の魔王にいどむ" : "もう一度いどむ") : "ぼうけんに出る";
+  $("gate-go").firstChild.data = mood === "dark" ? "ラスボスにいどむ" : mood ? (lordReal() ? `${lordSpot()}の魔王にいどむ` : "もう一度いどむ") : "ぼうけんに出る";
   $("gate-stage").textContent = mood ? (!lordTry && mood === "morning" && starsShort() ? `あと★${starsShort()}で、本気の魔王` : lordName(lordReal())) : `ステージ${i + 1}　${stageName(i)}`;
   $("gate-stars").textContent = `★ ${all} / ${stages.length * HEARTS}`;
   const back = visitor();
@@ -4028,7 +4034,7 @@ function goal() {
   $("goal-stars").setAttribute("aria-label", `星${left}`);
   $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
   $("goal-text").textContent = left ? `ハートを${left}つ残して、${name}に勝ちました。` : `${name}が、答えを持っていってしまいました。`;
-  $("goal-news").textContent = opened ? `「${stageName(i + 1)}」へ進めるようになった！` : left && !before && skyMood() === "dark" ? "城に、ラスボスが現れた！" : left && lastStage(i) && !before ? "ぜんぶのステージをクリアした！" : left > before && before ? "星が増えた！" : "";
+  $("goal-news").textContent = opened ? `「${stageName(i + 1)}」へ進めるようになった！` : left && !before && skyMood() === "dark" ? `${lordSpot()}に、ラスボスが現れた！` : left && lastStage(i) && !before ? "ぜんぶのステージをクリアした！" : left > before && before ? "星が増えた！" : "";
   $("goal-days").hidden = true;
   $("goal-map").hidden = $("goal-links").hidden = false;
   $("look-again").textContent = "もう一度挑戦する";
@@ -4036,7 +4042,7 @@ function goal() {
   $("goal-go").textContent = next ? "次のステージへ" : "もう一度挑戦する";
   $("goal-go").onclick = () => begin(next ? i + 1 : i);
   if (left && !before && skyMood() === "dark") {
-    $("goal-go").textContent = "城を見に行く";
+    $("goal-go").textContent = `${lordSpot()}を見に行く`;
     $("goal-go").onclick = () => { stop(); gate(); };
   }
   $("goal-map").onclick = () => map(next ? i + 1 : i);
@@ -4061,7 +4067,7 @@ function goal() {
     const more = starsShort();
     $("goal-news").textContent = more ? `星が増えた！ 本気の魔王まで、あと★${more}` : "全部のステージが星3！ 本気の魔王が、目をさました！";
     if (!more) {
-      $("goal-go").textContent = "城を見に行く";
+      $("goal-go").textContent = `${lordSpot()}を見に行く`;
       $("goal-go").onclick = () => { stop(); gate(); };
     }
   }
@@ -4187,7 +4193,7 @@ function lordGoal() {
   $("goal-stars").innerHTML = [1, 2, 3].map((n) => `<span>${n <= left ? "★" : "<u>★</u>"}</span>`).join("");
   $("goal-text").hidden = false;
   $("goal-text").textContent = left ? (name === lordName(true) ? "本当に最後の敵を、倒しました！" : `全部の答えを、取りもどしました。${lordTry ? "" : starsShort() ? `★あと${starsShort()}つで、本気の魔王が目をさまします。` : "そして…本気の魔王が、目をさましました！"}`) : `${name}は、まだ城にいます。何度でも挑戦できます。`;
-  $("goal-news").textContent = first ? "城に、朝が来た！" : left ? `${name}に、${saved.champ[saved.book]}回勝ちました。` : "";
+  $("goal-news").textContent = first ? `${lordSpot()}に、朝が来た！` : left ? `${name}に、${saved.champ[saved.book]}回勝ちました。` : "";
   $("goal-days").hidden = true;
   $("goal-map").hidden = $("goal-links").hidden = false;
   $("goal-go").textContent = first ? "朝の景色を見る" : left ? "スタート画面へ" : "もう一度挑戦する";
@@ -4225,7 +4231,7 @@ function drawDaily() {
   $("daily").hidden = !p;
   // ラスボスがいる間は城にラスボスを出し、今日のボスは城の門のそばに立つ
   const dark = skyMood() === "dark", face = p && !won ? bossPicture(saved.daily.kind, "angry") : "";
-  $("daily-face").innerHTML = dark ? bossPicture("lord", "angry").replace("<svg", '<svg x="80" y="238" width="210" height="200.5"') : face.replace("<svg", '<svg x="123" y="284" width="124" height="118.4"');
+  $("daily-face").innerHTML = dark ? bossPicture("lord", "angry").replace("<svg", betsu() ? '<svg x="100" y="240" width="170" height="162.3"' : '<svg x="80" y="238" width="210" height="200.5"') : face.replace("<svg", '<svg x="123" y="284" width="124" height="118.4"');
   $("daily-small").innerHTML = dark ? face : "";
   if (!p) return;
   $("daily").disabled = won;
@@ -6575,8 +6581,8 @@ function bookButtons() {
   }));
 }
 // ---- 行き先（号）を選ぶ ----
-const LANDS = { 1: "菜の花畑" }, landName = (book) => LANDS[book] ?? "お城の丘";
-const landPicture = (book) => book === 1
+const LANDS = { 1: "菜の花畑", 2: "砂浜と海" }, landName = (book) => LANDS[book] ?? "お城の丘";
+const landPicture = (book) => book === 2 ? '<svg viewBox="0 0 160 92" aria-hidden="true"><path d="M0 0H160V50H0z" fill="#8fa3dc"/><path d="M0 28Q80 18 160 28V50H0z" fill="#f6cbd3"/><path d="M0 48H160V74H0z" fill="#4fbcc8"/><path d="M8 56q5-3 10 0t10 0M126 54q5-3 10 0t10 0M12 65q5-3 10 0t10 0" fill="none" stroke="#d9f5f1" stroke-width="2" stroke-linecap="round"/><path d="M104 48Q104 68 60 71L0 73V92H160V73L124 70Q109 64 107 48z" fill="#f3d8a6"/><path d="M105 48Q104 74 72 92H106Q114 70 106.5 48z" fill="#fff8e6"/><path d="M58 68Q62 61 80 61T100 68Q80 73 58 68z" fill="#8d8aa0"/><path d="M71 32H89L94 65H66z" fill="#fffaf2"/><path d="M69.7 41H90.4L92 51H68.2z" fill="#e8695c"/><path d="M65 28H95V33H65z" fill="#c24f4b"/><path d="M72 18H88V28H72z" fill="#ffe9a0"/><path d="M67 19Q69 7 80 7T93 19z" fill="#e8695c"/></svg>' : book === 1
   ? '<svg viewBox="0 0 160 92" aria-hidden="true"><path d="M0 0H160V62H0z" fill="#6fc4c0"/><path d="M0 62V40Q14 26 30 36Q44 30 50 44L56 62zM104 62Q102 42 120 40Q130 24 148 32L160 36V62z" fill="#f4fbf6"/><path d="M0 58Q60 52 160 58V92H0z" fill="#bccf5c"/><path d="M0 63Q70 57 160 63V92H0z" fill="#fbdc42"/><path d="M106 60Q108 72 74 92H104Q114 74 108 60z" fill="#f3dfb4"/><path d="M75 63Q79 54 77 44H87Q85 54 90 63z" fill="#9b6f4c"/><path d="M50 40Q42 32 50 25Q54 15 66 18Q76 8 90 15Q104 12 108 24Q120 32 112 41Q104 50 92 45Q82 51 70 45Q56 49 50 40z" fill="#4fa35a"/><path d="M50 40Q82 46 113 37Q112 48 92 45Q82 51 70 45Q56 49 50 40z" fill="#3a8a50"/></svg>'
   : '<svg viewBox="0 0 160 92" aria-hidden="true"><path d="M0 0H160V92H0z" fill="#7fbbe4"/><path d="M0 62L26 34L48 54L74 30L104 56L130 36L160 58V92H0z" fill="#c3dcdd"/><path d="M58 60V28L66 14L74 28V34H78V30H84V34H88V28L96 14L104 28V60z" fill="#7d9fb0"/><path d="M77 60V50Q77 45 81 45T85 50V60z" fill="#ffe9a0"/><path d="M0 66Q40 52 84 57T160 66V92H0z" fill="#a9d38f"/><path d="M79 57Q112 66 98 78H84Q100 68 76 57z" fill="#f6ecc9"/><path d="M0 82Q50 66 100 76T160 80V92H0z" fill="#62ac40"/><path d="M96 75Q70 78 66 92H92Q88 82 104 76z" fill="#fff3d0"/></svg>';
 const signPost = (left) => `<svg viewBox="0 0 112 104" aria-hidden="true"><g${left ? ' transform="translate(112 0) scale(-1 1)"' : ""}><ellipse cx="25" cy="99" rx="17" ry="3.5" fill="#1d2b2a" opacity=".28"/><path d="M20 30H28L29 99H19z" fill="#8a5f3e"/><path d="M25 30H28L29 99H25z" fill="#6f4a30"/><path d="M4 14Q3 10.5 7.5 10.5L74 9L86 24.5L75 39L7.5 37.5Q3 37.5 4 34z" fill="#e9c594"/><path d="M4 32L79.6 33L75 39L7.5 37.5Q3 37.5 4 34z" fill="#cfa56f"/></g><text x="${left ? 69.5 : 42.5}" y="28.3">ほかの号へ</text></svg>`;
