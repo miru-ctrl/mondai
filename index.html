@@ -995,7 +995,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #quest[data-sky="lord"] #gate.umi .akari { display: inline; opacity: .6; }
 #gate.dark:is(.umi, .nano) #daily { left: calc(50% + 48 * var(--k)); top: calc(50% + 151 * var(--k)); } /* 今日のボスは、手前の道の上 */
 #gate.dark.nano #daily { top: calc(50% + 130 * var(--k)); }
-.hush .off, .hushed .hush .on { display: none; } .hushed .hush .off { display: inline; }
+.hush .off, .hushed .hush .on, #ari .off { display: none; } .hushed .hush .off { display: inline; }
 .top .hush, #quest .hush { flex: none; display: grid; place-items: center; width: 48px; min-height: 44px; padding: 0; }
 .top .hush { margin-right: 12px; } #redo[hidden] + .hush { margin-left: auto; }
 .hushed #sound { visibility: hidden; } /* 音を消している間は「もう一度聞く」を出さない */
@@ -1005,6 +1005,10 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #trial .hush { margin-left: auto; } #bed-top .hush { margin-right: 6px; } #bed #bed-lamps { left: 54px; right: 142px; } /* 明かりは、月と音のボタンの間 */
 #quest #bed:not(.day) .hush { background: rgb(74 66 138 / .6); }
 @media (max-width: 350px) { #trial .bar-top { gap: 6px; } #quest .hush { width: 44px; } #quest #trial-back { padding: 0 9px; } #bed-moon { display: none; } #bed #bed-lamps { left: 0; } }
+#ari { margin: auto; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); padding: 26px 20px 12px; border: 0; border-radius: 20px; background: #fff8e8; color: #1c3a4a; text-align: center; } #ari::backdrop { background: rgb(6 20 32 / .6); }
+#ari svg { display: block; width: 44px; height: 44px; margin: 0 auto 8px; color: #1f5566; } #ari h2 { margin: 0 0 20px; font: 400 min(1.375rem, 5.8vw)/1.5 var(--hand); color: inherit; } #ari h2 span { display: inline-block; }
+#ari button { display: block; width: 100%; min-height: 56px; border-radius: 14px; font-size: 1.0625rem; font-weight: 700; } #ari-go { background: #1f5566; color: #fff; }
+#ari-hush { margin-top: 12px; background: none; color: #1c3a4a; box-shadow: inset 0 0 0 2px #1f5566; } #ari #ari-no { min-height: 48px; margin-top: 6px; background: none; color: #1c3a4a; }
 </style>
 </head>
 <body>
@@ -1221,6 +1225,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="kin" hidden><div id="kin-top"><b id="kin-title"></b><button id="kin-close">たたむ</button></div><div id="kin-list"></div><form id="kin-form"><input id="kin-type" aria-label="ほかの字を入れる" placeholder="ほかの字を入れる" autocomplete="off" enterkeyhint="done"><button>入れる</button></form></div>
   <div id="cut-foot"><p id="cut-note" role="status"></p><button id="cut-more" hidden></button></div>
 </dialog>
+<dialog id="ari" aria-labelledby="ari-title"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg><h2 id="ari-title"><span>音声がオンに</span><span>なっています</span></h2><button id="ari-go">このまま始める</button><button id="ari-hush">音を消して始める</button><button id="ari-no">もどる</button></dialog>
 <dialog id="oto" aria-labelledby="oto-title"><h2 id="oto-title">音をオンにしますか？</h2><button id="oto-no">オフのまま</button><button id="oto-yes">オンにする</button></dialog>
 <dialog id="ask" aria-labelledby="ask-title">
   <h2 id="ask-title"></h2>
@@ -1572,6 +1577,28 @@ const hushAsk = () => { if (!$("oto").open) $("oto").showModal(); $("oto-no").fo
 $("oto-no").onclick = () => $("oto").close();
 $("oto-yes").onclick = () => { $("oto").close(); hush(false); save(); };
 hush(saved.hush === true);
+
+// 問題を始めるボタンを押したとき、音がオンなら、先に知らせる。続けて次のステージへ進むときは、もう知っているので聞かない
+const STARTS = "#continue, #from-start, #shuffle, #review, #squares button, #gate-go, #daily, #gate-moon, #map-go, #town-go, #bed-go, #hay-try, #try-last, #try-real, #try-all";
+let ariStart = null, ariAt = 0;
+document.addEventListener("click", (e) => {
+  const button = e.isTrusted && e.target.closest?.(STARTS); // 指で押したときだけ。下の click() は、そのまま通る
+  if (!button || saved.hush || (button.id === "bed-go" && bed?.list)) return;
+  if ((button.closest("#quest") ? gameVoice() : saved.voice) === "音なし") return;
+  e.stopPropagation();
+  e.preventDefault();
+  ariStart = button;
+  ariAt = performance.now();
+  $("ari").showModal();
+  $("ari-no").focus();
+}, true);
+for (const [id, off] of [["ari-go", false], ["ari-hush", true], ["ari-no", null]]) $(id).onclick = () => {
+  if (performance.now() - ariAt < 400) return; // 続けて2回押してしまっても、読まないうちに始まらない
+  $("ari").close();
+  if (off === null) return;
+  if (off) { hush(true); save(); }
+  ariStart.click();
+};
 let clips = {}; // 今の問題と次の問題の音声
 async function ready(list) {
   const wanted = list.filter(Boolean), missing = wanted.filter((p) => !clips[p.number]);
@@ -3283,7 +3310,7 @@ function pressTile(button) {
     void tiles[n].offsetWidth;
     tiles[n].classList.add("fresh");
   }
-  $("verdict").textContent = done && !trial.fight && trial.holes[trial.hole + 1]?.from[0] !== from.at(-1) ? "せいかい！" : ""; // 文の途中では、まだ言わない
+  $("verdict").textContent = done && trial.hay && trial.holes[trial.hole + 1]?.from[0] !== from.at(-1) ? "せいかい！" : ""; // 早押しだけ。ふつうの問題で言うと、答えの終わりが分かってしまう
   drawHoles(done);
   if (trial.fight) {
     if (from[trial.letters] !== from[trial.since] && !trial.kime?.on) trial.missed = false; // 次のまとまりへ
