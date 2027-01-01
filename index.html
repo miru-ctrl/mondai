@@ -995,6 +995,16 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
 #quest[data-sky="lord"] #gate.umi .akari { display: inline; opacity: .6; }
 #gate.dark:is(.umi, .nano) #daily { left: calc(50% + 48 * var(--k)); top: calc(50% + 151 * var(--k)); } /* 今日のボスは、手前の道の上 */
 #gate.dark.nano #daily { top: calc(50% + 130 * var(--k)); }
+.hush .off, .hushed .hush .on { display: none; } .hushed .hush .off { display: inline; }
+.top .hush, #quest .hush { flex: none; display: grid; place-items: center; width: 48px; min-height: 44px; padding: 0; }
+.top .hush { margin-right: 12px; } #redo[hidden] + .hush { margin-left: auto; }
+.hushed #sound { visibility: hidden; } /* 音を消している間は「もう一度聞く」を出さない */
+#oto { margin: auto; box-sizing: border-box; width: min(320px, calc(100vw - 40px)); padding: 26px 20px 20px; border: 0; border-radius: 20px; background: #fff8e8; color: #1c3a4a; text-align: center; } #oto::backdrop { background: rgb(6 20 32 / .6); }
+#oto h2 { margin: 0 0 20px; font: 400 min(1.375rem, 6vw)/1.4 var(--hand); color: inherit; } #oto button { display: block; width: 100%; min-height: 56px; border-radius: 14px; font-size: 1.0625rem; font-weight: 700; }
+#oto-no { background: #1f5566; color: #fff; } #oto-yes { margin-top: 12px; background: none; color: #1c3a4a; box-shadow: inset 0 0 0 2px #1f5566; }
+#trial .hush { margin-left: auto; } #bed-top .hush { margin-right: 6px; } #bed #bed-lamps { left: 54px; right: 142px; } /* 明かりは、月と音のボタンの間 */
+#quest #bed:not(.day) .hush { background: rgb(74 66 138 / .6); }
+@media (max-width: 350px) { #trial .bar-top { gap: 6px; } #quest .hush { width: 44px; } #quest #trial-back { padding: 0 9px; } #bed-moon { display: none; } #bed #bed-lamps { left: 0; } }
 </style>
 </head>
 <body>
@@ -1074,6 +1084,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div class="top">
     <span id="place"></span>
     <button id="redo" aria-label="同じ問題をもう一度" hidden>もう一度</button>
+    <button class="hush" aria-label="音"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg></button>
     <button id="close" aria-label="ホームに戻る">
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>
     </button>
@@ -1147,7 +1158,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="bed" hidden>
     <svg id="bed-sky" viewBox="0 0 390 844" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="bed-air" x2="0" y2="1"><stop/><stop offset=".55"/><stop offset="1"/></linearGradient></defs><rect x="-900" y="-900" width="2190" height="1800" fill="url(#bed-air)"/><g id="bed-stars" fill="#fff"><circle cx="237" cy="151" r="1.4" opacity="0.8"/><circle cx="103" cy="55" r="1.4" opacity="0.8"/><circle cx="101" cy="32" r="0.8" opacity="0.35"/><circle cx="281" cy="18" r="1" opacity="0.8"/><circle cx="384" cy="48" r="1.4" opacity="0.35"/><circle cx="36" cy="17" r="1.4" opacity="0.35"/><circle cx="243" cy="492" r="0.8" opacity="0.8"/><circle cx="125" cy="83" r="1.4" opacity="0.35"/><circle cx="240" cy="484" r="0.8" opacity="0.8"/><circle cx="136" cy="438" r="1" opacity="0.35"/><circle cx="41" cy="152" r="0.8" opacity="0.55"/><circle cx="203" cy="384" r="0.8" opacity="0.35"/><circle cx="113" cy="21" r="1.4" opacity="0.55"/><circle cx="220" cy="524" r="0.8" opacity="0.8"/><circle cx="144" cy="94" r="1" opacity="0.35"/><circle cx="215" cy="38" r="1.4" opacity="0.35"/><circle cx="11" cy="23" r="0.8" opacity="0.8"/><circle cx="292" cy="494" r="0.8" opacity="0.8"/><circle cx="73" cy="115" r="0.8" opacity="0.55"/><circle cx="221" cy="62" r="1.4" opacity="0.55"/><circle cx="16" cy="61" r="1.4" opacity="0.8"/><circle cx="301" cy="33" r="0.8" opacity="0.55"/><circle cx="138" cy="10" r="1" opacity="0.55"/><circle cx="43" cy="27" r="1.4" opacity="0.8"/><circle cx="130" cy="11" r="1" opacity="0.8"/><circle cx="238" cy="40" r="1.4" opacity="0.35"/><circle cx="203" cy="54" r="1" opacity="0.35"/><circle cx="318" cy="71" r="1.4" opacity="0.8"/><circle cx="289" cy="58" r="1" opacity="0.8"/><circle cx="46" cy="115" r="0.8" opacity="0.35"/><circle cx="268" cy="441" r="1.4" opacity="0.55"/><circle cx="137" cy="115" r="1" opacity="0.8"/><circle cx="95" cy="25" r="1" opacity="0.8"/><circle cx="340" cy="26" r="0.8" opacity="0.8"/><circle cx="14" cy="25" r="1" opacity="0.35"/><circle cx="36" cy="19" r="1" opacity="0.8"/><circle cx="298" cy="41" r="0.8" opacity="0.55"/><circle cx="175" cy="141" r="1.4" opacity="0.35"/><circle cx="15" cy="471" r="1" opacity="0.35"/><circle cx="16" cy="27" r="1.4" opacity="0.55"/><circle cx="169" cy="42" r="1" opacity="0.8"/><circle cx="194" cy="19" r="1" opacity="0.55"/><circle cx="49" cy="129" r="0.8" opacity="0.55"/><circle cx="299" cy="539" r="1" opacity="0.55"/></g><g id="bed-sun"><circle cx="195" cy="600" r="150" fill="#fff3c4" opacity=".55"/><circle cx="195" cy="610" r="70" fill="#fff6d8"/></g><path d="M-900 640H0Q100 596 210 622T390 604H1290V900H-900z"/><path d="M-900 700H0Q130 664 240 690T390 676H1290V900H-900z"/></svg>
     <div id="bed-body">
-      <div id="bed-top"><span id="bed-moon"></span><span id="bed-lamps" role="img"></span><button id="bed-quit" class="night"></button></div>
+      <div id="bed-top"><span id="bed-moon"></span><span id="bed-lamps" role="img"></span><button class="hush night" aria-label="音"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg></button><button id="bed-quit" class="night"></button></div>
       <div id="bed-paper"><p id="bed-q"></p><p id="bed-a" aria-live="polite" hidden></p></div>
       <div id="bed-word" hidden><h2 id="bed-title"></h2><p id="bed-text"></p><p id="bed-kept" hidden></p></div>
       <div id="bed-who"><img alt="" hidden><img alt="" hidden></div>
@@ -1162,7 +1173,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   </div>
   <dialog id="retrip" aria-labelledby="retrip-title"><div id="retrip-who" aria-hidden="true"><img id="retrip-tomo" alt=""><img id="retrip-shiori" alt=""></div><h2 id="retrip-title">はじめから旅に出ますか？</h2><p>わすれんぼう大王たちが、また現れます。</p><dl><div><dt>最初に戻る</dt><dd>ステージの進み具合と★</dd></div><div><dt>そのまま残る</dt><dd>村の明かり、集めた飾り、今日のボスを倒した日</dd></div><div><dt>記録に残る</dt><dd id="retrip-stars"></dd></div></dl><button id="retrip-go" class="gold">はじめから旅に出る</button><button id="retrip-no">やめる</button></dialog>
   <div id="trial" class="sheet" hidden>
-    <div class="bar-top"><div id="hearts" role="img"></div><span id="trial-count"></span><button id="trial-back" class="night">やめる</button></div>
+    <div class="bar-top"><div id="hearts" role="img"></div><span id="trial-count"></span><button class="hush night" aria-label="音"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M15.800 9.500l5 5M20.800 9.500l-5 5"/></svg></button><button id="trial-back" class="night">やめる</button></div>
     <div id="road" aria-hidden="true"></div>
     <div id="ask-area"><p id="rev" hidden></p><p id="ask-q"></p><p id="made"></p><p id="verdict" role="status"></p><div id="ways"></div></div>
     <button id="trial-next" class="gold" hidden>次へ</button>
@@ -1210,6 +1221,7 @@ legend svg { width: 24px; height: 24px; fill: none; stroke: var(--yellow); strok
   <div id="kin" hidden><div id="kin-top"><b id="kin-title"></b><button id="kin-close">たたむ</button></div><div id="kin-list"></div><form id="kin-form"><input id="kin-type" aria-label="ほかの字を入れる" placeholder="ほかの字を入れる" autocomplete="off" enterkeyhint="done"><button>入れる</button></form></div>
   <div id="cut-foot"><p id="cut-note" role="status"></p><button id="cut-more" hidden></button></div>
 </dialog>
+<dialog id="oto" aria-labelledby="oto-title"><h2 id="oto-title">音をオンにしますか？</h2><button id="oto-no">オフのまま</button><button id="oto-yes">オンにする</button></dialog>
 <dialog id="ask" aria-labelledby="ask-title">
   <h2 id="ask-title"></h2>
   <p id="ask-text"></p>
@@ -1541,6 +1553,25 @@ const calls = {}; // 2人を押したときの短い声。すぐ鳴るように�
 let mouth = null, shouting = null; // 2人の短い声を、待たずに鳴らすためのもの（iPhoneでは、ふつうの鳴らし方だと始まるまで1秒ほどかかる）
 const shouts = {};
 function stop() { turn++; shouting?.stop(); shouting = null; for (const name in calls) calls[name].pause(); audio.pause(); audio.removeAttribute("src"); playing(false); }
+
+// 音をすぐ消すボタン。音だけを消して、読み上げや進み方は止めない。次に開いたときも、消したまま
+function hush(off) {
+  if (off) saved.hush = true; else delete saved.hush;
+  audio.muted = off;
+  for (const name in calls) calls[name].muted = off;
+  if (mouth) mouth.out.gain.value = off ? 0 : 1;
+  document.documentElement.classList.toggle("hushed", off);
+  for (const button of document.querySelectorAll(".hush")) button.setAttribute("aria-pressed", !off);
+}
+for (const button of document.querySelectorAll(".hush")) button.onclick = () => {
+  if (saved.hush) return hushAsk();
+  hush(true); // 消すのは、聞かずにすぐ
+  save();
+};
+const hushAsk = () => { if (!$("oto").open) $("oto").showModal(); $("oto-no").focus(); }; // 音を出すのは、確かめてから
+$("oto-no").onclick = () => $("oto").close();
+$("oto-yes").onclick = () => { $("oto").close(); hush(false); save(); };
+hush(saved.hush === true);
 let clips = {}; // 今の問題と次の問題の音声
 async function ready(list) {
   const wanted = list.filter(Boolean), missing = wanted.filter((p) => !clips[p.number]);
@@ -2204,6 +2235,9 @@ function openMouth() {
     if (navigator.audioSession) navigator.audioSession.type = saved.solo ? "playback" : "ambient"; // ambient は、ほかのアプリの音楽を止めない（消音のときは声が出ない）。playback は、消音でも声が出る
     if (!mouth) {
       mouth = new Context({ latencyHint: "interactive" });
+      mouth.out = mouth.createGain();
+      mouth.out.gain.value = saved.hush ? 0 : 1;
+      mouth.out.connect(mouth.destination);
       for (const who of Object.keys(READERS)) for (const way of ["on", "off"]) {
         mouth.decodeAudioData(bytesOf(`${who}-${way}`).buffer, (sound) => { shouts[`${who}-${way}`] = sound; }, () => {})?.catch(() => {});
       }
@@ -2233,7 +2267,7 @@ function call(name) {
   if (mouthOpen()) {
     const voice = mouth.createBufferSource();
     voice.buffer = shouts[name];
-    voice.connect(mouth.destination);
+    voice.connect(mouth.out);
     shouting?.stop();
     shouting = null;
     voice.start(mouth.currentTime + BREATH);
@@ -2250,6 +2284,7 @@ function readyCalls() {
   for (const who of Object.keys(READERS)) for (const way of ["on", "off"]) {
     if (calls[`${who}-${way}`]) continue;
     const voice = calls[`${who}-${way}`] = new Audio(builtIn(`${who}-${way}`));
+    voice.muted = saved.hush === true;
     voice.preload = "auto";
     voice.load();
   }
@@ -2271,6 +2306,7 @@ for (const who of Object.keys(READERS)) {
     void say.offsetWidth; // 続けて押しても、動きを最初から
     say.style.animation = "";
     button.classList.add("hop");
+    if (saved.hush && !saved.mute[who]) hushAsk(); // 読んでもらうことにしたのに、音が消えている
   };
   $(`gate-${who}`).onclick = toggle;
 }
@@ -4364,7 +4400,7 @@ function hayTone(notes) { // ボタンの音 [高さ, 始まり, 長さ]
     wave.frequency.value = pitch;
     size.gain.setValueAtTime(.16, from);
     size.gain.setTargetAtTime(0, from + long * .3, long * .2);
-    wave.connect(size).connect(mouth.destination);
+    wave.connect(size).connect(mouth.out);
     wave.start(from);
     wave.stop(from + long + .2);
   }
