@@ -3112,7 +3112,8 @@ function swapTiles(deck, at, letters) { // at 番目を押したあと。変わ�
 }
 function drawHoles(done) {
   const { parts, holes, hole, letters, since } = trial, { word, spots, end } = holes[hole], text = parts.join("");
-  const to = done || trial.tail ? end : hole || letters ? spots[letters] : 0; // まだ何も当てていなければ、一文字も見せない
+  const shut = sealing() && hole === holes.length - 1 ? text.slice(0, end).match(/[）)」』】〕][\s。、）)」』】〕]*$/)?.[0].length ?? 0 : 0; // 答えの最後の「）」は、終わりだと分かってしまうので、まだ見せない
+  const to = done || trial.tail ? end - shut : hole || letters ? spots[letters] : 0; // まだ何も当てていなければ、一文字も見せない
   const from = letters > since ? (since ? spots[since] : hole ? spots[0] : 0) : to;
   let start = 0, part = 0;
   { // 今当てた所のまとまりだけ残し、その前は隠す
@@ -3277,17 +3278,21 @@ function chainUp(ok) {
   save();
 }
 // ---- まちがえたら、「、。」のまとまりの初めから言い直す。初めの字でまちがえたときは、そのまま ----
-function bracketStart() { // 今の字が「（」の中なら、「（」のすぐあとの、最初に押す字。at は、その1つ前の言葉の場所
+function bracketStart() { // 今の字が「（」の中なら、「（」のすぐあとの、最初に押す字。行の初めの「〇」をまたいで戻りそうなら、その〇のすぐあと。at は、その1つ前の言葉の場所
   const text = trial.parts.join(""), now = trial.holes[trial.hole].spots[trial.letters];
   let open = -1;
   for (let k = now - 1, shut = 0; k >= 0 && open < 0; k--) {
     if (/[）)]/.test(text[k])) shut++;
     else if (/[（(]/.test(text[k]) && !shut--) open = k;
   }
+  const usual = trial.kime?.on ? trial.kime.spot : trial.parts.slice(0, trial.holes[trial.hole].from[trial.letters]).join("").length; // いつも戻る所
+  const ring = [...text.slice(0, now).matchAll(/(?:^|\n)\s*(?=[○〇◯◎●])/g)].map((m) => m.index + m[0].length).at(-1) ?? -1;
+  const maru = ring > Math.max(open, usual);
+  if (maru) open = ring;
   if (open < 0) return null;
   const first = trial.kime?.on ? trial.kime.hole : 0, all = trial.holes.flatMap((h, hole) => (hole < first ? [] : h.heads.map((k, base) => ({ hole, base, spot: h.spots[k] }))));
   const n = all.findIndex(({ spot }) => spot > open);
-  return { ...all[n], skip: n, at: all[n - 1]?.spot ?? (trial.kime?.on ? trial.kime.spot : 0) };
+  return { ...all[n], maru, skip: n, at: all[n - 1]?.spot ?? (trial.kime?.on ? trial.kime.spot : 0) };
 }
 function partStart() { // 今のまとまりの、最初に押す字。まとまりが前の札の組から続いていれば、そこまで戻る
   const part = trial.holes[trial.hole].from[trial.letters], floor = trial.kime?.on ? trial.kime.hole : 0;
@@ -3317,7 +3322,7 @@ function goBack() {
     }
     askWord(base);
     $("verdict").className = "tip";
-    $("verdict").textContent = bracket ? "「（」のあとから、もう一度！" : "このまとまりの初めから、もう一度！";
+    $("verdict").textContent = bracket?.maru ? "〇のところから、もう一度！" : bracket ? "「（」のあとから、もう一度！" : "このまとまりの初めから、もう一度！";
   }, 1000);
 }
 function wrongTile(button, say) {
@@ -3709,7 +3714,7 @@ function kimeBack() { // まちがえた。光が消えて、文の初めから
     $("trial-count").textContent = `あと${trial.hits - trial.hit}回`;
     askWord(bracket?.base);
     $("verdict").className = "tip";
-    $("verdict").textContent = bracket ? "「（」のあとから、もう一度！" : "最後の文の初めから、もう一度！";
+    $("verdict").textContent = bracket?.maru ? "〇のところから、もう一度！" : bracket ? "「（」のあとから、もう一度！" : "最後の文の初めから、もう一度！";
   }, 1100);
 }
 function kimeShoot() { // たまった光が、頭の上をこえてボスへ飛ぶ
